@@ -273,7 +273,9 @@ def test_blg_supplier_master_is_complete_and_fictional():
     purchased_in_bom = {b.component for b in cfg.bom if cfg.items[b.component].type == "purchased"}
     quoted = {i for s in cfg.suppliers.values() for i in s.supplies}
     assert purchased_in_bom <= quoted                      # nothing bought without an RFQ
-    assert (res.awards["bids"] >= 2).all()                 # every item has a competitive quote
+    utilities = [i for i in res.awards.index if cfg.items[i].category == "utility"]
+    assert (res.awards.drop(utilities)["bids"] >= 2).all()  # every material has a competitive quote
+    assert (res.awards.loc[utilities, "bids"] == 1).all()   # one regulated utility each (ADR 0021)
 
 
 def test_tco_says_when_an_item_has_no_planned_usage():
@@ -327,8 +329,9 @@ def test_consolidated_supplier_master():
     cfg = load_config(BLG)
     sup = cfg.suppliers
     preferred = {s.id for s in sup.values() if s.status == "preferred"}
-    assert len(sup) == 7 and len(preferred) == 4
-    purchased = {i for i, it in cfg.items.items() if it.type == "purchased"}
+    utilities = {s.id for s in sup.values() if "Utility" in s.tags}
+    assert len(sup) == 10 and len(utilities) == 3 and len(preferred) == 4 + 3
+    purchased = {i for i, it in cfg.items.items() if it.type == "purchased" and it.category != "utility"}
     for iid in purchased:
         bidders = [s for s in sup.values() if iid in s.supplies]
         assert len(bidders) >= 2, f"{iid} needs a competitive comparison"

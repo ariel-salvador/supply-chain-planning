@@ -141,8 +141,9 @@ def plan(cfg, res, days_per_week: float, trigger: str = "manual",
         if it.uom not in UOM_XMLID:
             raise ValueError(f"{iid}: unsupported uom {it.uom!r}")
         buy = it.type == "purchased"
+        stocked = it.category != "utility"           # utilities are metered and billed, not stocked (ADR 0021)
         vals = {
-            "name": it.name, "default_code": iid, "type": "consu", "is_storable": True,
+            "name": it.name, "default_code": iid, "type": "consu", "is_storable": stocked,
             "uom_id": XRef(UOM_XMLID[it.uom]), "sale_ok": it.type == "finished", "purchase_ok": buy,
             "route_ids": [[6, 0, [XRef(ROUTE_XMLID["buy" if buy else "make"])]]],
         }
@@ -192,11 +193,13 @@ def plan(cfg, res, days_per_week: float, trigger: str = "manual",
                 "product_qty": round(b.qty_per * base, 4),
                 "product_uom_id": XRef(UOM_XMLID[cfg.items[b.component].uom]),
             }] for b in comps],
-        }, compare=("product_qty", "produce_delay"),
-            note="component lines are set on creation; later line edits are not diffed"))
+        }, compare=("product_qty", "produce_delay", "bom_line_ids"),
+            note="component lines are diffed as a set of (product, quantity) and replaced on --apply-diffs"))
 
     # reorder rules: kanban min/max for purchased items when given, else min = max = safety stock
     for iid in planned:
+        if cfg.items[iid].category == "utility":
+            continue                                    # no reorder rule for a metered utility
         ss = cfg.items[iid].planning.safety_stock
         lo, hi = ss, ss
         if levels is not None and iid in levels.index:
@@ -259,6 +262,15 @@ def apply(o: Odoo, specs: Sequence[Spec], apply_diffs: bool = False) -> Report:
             continue
         current = o.search_read(spec.model, [["id", "=", rid]], list(spec.compare))[0]
         want = {f: vals[f] for f in spec.compare if f in vals}
+        if "bom_line_ids" in want:                          # compare lines as {product: qty}
+            have = {l["product_id"][0]: round(l["product_qty"], 4) for l in
+                    o.search_read("mrp.bom.line", [["bom_id", "=", rid]], ["product_id", "product_qty"])}
+            need = {c[2]["product_id"]: round(c[2]["product_qty"], 4) for c in want["bom_line_ids"]}
+            if have == need:
+                want.pop("bom_line_ids")
+            else:
+                current["bom_line_ids"] = sorted(have.items())
+                want["bom_line_ids"] = [[5, 0, 0]] + want["bom_line_ids"]
         for f, v in list(want.items()):                     # many2many "replace" command vs id list
             if isinstance(v, list) and v and isinstance(v[0], list) and v[0][:2] == [6, 0]:
                 if sorted(current.get(f) or []) == sorted(v[0][2]):
@@ -329,6 +341,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("config", type=Path)
     ap.add_argument("--apply-diffs", action="store_true", help="write config values over the differences shown")
     ap.add_argument("--trigger", choices=("manual", "auto"), default="manual", help="reorder-rule trigger")
+    ap.add_argument("--target", choices=("live", "rehearsal"), default="live",
+                    help="rehearsal: the pps_demo copy made by `odoo_admin.py rehearse`")
     args = ap.parse_args(argv)
 
     from ppsim.config import load_config
@@ -344,7 +358,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     from ppsim.supplier_perf import reorder_levels
     levels = reorder_levels(cfg, res.quotes, res.awards, res.usage) if res.awards is not None else None
     specs = plan(cfg, res, days_per_week, trigger=args.trigger, costs=costs, list_price=asp, levels=levels)
-    o = Odoo.live()
+    o = Odoo.rehearsal() if args.target == "rehearsal" else Odoo.live()
     print(f"{o.db}: {len(specs)} master-data records planned from {args.config}")
     report = apply(o, specs, apply_diffs=args.apply_diffs)
     print_report(report, args.apply_diffs)

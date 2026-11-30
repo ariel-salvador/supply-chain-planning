@@ -1,5 +1,5 @@
 -- Open customer invoices at the end of the history, aged by days past due.
-with history_end as (select max(week) + interval 6 day as d from fact_forecast)
+with history_end as (select max(week) + interval 6 day as d from (select * from fact_forecast where horizon = 'history'))
 select i.move_ref as invoice, i.partner_name as customer, i.invoice_date, i.invoice_date_due,
        i.amount_total, i.amount_residual as open_usd,
        date_diff('day', i.invoice_date_due, (select d from history_end)) as days_past_due,

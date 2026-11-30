@@ -27,11 +27,12 @@ def item_prices(cfg: ProductConfig, series: Mapping[str, pd.Series]) -> pd.DataF
 def material_cost_per_unit(cfg: ProductConfig, prices: pd.DataFrame, root: str) -> pd.DataFrame:
     """Priced-material cost to make one unit of ``root``, per date, by component.
 
-    Only components with a price link are included; the total is therefore a partial
-    (feedstock-only) cost, not a cost of goods.
+    Only components with a price link are included, and utilities (metered energy and
+    water, ADR 0021) are left out; the total is therefore a partial (feedstock-only) cost,
+    not a cost of goods.
     """
     req = total_requirements(root, cfg.bom)
-    used = [c for c in req if c in prices.columns]
+    used = [c for c in req if c in prices.columns and cfg.items[c].category != "utility"]
     out = pd.DataFrame({c: prices[c] * req[c] for c in used}, index=prices.index)
     out["total"] = out.sum(axis=1, min_count=1) if used else float("nan")
     return out.dropna(how="all")

@@ -145,6 +145,8 @@ def read_state(o: Odoo):
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--apply", action="store_true", help="write the plan (take a backup first)")
+    ap.add_argument("--target", choices=("live", "rehearsal"), default="live",
+                    help="rehearsal: the pps_demo copy made by `odoo_admin.py rehearse`")
     args = ap.parse_args(argv)
     sys.path.insert(0, str(ROOT / "src"))
     from ppsim.config import load_config
@@ -153,7 +155,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     missing = set(SUCCESSOR_OF) - set(names)
     if missing:
         raise SystemExit(f"config lacks new suppliers {sorted(missing)}")
-    o = Odoo.live()
+    o = Odoo.rehearsal() if args.target == "rehearsal" else Odoo.live()
     steps = plan(names, *read_state(o))
     counts: Dict[str, int] = {}
     for s in steps:

@@ -6,7 +6,8 @@ The loader enforces the repo's rules:
 
 - process quantities (``derived`` used by the BOM, BOM ``qty_per``, price conversions)
   may only use ``cited`` assumptions. The one exception (ADR 0008): a BOM line marked
-  ``basis: mock`` whose component is a ``category: consumable`` item;
+  ``basis: mock`` or ``basis: estimate`` on a ``consumable`` or ``utility`` component
+  (ADR 0008, ADR 0021);
 - planning and demand numbers must be registry references (only 0 and 1 may be literal);
 - the only numeric literals allowed inside expressions are 0 and 1;
 - every referenced assumption lists this product in its ``used_in`` column.
@@ -144,7 +145,7 @@ class Item:
     uom: str
     planning: Planning
     price: Optional[PriceLink] = None
-    category: str = "process"  # process | consumable | packaging
+    category: str = "process"  # process | consumable | packaging | utility (billed, not stocked)
     batch_size: Optional[float] = None  # base quantity for an ERP bill of materials
 
 
@@ -154,7 +155,7 @@ class BomLine:
     component: str
     qty_per: float
     expr: str  # original expression, kept for traceability
-    basis: str = "cited"  # cited | mock (mock only for consumables, ADR 0008)
+    basis: str = "cited"  # cited | estimate | mock (the latter two for consumables / utilities)
 
 
 @dataclass(frozen=True)
@@ -233,6 +234,7 @@ class SourcingSpec:
 
 
 RFQ_CRITERIA = ("price", "lead_time", "quality", "risk")
+ITEM_CATEGORIES = ("process", "consumable", "packaging", "utility")
 SUPPLIER_STATUS = ("preferred", "approved")
 
 # Incoterm -> (seller pays inbound freight, seller pays import duty). Used by the TCO
@@ -310,6 +312,57 @@ HISTORY_EVENTS = ("contamination", "supplier_outage", "demand_spike")
 
 
 @dataclass(frozen=True)
+class Prospect:
+    """A fictional company in the CRM pipeline that isn't a customer (yet)."""
+    id: str
+    name: str
+    annual_kg: float
+    opened: str
+    close: str                  # expected close date
+    outcome: str                # won | lost | open
+    closed: str = ""
+    reason: str = ""            # lost reason (an Odoo lost-reason name)
+    probability: float = 0.0    # for open opportunities
+    customer: str = ""          # set for an expansion of an existing customer
+
+
+@dataclass(frozen=True)
+class FunnelStage:
+    """One open stage of the sales funnel (ADR 0023)."""
+    name: str
+    advance: float              # share of the deals in this stage that move on (the rest are lost)
+    weeks: float                # average time in the stage
+    probability: float          # win probability shown while a deal sits here
+    lost: Tuple[str, ...]       # lost reasons drawn for deals lost here
+
+
+@dataclass(frozen=True)
+class FunnelSpec:
+    """MOCK generated leads flowing through the funnel stages (ADR 0023)."""
+    seed: int
+    leads_per_quarter: float
+    lead_growth: float
+    kg_low: float
+    kg_high: float
+    won_via: str                # the customer that serves the small accounts won
+    segments: Tuple[str, ...]
+    stages: Tuple[FunnelStage, ...]
+
+
+@dataclass(frozen=True)
+class CrmSpec:
+    """MOCK sales pipeline (ADR 0020)."""
+    renewal_open_months: int
+    renewal_close_months: int
+    renewal_probability: float
+    launch_open_weeks: int
+    launch_won_weeks: int
+    forward_weeks: int
+    prospects: Tuple[Prospect, ...] = ()
+    funnel: Optional[FunnelSpec] = None
+
+
+@dataclass(frozen=True)
 class HistorySpec:
     """Three years of MOCK operating history (ADR 0018)."""
     start: str
@@ -325,6 +378,7 @@ class HistorySpec:
     safety_cover_weeks: float
     customers: Dict[str, CustomerProfile]
     reprice_every_months: int = 12
+    crm: Optional["CrmSpec"] = None
     rush_order_share: float = 0.0     # orders placed one week before due
     ship_hold_rate: float = 0.0       # shipments held one week
     events: Tuple[HistoryEvent, ...] = ()
@@ -505,7 +559,7 @@ def parse_config(raw: Mapping[str, Any], registry: Mapping[str, Assumption], pat
             price = PriceLink(series=_req(pr, "series", f"{where}.price"), usd_per_uom=_req(pr, "usd_per_uom", f"{where}.price"))
             r.process(price.usd_per_uom, f"{where}.price", extra={price.series: 1.0})
         category = it.get("category", "process")
-        if category not in ("process", "consumable", "packaging"):
+        if category not in ITEM_CATEGORIES:
             raise ConfigError(f"{where}: unknown category {category!r}")
         items[iid] = Item(
             id=iid,
@@ -527,14 +581,15 @@ def parse_config(raw: Mapping[str, Any], registry: Mapping[str, Assumption], pat
                 raise ConfigError(f"{where}: unknown item {ref!r}")
         expr = _req(line, "qty_per", where)
         basis = line.get("basis", "cited")
-        if basis == "mock":
-            if items[comp].category != "consumable":
-                raise ConfigError(f"{where}: basis: mock is only allowed for consumable components (ADR 0008)")
+        if basis in ("mock", "estimate"):
+            if items[comp].category not in ("consumable", "utility"):
+                raise ConfigError(f"{where}: basis: {basis} is only allowed for consumable or utility components "
+                                  "(ADR 0008, ADR 0021); process materials must rest on cited values")
             qty = r.planning(expr, where)
         elif basis == "cited":
             qty = r.process(expr, where)
         else:
-            raise ConfigError(f"{where}: basis must be 'cited' or 'mock'")
+            raise ConfigError(f"{where}: basis must be 'cited', 'estimate' or 'mock'")
         if qty <= 0:
             raise ConfigError(f"{where}: qty_per must be > 0 (got {qty})")
         bom.append(BomLine(parent, comp, qty, str(expr), basis))
@@ -890,9 +945,72 @@ def _load_history(h: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, 
         reprice_every_months=(_whole(r.planning(h["reprice_every_months"], f"{where}.reprice_every_months"),
                                      f"{where}.reprice_every_months") or 12) if h.get("reprice_every_months") else 12,
         events=tuple(events),
+        crm=_load_crm(h["crm"], r, profiles, start, end) if h.get("crm") else None,
         rush_order_share=r.planning(h.get("rush_order_share"), f"{where}.rush_order_share"),
         ship_hold_rate=r.planning(h.get("ship_hold_rate"), f"{where}.ship_hold_rate"),
     )
+
+
+def _load_crm(c: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, Any], start: str, end: str) -> CrmSpec:
+    where = "history.crm"
+    w = lambda k: _whole(r.planning(_req(c, k, where), f"{where}.{k}"), f"{where}.{k}")
+    prospects = []
+    for i, p in enumerate(c.get("prospects") or []):
+        pw = f"{where}.prospects[{i}]"
+        if p.get("id") in customers:
+            raise ConfigError(f"{pw}: {p['id']!r} is already a customer; use customer: <id> for an expansion")
+        if p.get("customer") and p["customer"] not in customers:
+            raise ConfigError(f"{pw}: unknown customer {p['customer']!r}")
+        outcome = _req(p, "outcome", pw)
+        if outcome not in ("won", "lost", "open"):
+            raise ConfigError(f"{pw}: outcome must be won, lost or open")
+        pr = Prospect(
+            id=_req(p, "id", pw), name=_req(p, "name", pw),
+            annual_kg=r.planning(_req(p, "annual_kg", pw), f"{pw}.annual_kg"),
+            opened=_iso_date(_req(p, "opened", pw), f"{pw}.opened"),
+            close=_iso_date(_req(p, "close", pw), f"{pw}.close"),
+            outcome=outcome,
+            closed=_iso_date(p["closed"], f"{pw}.closed") if p.get("closed") else "",
+            reason=str(p.get("reason", "")),
+            probability=r.planning(p.get("probability"), f"{pw}.probability"),
+            customer=str(p.get("customer", "")),
+        )
+        if pr.opened > end or (pr.closed and not pr.opened <= pr.closed <= end):
+            raise ConfigError(f"{pw}: dates must be inside the history window and closed after opened")
+        if (outcome == "open") == bool(pr.closed):
+            raise ConfigError(f"{pw}: an open opportunity has no closed date; a won/lost one needs one")
+        prospects.append(pr)
+    return CrmSpec(
+        renewal_open_months=w("renewal_open_months"), renewal_close_months=w("renewal_close_months"),
+        renewal_probability=r.planning(_req(c, "renewal_probability", where), f"{where}.renewal_probability"),
+        launch_open_weeks=w("launch_open_weeks"), launch_won_weeks=w("launch_won_weeks"),
+        forward_weeks=w("forward_weeks"), prospects=tuple(prospects),
+        funnel=_load_funnel(c["funnel"], r, customers) if c.get("funnel") else None,
+    )
+
+
+def _load_funnel(f: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, Any]) -> FunnelSpec:
+    where = "history.crm.funnel"
+    num = lambda k, w=where, m=f: r.planning(_req(m, k, w), f"{w}.{k}")
+    stages = []
+    for i, s in enumerate(_req(f, "stages", where)):
+        sw = f"{where}.stages[{i}]"
+        st = FunnelStage(name=str(_req(s, "name", sw)), advance=num("advance", sw, s), weeks=num("weeks", sw, s),
+                         probability=num("probability", sw, s), lost=tuple(str(x) for x in _req(s, "lost", sw)))
+        if not (0 < st.advance <= 1 and 0 <= st.probability <= 1 and st.weeks > 0 and st.lost):
+            raise ConfigError(f"{sw}: advance in (0, 1], probability in [0, 1], weeks > 0, at least one lost reason")
+        stages.append(st)
+    if not stages or len({s.name for s in stages}) != len(stages):
+        raise ConfigError(f"{where}.stages: at least one stage, names unique")
+    via = str(_req(f, "won_via", where))
+    if via not in customers:
+        raise ConfigError(f"{where}.won_via: unknown customer {via!r}")
+    spec = FunnelSpec(seed=int(_req(f, "seed", where)), leads_per_quarter=num("leads_per_quarter"),
+                      lead_growth=num("lead_growth"), kg_low=num("kg_low"), kg_high=num("kg_high"), won_via=via,
+                      segments=tuple(str(x) for x in _req(f, "segments", where)), stages=tuple(stages))
+    if not (0 < spec.kg_low <= spec.kg_high) or not spec.segments:
+        raise ConfigError(f"{where}: need 0 < kg_low <= kg_high and at least one segment")
+    return spec
 
 
 def apply_variant(cfg: ProductConfig, variant: Optional[str]) -> ProductConfig:

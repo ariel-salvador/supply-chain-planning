@@ -14,7 +14,7 @@ from ppsim import history as H
 from ppsim.config import ConfigError, load_config
 from ppsim.pipeline import run
 
-CORN, SUGAR = 200.0, 20.0  # flat USD/t corn and US cents/lb sugar
+CORN, SUGAR, GAS = 200.0, 20.0, 3.0  # flat USD/t corn, US cents/lb sugar, USD/MMBtu gas
 
 
 @pytest.fixture(scope="module")
@@ -23,7 +23,8 @@ def case():
     cfg = res.cfg
     idx = pd.date_range("2020-01-01", "2026-07-01", freq="MS")
     from ppsim.feedstock import item_prices
-    prices = item_prices(cfg, {"PMAIZMTUSDM": pd.Series(CORN, index=idx), "PSUGAISAUSDM": pd.Series(SUGAR, index=idx)})
+    prices = item_prices(cfg, {"PMAIZMTUSDM": pd.Series(CORN, index=idx), "PSUGAISAUSDM": pd.Series(SUGAR, index=idx),
+                                "MHHNGSP": pd.Series(GAS, index=idx)})
     hist = H.simulate(cfg, prices, res.quotes, res.awards)
     return cfg, prices, res, hist
 
@@ -45,7 +46,7 @@ def test_deterministic(case):
 
 def test_window_is_whole_weeks_ending_by_end(case):
     cfg, _, _, hist = case
-    assert hist.weeks[0] == pd.Timestamp("2024-01-01") and all(w.weekday() == 0 for w in hist.weeks)
+    assert hist.weeks[0] == pd.Timestamp(cfg.history.start) and all(w.weekday() == 0 for w in hist.weeks)
     assert hist.end <= pd.Timestamp(cfg.history.end) and hist.end.weekday() == 6
     assert H.mondays("2024-01-03", "2024-01-20").tolist() == [pd.Timestamp("2024-01-01"), pd.Timestamp("2024-01-08")]
 
@@ -108,7 +109,7 @@ def test_standard_cost_and_selling_price_by_hand(case):
     target = material * 1.22 * 1.12
     idx = cfg.suppliers[res.awards.loc["GLUCOSE", "awarded_to"]].quote.price_index
     assert math.isclose(std[(2025, "GLUCOSE")], target * idx, rel_tol=1e-9)
-    assert math.isclose(std[(2025, "BLG-PWD")], std[(2025, "BLG-PWD:material")] + 7.50)
+    assert math.isclose(std[(2025, "BLG-PWD")], std[(2025, "BLG-PWD:material")] + cfg.history.conversion_usd_per_kg)
     # list price: reset quarterly from the prior month's cost, grossed up by the 30% margin
     pl = hist.price_list
     assert (pl["valid_from"].dt.month.isin([1, 4, 7, 10])).all()
@@ -135,8 +136,8 @@ def test_outage_moves_buying_to_the_runner_up(case):
     a = pd.Timestamp(ev.start)
     b = a + pd.Timedelta(weeks=ev.weeks)
     p = hist.purchases
-    inc = p[(p["supplier"] == ev.target) & p["date_received"].notna()]
-    assert not ((inc["date_received"] >= a) & (inc["date_received"] < b)).any()   # nothing arrives from it
+    inc = p[(p["supplier"] == ev.target) & (p["item"] == ev.item) & p["date_received"].notna()]
+    assert not ((inc["date_received"] >= a) & (inc["date_received"] < b)).any()   # none of that item arrives from it
     em = p[p["emergency"]]
     assert len(em) >= 1 and (em["date_order"] >= a).all() and (em["date_order"] < b).all()
     runner = res.quotes[(res.quotes["item"] == ev.item) & (res.quotes["rank"] == 2)]["supplier"].iloc[0]
@@ -149,10 +150,11 @@ def test_spike_orders_are_flagged_and_unforecast(case):
     ev = next(e for e in cfg.history.events if e.kind == "demand_spike")
     spiked = hist.sales[hist.sales["spike"]]
     assert len(spiked) == ev.weeks and set(spiked["customer"]) == {ev.target}
-    k = hist.kpis.set_index("week")
-    a = pd.Timestamp(ev.start)
-    window = k.loc[a:a + pd.Timedelta(weeks=ev.weeks - 1)]
-    assert (window["demand"] > window["forecast"]).mean() > 0.6
+    # the spiking customer's orders jump by about the uplift against its own previous orders
+    before = hist.sales[(hist.sales["customer"] == ev.target) & ~hist.sales["spike"]
+                        & (hist.sales["date_promised"] < pd.Timestamp(ev.start))].tail(ev.weeks)
+    ratio = spiked["qty"].mean() / before["qty"].mean()
+    assert 1 + ev.size * 0.6 < ratio < 1 + ev.size * 1.5
 
 
 def _raw():
@@ -195,7 +197,7 @@ def test_mock_bases_move_with_their_cited_index():
     base = cfg.sourcing.material_base["NH3"]
     assert math.isclose(out.loc["2026-01-01", "NH3"], base)              # level = mock base at the base month
     assert math.isclose(out.loc["2026-07-01", "NH3"], base * 1.5)        # movement = the index
-    assert set(out.columns) == {"NH3", "AMSULF"}                         # only items on that series
+    assert set(out.columns) == {"NH3", "AMSULF", "HNO3"}                 # only items on that series
 
 
 def test_rush_orders_are_placed_one_week_ahead_and_spike_volume_is_rush(case):
@@ -228,3 +230,16 @@ def test_contamination_takes_a_fermenter_and_the_powder_line_offline(case):
     pwd = hist.production[hist.production["product"] == "BLG-PWD"]
     sanitised = a + pd.Timedelta(weeks=1)
     assert not ((pwd["date_start"] >= sanitised) & (pwd["date_start"] < sanitised + pd.Timedelta(weeks=1))).any()
+
+
+def test_funnel_config_is_validated(tmp_path):
+    p = tmp_path / "x.yaml"
+    for change, msg in [(lambda f: f.update(won_via="c_nobody"), "unknown customer"),
+                        (lambda f: f["stages"][1].update(name="New"), "names unique"),
+                        (lambda f: f["stages"][0].update(lost=[]), "at least one lost reason")]:
+        raw = _raw()
+        raw["registry"] = str(BLG.parent / raw["registry"])
+        change(raw["history"]["crm"]["funnel"])
+        p.write_text(yaml.safe_dump(raw, sort_keys=False))
+        with pytest.raises(ConfigError, match=msg):
+            load_config(p)

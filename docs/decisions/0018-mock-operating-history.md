@@ -112,3 +112,14 @@ covers it, which the dashboard shows as an inventory drawdown.
 command (`odoo_admin.py restore-live`, which always saves the current state first), the
 later setup was re-applied (bootstrap, supplier migration, master data) and the history
 rewritten. Checked by `check_history.py` as before.
+
+## Amendment: history from January 2023 (2026-11-30)
+
+The window now starts on 2023-01-02, the first Monday of 2023 (requested by the user, for
+more history). It is one continuous simulation, not a prepended year: posted documents
+can't be deleted and the old opening count sat on 2023-12-31, so `pps_live` was restored
+from its pre-history backup and rebuilt (setup re-applied: CRM app, bootstrap, supplier
+consolidation, master data; then history and pipeline). Demand grows from about 18 t/week
+in 2023 into the plan's 30 t/week. 2023 standard costs come from December 2022's corn
+spike, so 2023 purchase price variance is strongly favourable as corn fell. The 2024-2026
+numbers shift slightly because the simulation's random draws and starting stock change.

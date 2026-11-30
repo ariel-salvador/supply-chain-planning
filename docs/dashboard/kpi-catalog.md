@@ -53,6 +53,9 @@ sustainability.
 | Accuracy by segment (customer × XYZ variability) | Dg | 🟢 | single product, so segment by customer order variability |
 | Forecast fan chart (prediction intervals) | P | 🟡 | engine demand noise CV gives intervals; needs export |
 | Error by lag | Dg | 🔴 | needs forecast snapshots per lag (simulate vintages) |
+| Weighted pipeline by expected month vs forecast | P | 🟢 | `fact_pipeline` (ADR 0020) + forward `fact_forecast` |
+| Pipeline-adjusted forecast vs statistical (would it have caught the launch?) | Dg, Rx | 🟢 | pipeline won dates vs order dates; FVA framing |
+| Win rate and lost reasons; funnel by stage and how far deals get | D, Dg | ✅ | `fact_pipeline` (ADR 0023), Demand page |
 
 ## 3. Supply / MPS and capacity (master scheduler, production planner, weekly)
 

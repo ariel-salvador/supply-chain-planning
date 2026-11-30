@@ -24,7 +24,8 @@ def cfg():
 def test_mapping_targets_exist_and_keep_items_they_supplied(cfg):
     for new, old in mig.SUCCESSOR_OF.items():
         assert new in cfg.suppliers and mig.PARTNER_MAP[old] == new
-    assert set(mig.PARTNER_MAP.values()) - {None} == set(cfg.suppliers)
+    utilities = {s.id for s in cfg.suppliers.values() if "Utility" in s.tags}   # new since ADR 0021, no predecessor
+    assert set(mig.PARTNER_MAP.values()) - {None} == set(cfg.suppliers) - utilities
     # every old (supplier, item) line lands on a new supplier that supplies that item
     old_supplies = {"s_sugar": ["GLUCOSE", "SUCROSE"], "s_nutr": ["NH3", "AMSULF", "KPHOS", "MGSULF", "CACL2"],
                     "s_pack": ["BAG-25KG"], "s_memb": ["UFDF-MEMBRANE-SET"]}

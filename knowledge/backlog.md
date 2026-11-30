@@ -2,6 +2,41 @@
 
 P1 blocks the next milestone, P2 improves fidelity, P3 is nice to have.
 
+## To-do list (the user's priorities; reorder here)
+
+Working list agreed with the user. Top = next. Items below it in P1–P3 are engineering detail.
+
+1. [x] ~~**Production process guide**~~ (done 2026-11-30: `docs/process/`, dashboard page): flowchart, phases with inputs, outputs and
+   times, BOM by phase and rolled up, batch timeline, planning implications; repo doc plus
+   a "How the plant works" page on the dashboard. Research downstream and QA timing.
+2. [~] **Utilities and process consumables into the model**: engine, tests and ADR 0021
+   done 2026-11-30 (BOM, purchasing, kanban, monthly utility bills, standard cost/COGS).
+   Left: rebuild `pps_live` (needs Odoo up and a restore OK), extract, republish.
+3. [x] ~~**CRM funnel**~~ (done 2026-11-30, ADR 0023): Sampling and Negotiation stages, generated
+   leads, lost reasons by stage, Sales pipeline visuals on the Demand page. Pipeline-adjusted
+   forecast moves to #4.
+4. [ ] **Demand planning section** visuals (forecast vs orders vs pipeline, tracking signal,
+   FVA, accuracy by customer).
+5. [ ] **Google Sheets companion** (forecast-error, safety stock / reorder point, MRP table,
+   PPV tabs); the user will set up the sheet.
+6. [ ] **Remaining dashboard sections**: Supply (needs the forward-plan export),
+   Production, Materials, Inventory & working capital.
+7. [ ] **Case-study landing page** in the user's voice, then share the link.
+8. [ ] **Tableau Public** once the account exists.
+9. [ ] *(tabled by the user, 2026-11-30)* **Demo database (`pps_demo`)**: work happens in `pps_live` only for now; rehearsals and `make odoo-demo` are optional.
+10. [ ] *(tabled, 2026-11-30)* **Operations agent**: an AI agent that runs the plant's
+    weekly cycle in `pps_live` so the data keeps moving like a real system. Each week:
+    take new customer orders, confirm and ship them, invoice, receive and pay supplier
+    bills, release reorder-point POs, run MRP and the MPS for the coming months, record
+    batches and utility bills, then extract and refresh the dashboard. Portfolio value:
+    shows agent design (tools, guardrails, scheduling, audit trail) as well as planning.
+    Design questions: build on the history generator's rules, so the agent drives
+    the same simulation forward one week at a time, or have it decide like a planner
+    (LLM + tools over the Odoo API); schedule (Claude Code scheduled task or GitHub Actions
+    vs. on demand); guardrails (append-only `pps-bot`, backup before each run, per-week
+    run log and a human review step); how it handles exceptions (late supplier, short
+    stock, demand spike).
+
 ## P1
 - [x] ~~Bioreactor working volume~~: 80 % final / 50 % initial (Humbird 2011). Batch = 12,000 kg rBLG.
 - [x] ~~Seed-train cycle time~~: 48 h per seed vessel, 4 trains per 9 reactors (Humbird 2011).
@@ -61,6 +96,12 @@ P1 blocks the next milestone, P2 improves fidelity, P3 is nice to have.
   backlog exceptions, a control-tower exception queue.
 - [ ] Dashboard methodology page: KPI definitions, baselines, RAG method, and what the
   mock does not model (SCM cost %, error by lag, E&O, perfect-order components).
+
+- [ ] Powder lead time: downstream + QA release is ~9-10 days in the process guide vs the
+  engine's 1 week; the seed train adds ~10 days before the fermenter. Decide whether to
+  lengthen `mock_pwd_lead_time` and model the seed train as a planning time fence.
+- [ ] Analysis notes: refresh the numbers after the 2023 history rebuild.
+- [ ] Sourced QA release time; steam and cooling-water balances (process note gaps).
 
 ## P3
 - [ ] Filter-press cake dry content (40 %) → add to the registry when the biomass side

@@ -63,3 +63,15 @@ def test_powder_runs_only_convert_finished_fermentation(plan):
     ferm_done = p[(p["product"] == "BLG-FERM") & ~p["scrapped"]].set_index("batch")["date_finished"]
     for r in p[p["product"] == "BLG-PWD"].itertuples():
         assert ferm_done[r.batch] < r.date_start
+
+
+def test_one_forecast_step_per_plan_version_dated_when_it_was_made(case):  # noqa: F811
+    from ppsim import crm
+    cfg, _, _, hist = case
+    plans = crm.annual_plans(cfg, hist, through_year=hist.end.year + 1)
+    acts = [a for a in oh.actions(hist, plans=plans) if a.kind == "forecast"]
+    assert [a.data["version"] for a in acts] == sorted(plans["version"].unique())
+    assert sum(len(a.data["rows"]) for a in acts) == len(plans)
+    for a in acts:
+        assert a.when.normalize() == pd.Timestamp(a.data["rows"][0]["made_on"])
+        assert all(r["key"].startswith(a.key + ":") for r in a.data["rows"])

@@ -103,6 +103,19 @@ class Odoo:
         kw.setdefault("refs_file", ".odoo-live-refs.json")
         return cls(**kw)
 
+    @classmethod
+    def rehearsal(cls) -> "Odoo":
+        """The pps_demo copy of a live backup (``odoo_admin.py rehearse``), as pps-bot.
+
+        ``bootstrap-live --db pps_demo`` writes its own key and refs; without them (a copy of
+        the current live database) the live key works too.
+        """
+        env = {**_dotenv(ROOT / ".env"), **os.environ}
+        own = (ROOT / ".odoo-apikey-rehearsal").exists()
+        return cls.live(db=env.get("ODOO_DB_NAME", "pps_demo"),
+                        key_file=".odoo-apikey-rehearsal" if own else ".odoo-apikey-live",
+                        refs_file=".odoo-rehearsal-refs.json" if own else ".odoo-live-refs.json")
+
     def call(self, model: str, method: str, ids: Sequence[int] = (), **params: Any) -> Any:
         body: Dict[str, Any] = dict(params)
         if ids:

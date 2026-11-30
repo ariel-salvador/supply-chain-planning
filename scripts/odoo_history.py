@@ -43,7 +43,10 @@ CTX = {"tracking_disable": True, "mail_notrack": True, "mail_create_nolog": True
 NO_BACKORDER = {"skip_backorder": True}
 # same-timestamp order: stock must arrive before it is used, documents before payments
 RANK = {"opening": 0, "po": 1, "so": 2, "receipt": 3, "bill": 4, "mo": 5, "scrap": 6,
-        "delivery": 7, "invoice": 8, "pay_in": 9, "pay_out": 9}
+        "delivery": 7, "invoice": 8, "pay_in": 9, "pay_out": 9, "crm_open": 10, "crm_close": 11,
+        "ubill": 12, "ubill_pay": 13, "forecast": 14}
+CRM_KINDS = ("crm_open", "crm_close")
+FORECAST_MODEL = "x_pps_demand_forecast"      # created by the admin bootstrap (ADR 0022)
 OPENING_KEY = "hist:opening"
 MOCK = "[mock]"
 
@@ -73,9 +76,21 @@ def d(ts: pd.Timestamp) -> str:
 # ---------------------------------------------------------------------------
 
 
-def actions(hist) -> List[Action]:
+def actions(hist, pipeline: Optional[pd.DataFrame] = None, plans: Optional[pd.DataFrame] = None) -> List[Action]:
     """Every step of every document, in the order it happened."""
     out: List[Action] = []
+    if plans is not None and not plans.empty:          # one step per yearly plan version (ADR 0022)
+        for version, g in plans.groupby("version", sort=False):
+            made = pd.Timestamp(g["made_on"].iloc[0]) + pd.Timedelta(hours=9)
+            out.append(Action(made, "forecast", f"hist:fc:{version.split()[0]}",
+                              {"version": version, "rows": g.to_dict("records")}))
+    if pipeline is not None:
+        end = hist.end + pd.Timedelta(hours=12)
+        for r in pipeline.itertuples():
+            data = r._asdict()
+            out.append(Action(r.date_open, "crm_open", r.key, data))
+            if r.outcome in ("won", "lost") and r.date_closed <= end:
+                out.append(Action(r.date_closed, "crm_close", r.key, data))
     first = hist.weeks[0] - pd.Timedelta(days=1) + pd.Timedelta(hours=12)
     out.append(Action(first, "opening", OPENING_KEY, {"qty": {i: q for i, q in hist.opening.items() if q > 0}}))
 
@@ -90,6 +105,16 @@ def actions(hist) -> List[Action]:
             out.append(Action(r.date_received, "bill", key, {"bill_date": r.bill_date, "due": r.bill_due}))
             if pd.notna(r.date_paid):
                 out.append(Action(r.date_paid, "pay_out", key, {}))
+
+    ub = getattr(hist, "utility_bills", None)
+    if ub is not None and not ub.empty:                  # monthly utility bills (ADR 0021)
+        for key, g in ub.assign(bill_key=ub["key"].str.rsplit(":", n=1).str[0]).groupby("bill_key", sort=False):
+            r = g.iloc[0]
+            lines = [{"item": x.item, "qty": x.qty, "price_unit": x.price_unit} for x in g.itertuples()]
+            out.append(Action(r.bill_date + pd.Timedelta(hours=18), "ubill", key,
+                              {"supplier": r.supplier, "month": r.month, "due": r.bill_due, "lines": lines}))
+            if pd.notna(r.date_paid):
+                out.append(Action(r.date_paid, "ubill_pay", key, {}))
 
     for b in hist.production.itertuples():
         out.append(Action(b.date_start, "mo", b.key, {"product": b.product, "qty": b.qty,
@@ -293,6 +318,100 @@ class Writer:
     def do_pay_in(self, a: Action) -> None:
         self.pay(self._move(f"hist:inv:{a.key[len('hist:so:'):]}", "sale.order", a.key), a.when)
 
+    # -- utility bills (ADR 0021) -------------------------------------------------
+    def do_ubill(self, a: Action) -> None:
+        mid = self.ids["account.move"].get(a.key)
+        if mid is None:
+            month = pd.Timestamp(a.data["month"]).strftime("%B %Y")
+            mid = self.create("account.move", {
+                "move_type": "in_invoice", "partner_id": self.partner[a.data["supplier"]],
+                "ref": f"{month} metered usage {MOCK}", PPS_KEY: a.key,
+                "invoice_line_ids": [[0, 0, {"product_id": self.prod[ln["item"]], "quantity": ln["qty"],
+                                             "price_unit": ln["price_unit"], "tax_ids": [[6, 0, []]]}]
+                                     for ln in a.data["lines"]],
+            })
+            self.ids["account.move"][a.key] = mid
+        self.invoice_post(mid, a.key, a.when.normalize(), a.data["due"], ref=None)
+
+    def do_ubill_pay(self, a: Action) -> None:
+        self.pay(self.ids["account.move"][a.key], a.when)
+
+    # -- CRM (ADR 0020) ---------------------------------------------------------
+    def _crm_refs(self) -> None:
+        if hasattr(self, "_stages"):
+            return
+        self._stages = {r["name"]: r["id"] for r in self.c("crm.stage", "search_read", domain=[], fields=["name"])}
+        self._lost = {r["name"]: r["id"] for r in self.c("crm.lost.reason", "search_read", domain=[], fields=["name"])}
+        self._tags: Dict[str, int] = {}
+        self.ids.setdefault("crm.lead", {})
+        for r in self.c("crm.lead", "search_read", domain=[[PPS_KEY, "like", "hist:crm:"], ["active", "in", [True, False]]],
+                        fields=[PPS_KEY]):
+            self.ids["crm.lead"][r[PPS_KEY]] = r["id"]
+
+    def _lost_reason(self, name: str) -> int:
+        if name not in self._lost:
+            self._lost[name] = self.create("crm.lost.reason", {"name": name})
+        return self._lost[name]
+
+    def _tag(self, name: str) -> int:
+        if name not in self._tags:
+            found = self.c("crm.tag", "search_read", domain=[["name", "=", name]], fields=["id"], limit=1)
+            self._tags[name] = found[0]["id"] if found else self.create("crm.tag", {"name": name})
+        return self._tags[name]
+
+    def do_forecast(self, a: Action) -> None:
+        """Write one plan version: missing weekly rows only, in batches (append-only)."""
+        have = {r[PPS_KEY] for r in self.c(FORECAST_MODEL, "search_read", domain=[[PPS_KEY, "like", a.key + ":"]],
+                                             fields=[PPS_KEY])}
+        made = d(a.when)
+        todo = [{"x_name": f"{r['version']} {r['customer']} {d(r['week'])}", "x_version": r["version"],
+                 "x_made_on": made, "x_week": d(r["week"]), "x_product_id": self.prod[r["item"]],
+                 "x_partner_id": self.partner[r["customer"]], "x_qty_kg": r["qty_kg"], PPS_KEY: r["key"]}
+                for r in a.data["rows"] if r["key"] not in have]
+        for i in range(0, len(todo), 200):
+            self.c(FORECAST_MODEL, "create", vals_list=todo[i:i + 200])
+
+    def _partner(self, d: dict) -> int:
+        pid = d["partner"]
+        if pid not in self.partner:                     # a prospect: a company, not yet a customer
+            rid, _ = self.o.ensure("res.partner", f"partner:{pid}", {"name": d["partner_name"], "is_company": True})
+            self.partner[pid] = rid
+        return self.partner[pid]
+
+    def do_crm_open(self, a: Action) -> None:
+        self._crm_refs()
+        lid = self.ids["crm.lead"].get(a.key)
+        d = a.data
+        stage = d.get("stage") or ""
+        tags = [self._tag(d["kind"]), self._tag(MOCK)] + ([self._tag(d["channel"])] if d.get("channel") else [])
+        if lid is None:
+            vals = {"name": d["name"], "type": "opportunity", "partner_id": self._partner(d),
+                    "expected_revenue": d["expected_revenue"], "probability": round(d["probability"] * 100, 2),
+                    "date_deadline": pd.Timestamp(d["date_deadline"]).strftime("%Y-%m-%d"),
+                    "x_pps_expected_kg": d["expected_kg"], "tag_ids": [[6, 0, tags]], PPS_KEY: a.key}
+            lid = self.create("crm.lead", vals)
+            self.ids["crm.lead"][a.key] = lid
+        vals = {"date_open": dt(a.when), "date_last_stage_update": dt(a.when)}
+        if stage and stage != "Won":                    # the stage it reached: open there, or lost there (ADR 0023)
+            cur = self.c("crm.lead", "read", [lid], fields=["stage_id", "won_status"], context={"active_test": False})[0]
+            if cur["won_status"] == "pending" and (cur["stage_id"] or [None])[0] != self._stages[stage]:
+                vals["stage_id"] = self._stages[stage]
+            if d["outcome"] == "open":
+                vals["probability"] = round(d["probability"] * 100, 2)
+            if pd.notna(d.get("stage_entered")):
+                vals["date_last_stage_update"] = dt(d["stage_entered"])
+        self.c("crm.lead", "write", [lid], vals=vals)
+
+    def do_crm_close(self, a: Action) -> None:
+        self._crm_refs()
+        lid = self.ids["crm.lead"][a.key]
+        cur = self.c("crm.lead", "read", [lid], fields=["won_status"], context={"active_test": False})[0]
+        if a.data["outcome"] == "won" and cur["won_status"] != "won":
+            self.c("crm.lead", "action_set_won", [lid])
+        elif a.data["outcome"] == "lost" and cur["won_status"] != "lost":
+            self.c("crm.lead", "action_set_lost", [lid], lost_reason_id=self._lost_reason(a.data["lost_reason"]))
+        self.c("crm.lead", "write", [lid], vals={"date_closed": dt(a.when), "date_last_stage_update": dt(a.when)})
+
     def _move(self, move_key: str, order_model: str, order_key: str) -> int:
         if move_key in self.ids["account.move"]:
             return self.ids["account.move"][move_key]
@@ -364,6 +483,11 @@ def build(config: Path):
         raise SystemExit("no FRED prices available (run scripts/fetch_data.py); history needs the cited series")
     prices = res.prices.join(res.index_prices, how="outer") if res.index_prices is not None else res.prices
     hist = H.simulate(cfg, prices, res.quotes, res.awards)
+    if cfg.history.crm is not None:
+        from ppsim import crm
+        hist.pipeline = crm.pipeline(cfg, hist)
+        hist.forward_forecast = crm.forward_forecast(cfg, hist.end)
+        hist.plans = crm.annual_plans(cfg, hist, through_year=hist.end.year + 1)   # through next year's plan
     errs = H.conservation_errors(hist)
     if errs:
         raise SystemExit(f"ledger does not balance: {errs[:3]}")
@@ -375,8 +499,15 @@ def write_ledger(hist, outdir: Path) -> None:
     prices derive from IMF series, which are not committable)."""
     outdir.mkdir(parents=True, exist_ok=True)
     k = hist.kpis
-    k[["week", "forecast", "demand", "orders_due_qty"]].rename(columns={"orders_due_qty": "orders_qty"}) \
-        .to_csv(outdir / "forecast.csv", index=False)
+    fc = k[["week", "forecast", "demand", "orders_due_qty"]].rename(columns={"orders_due_qty": "orders_qty"})
+    fc = fc.assign(horizon="history")
+    fwd = getattr(hist, "forward_forecast", None)
+    if fwd is not None:                                 # the plan forecast past the history (ADR 0020)
+        fc = pd.concat([fc, fwd.assign(horizon="forward")], ignore_index=True)
+    fc.to_csv(outdir / "forecast.csv", index=False)
+    plans = getattr(hist, "plans", None)
+    if plans is not None:
+        plans.to_csv(outdir / "forecast_plans.csv", index=False)
     hist.standards.to_csv(outdir / "standards.csv", index=False)
     hist.price_list.to_csv(outdir / "price_list.csv", index=False)
     k.to_csv(outdir / "kpis.csv", index=False)
@@ -394,6 +525,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--until", help="last date to write (YYYY-MM-DD); later steps wait for the next run")
     ap.add_argument("--plan-only", action="store_true")
     ap.add_argument("--ledger-only", action="store_true", help="write outputs/history/*.csv and stop (no Odoo)")
+    ap.add_argument("--only", choices=("crm", "forecast"), help="write only these steps (e.g. add the CRM pipeline)")
     args = ap.parse_args(argv)
 
     cfg, hist = build(args.config)
@@ -401,7 +533,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.ledger_only:
         print(f"ledger written to {LEDGER.relative_to(ROOT)}")
         return 0
-    acts = actions(hist)
+    acts = actions(hist, getattr(hist, "pipeline", None), getattr(hist, "plans", None))
+    if args.only == "crm":
+        acts = [a for a in acts if a.kind in CRM_KINDS]
+    elif args.only == "forecast":
+        acts = [a for a in acts if a.kind == "forecast"]
     if args.until:
         acts = [a for a in acts if a.when <= pd.Timestamp(args.until) + pd.Timedelta(days=1)]
     print(f"history {hist.weeks[0].date()} -> {hist.end.date()}: {len(acts)} steps {summary(acts)}")
@@ -412,8 +548,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.target == "live":
         o = Odoo.live()
     else:
-        import os
-        o = Odoo.live(db=os.environ.get("ODOO_DB_NAME", "pps_demo"))   # the rehearsal copy has the same bot
+        o = Odoo.rehearsal()
     if not o.search_read("res.users", [["login", "=", "pps-bot"]], ["id"]):
         raise SystemExit(f"{o.db} has no pps-bot: for a rehearsal run `make odoo-history-rehearse`")
     w = Writer(o, cfg)

@@ -1,6 +1,6 @@
 -- Things that need a decision now, at the end of the history, ranked by value at stake.
 -- Each row: what, the section that owns it, the recommended action, and the value.
-with history_end as (select max(week) + interval 6 day as d from fact_forecast),
+with history_end as (select max(week) + interval 6 day as d from (select * from fact_forecast where horizon = 'history')),
 std as (select item, std_usd_per_uom from dim_standard_cost where year = (select year(d) from history_end)),
 reorder as (   -- Odoo's replenishment view: forecast below the reorder point (kanban min)
     select case when p.purchase_ok then 'Materials planning' else 'Production planning' end as section,
@@ -32,7 +32,7 @@ reorder as (   -- Odoo's replenishment view: forecast below the reorder point (k
     from (
         select date_trunc('month', s.date_promised) as m, sum(s.qty_ordered) - any_value(f.fc) as e
         from fact_sales s
-        join (select date_trunc('month', week) as m, sum(forecast) as fc from fact_forecast group by 1) f
+        join (select date_trunc('month', week) as m, sum(forecast) as fc from (select * from fact_forecast where horizon = 'history') group by 1) f
           on f.m = date_trunc('month', s.date_promised)
         where date_trunc('month', s.date_promised) < (select date_trunc('month', d) from history_end)
         group by 1 order by 1 desc limit 6

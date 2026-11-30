@@ -41,6 +41,7 @@ KEYED_MODELS = [
     "res.partner", "product.template", "product.supplierinfo", "mrp.bom",
     "stock.warehouse.orderpoint", "uom.uom", "sale.order", "purchase.order",
     "mrp.production", "stock.picking", "stock.quant", "account.move", "account.payment",
+    "crm.lead",
 ]
 for model in KEYED_MODELS:
     if model not in env:
@@ -56,6 +57,62 @@ for model in KEYED_MODELS:
             "copied": False,
             "help": "Stable key of a record created by a planning script (ADR 0017). Empty for records created by hand.",
         })
+
+# --- CRM: expected volume on opportunities (ADR 0020), when the CRM app is installed --
+if "crm.lead" in env:
+    lead_model = env["ir.model"]._get("crm.lead")
+    if not env["ir.model.fields"].search([("model_id", "=", lead_model.id), ("name", "=", "x_pps_expected_kg")]):
+        env["ir.model.fields"].create({
+            "model_id": lead_model.id, "name": "x_pps_expected_kg", "field_description": "Expected volume (kg)",
+            "ttype": "float", "copied": True,
+            "help": "Annual or total volume of the opportunity, in kg of powder (planning input).",
+        })
+
+# --- Demand forecast (ADR 0022): yearly plan versions, weekly by customer -----------
+# Community has no forecast model (the MPS is Enterprise), so a manual x_ model holds it,
+# with a menu under Manufacturing > Planning (or Sales) so it can be browsed in the UI.
+FC = "x_pps_demand_forecast"
+if not env["ir.model"].search([("model", "=", FC)]):
+    def fld(name, label, ttype, **kw):
+        return (0, 0, {"name": name, "field_description": label, "ttype": ttype, **kw})
+    env["ir.model"].create({
+        "name": "Demand forecast", "model": FC, "state": "manual",
+        "info": "Weekly demand plan by customer, one version per year (planning scripts, ADR 0022).",
+        "field_id": [
+            fld("x_name", "Name", "char"),
+            fld("x_version", "Plan version", "char", index=True),
+            fld("x_made_on", "Made on", "date"),
+            fld("x_week", "Week (Monday)", "date", index=True),
+            fld("x_product_id", "Product", "many2one", relation="product.product"),
+            fld("x_partner_id", "Customer", "many2one", relation="res.partner"),
+            fld("x_qty_kg", "Forecast (kg)", "float"),
+            fld("x_pps_key", "PPS key", "char", index=True, copied=False),
+        ],
+    })
+fc_model = env["ir.model"]._get(FC)
+for acl_name, group, write in (("pps_forecast_user", "base.group_user", False),
+                               ("pps_forecast_planner", "stock.group_stock_manager", True)):
+    if not env["ir.model.access"].search([("name", "=", acl_name)]):
+        env["ir.model.access"].create({
+            "name": acl_name, "model_id": fc_model.id, "group_id": env.ref(group).id,
+            "perm_read": True, "perm_write": write, "perm_create": write, "perm_unlink": False,
+        })
+if not env["ir.actions.act_window"].search([("res_model", "=", FC)], limit=1):
+    act = env["ir.actions.act_window"].create({"name": "Demand forecast", "res_model": FC, "view_mode": "list,form"})
+    parent = (env.ref("mrp.mrp_planning_menu_root", raise_if_not_found=False)
+              or env.ref("sale.sale_menu_root", raise_if_not_found=False))
+    if parent:
+        env["ir.ui.menu"].create({"name": "Demand forecast", "parent_id": parent.id, "action": f"ir.actions.act_window,{act.id}",
+                                  "sequence": 50})
+
+# --- CRM funnel stages (ADR 0023): open stages in order, then the won stage ------------
+if "crm.stage" in env:
+    stages = json.loads(os.environ.get("PPS_CRM_STAGES") or "[]")
+    for seq, (name, prob) in enumerate(stages, start=1):
+        st = env["crm.stage"].search([("name", "=", name)], limit=1)
+        if not st:
+            st = env["crm.stage"].create({"name": name})
+        st.write({"sequence": seq})
 
 # --- pps-bot: the only identity scripts write as ----------------------------------
 # Operational manager rights only: no Settings, no Access Rights, no ability to grant
@@ -96,6 +153,7 @@ READ_MODELS = [
     "stock.picking", "stock.warehouse.orderpoint", "sale.order", "sale.order.line",
     "purchase.order", "purchase.order.line", "account.move", "account.move.line",
     "account.payment", "account.journal", "stock.scrap", "res.partner.category",
+    "crm.lead", "crm.stage", "crm.lost.reason", "crm.tag", "x_pps_demand_forecast",
 ]
 reader_group = env["res.groups"].search([("name", "=", "PPS Reader (read-only)")], limit=1)
 if not reader_group:

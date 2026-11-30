@@ -86,6 +86,9 @@ def check(o: Odoo, hist, cfg) -> List[str]:
     spend = df[df["move_type"] == "in_invoice"].groupby("year")["amount_total"].sum()
     p = hist.purchases.dropna(subset=["bill_date"])
     want = (p["qty_received"] * p["price_unit"]).groupby(p["bill_date"].dt.year).sum()
+    ub = getattr(hist, "utility_bills", None)
+    if ub is not None and not ub.empty:                  # monthly utility bills (ADR 0021)
+        want = want.add(ub.groupby(ub["bill_date"].dt.year)["amount"].sum(), fill_value=0.0)
     for y in want.index:
         say(abs(spend.get(y, 0) - want[y]) <= TOL_USD * 10, f"purchases billed {y}: odoo {spend.get(y, 0):,.2f} vs ledger {want[y]:,.2f}")
     ar = df[(df["move_type"] == "out_invoice") & (df["amount_residual"] > 0.005)]
@@ -93,6 +96,30 @@ def check(o: Odoo, hist, cfg) -> List[str]:
     say(len(ar) == len(want_open) and abs(ar["amount_residual"].sum() - want_open["amount"].sum()) <= TOL_USD,
         f"open receivables: odoo {len(ar)} / {ar['amount_residual'].sum():,.2f} vs ledger {len(want_open)} / "
         f"{want_open['amount'].sum():,.2f}")
+    # CRM pipeline (ADR 0020)
+    pipe = getattr(hist, "pipeline", None)
+    if pipe is not None:
+        leads = o.search_read("crm.lead", [[PPS_KEY, "like", "hist:crm:"], ["active", "in", [True, False]]],
+                              [PPS_KEY, "won_status", "expected_revenue", "stage_id"])
+        got = {l[PPS_KEY]: l for l in leads}
+        say(len(got) == len(pipe), f"CRM opportunities: {len(got)} vs {len(pipe)}")
+        status = {"won": "won", "lost": "lost", "open": "pending"}
+        wrong = [r.key for r in pipe.itertuples() if r.key in got and got[r.key]["won_status"] != status[r.outcome]]
+        say(not wrong, f"CRM outcomes match ({len(wrong)} differ)")
+        open_ = pipe[(pipe["outcome"] == "open") & pipe["key"].isin(got)]
+        off = [r.key for r in open_.itertuples() if r.stage and (got[r.key]["stage_id"] or [0, ""])[1] != r.stage]
+        say(not off, f"CRM open deals sit in their funnel stage ({len(off)} differ of {len(open_)})")
+        rev = sum(l["expected_revenue"] for l in leads)
+        say(abs(rev - pipe["expected_revenue"].sum()) <= TOL_USD, f"CRM expected revenue: {rev:,.2f} vs {pipe['expected_revenue'].sum():,.2f}")
+    # yearly demand plans (ADR 0022)
+    plans = getattr(hist, "plans", None)
+    if plans is not None:
+        rows = o.search_read("x_pps_demand_forecast", [[PPS_KEY, "like", "hist:fc:"]], ["x_version", "x_qty_kg"])
+        got = pd.DataFrame(rows).groupby("x_version")["x_qty_kg"].agg(["size", "sum"]) if rows else pd.DataFrame()
+        for v, g in plans.groupby("version"):
+            n, kg = (int(got.loc[v, "size"]), float(got.loc[v, "sum"])) if v in got.index else (0, 0.0)
+            say(n == len(g) and abs(kg - g["qty_kg"].sum()) <= 1.0,
+                f"{v}: {n} weekly rows / {kg:,.1f} kg vs {len(g)} / {g['qty_kg'].sum():,.1f}")
     return bad
 
 
@@ -102,7 +129,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--db", help="check this database with the bot key, read-only (e.g. the rehearsal)")
     args = ap.parse_args(argv)
     cfg, hist = build(args.config)
-    o = ReadOnlyOdoo(db=args.db, key_file=".odoo-apikey-live") if args.db else Odoo.reader()
+    rkey = ".odoo-apikey-rehearsal" if (ROOT / ".odoo-apikey-rehearsal").exists() else ".odoo-apikey-live"
+    o = ReadOnlyOdoo(db=args.db, key_file=rkey) if args.db else Odoo.reader()
     print(f"checking {o.db} against the ledger ({hist.weeks[0].date()} -> {hist.end.date()})")
     bad = check(o, hist, cfg)
     print("all checks pass" if not bad else f"{len(bad)} check(s) failed")

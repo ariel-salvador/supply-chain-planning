@@ -12,7 +12,7 @@ with fg as (
     where product_id = (select product_id from fg)
     group by 1
 ), weeks as (
-    select week from fact_forecast
+    select week from (select * from fact_forecast where horizon = 'history')
     union
     select week from moves
 ), position as (
