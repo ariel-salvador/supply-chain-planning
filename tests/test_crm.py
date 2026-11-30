@@ -83,3 +83,41 @@ def test_annual_plans_split_the_forecast_by_customer_one_version_per_year(pipe):
     c = p[p["version"] == "FY2025 plan"].groupby("customer")["qty_kg"].sum()
     for cid, prof in cfg.history.customers.items():
         assert abs(c[cid] / c.sum() - prof.share) < 1e-4
+
+
+def test_funnel_leads_walk_the_stages_in_order(pipe):
+    cfg, hist, p = pipe
+    f = cfg.history.crm.funnel
+    names = [s.name for s in f.stages]
+    g = p[p["key"].str.contains(":lead:")]
+    assert len(g) > 100 and g["key"].is_unique
+    assert g.equals(crm.pipeline(cfg, hist).pipe(lambda x: x[x["key"].str.contains(":lead:")]))   # seeded
+    # lost at a funnel stage, with one of that stage's reasons
+    lost = g[g["outcome"] == "lost"]
+    for r in lost.itertuples():
+        st = f.stages[names.index(r.stage)]
+        assert r.lost_reason in st.lost and r.date_open <= r.date_closed <= hist.end + crm.NOON
+    # open: in a funnel stage at its win probability, entered after it opened
+    op = g[g["outcome"] == "open"]
+    prob = {s.name: s.probability for s in f.stages}
+    assert (op["probability"] == op["stage"].map(prob)).all() and (op["stage_entered"] >= op["date_open"]).all()
+    # won through the distributor; volumes inside the configured range
+    won = g[g["outcome"] == "won"]
+    assert (won["stage"] == crm.STAGE_WON).all() and (won["channel"] == "Via distributor").all()
+    assert g["expected_kg"].between(f.kg_low, f.kg_high).all()
+    # a funnel: fewer open deals at each later stage, most leads lost early
+    counts = op["stage"].value_counts().reindex(names).fillna(0).tolist()
+    assert counts[0] == max(counts) and counts[0] > counts[-1]
+    assert (lost["stage"] == names[0]).sum() == lost["stage"].value_counts().max()
+
+
+def test_configured_deals_map_onto_the_funnel_stages(pipe):
+    cfg, _, p = pipe
+    f = cfg.history.crm.funnel
+    assert crm.stage_for("open", 0.9, f) == "Negotiation"          # renewals: closest stage by probability
+    assert crm.stage_for("open", 0.25, f) == "Qualified"
+    assert crm.stage_for("lost", 0.0, f, "Too expensive") == "Proposition"   # first stage losing for that reason
+    assert crm.stage_for("won", 1.0, f) == crm.STAGE_WON
+    assert crm.stage_for("open", 0.5) == crm.STAGE_PROPOSITION                # without a funnel: as before
+    ren = p[(p["kind"] == "Renewal") & (p["outcome"] == "open")]
+    assert (ren["stage"] == "Negotiation").all()

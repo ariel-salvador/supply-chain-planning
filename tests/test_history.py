@@ -230,3 +230,16 @@ def test_contamination_takes_a_fermenter_and_the_powder_line_offline(case):
     pwd = hist.production[hist.production["product"] == "BLG-PWD"]
     sanitised = a + pd.Timedelta(weeks=1)
     assert not ((pwd["date_start"] >= sanitised) & (pwd["date_start"] < sanitised + pd.Timedelta(weeks=1))).any()
+
+
+def test_funnel_config_is_validated(tmp_path):
+    p = tmp_path / "x.yaml"
+    for change, msg in [(lambda f: f.update(won_via="c_nobody"), "unknown customer"),
+                        (lambda f: f["stages"][1].update(name="New"), "names unique"),
+                        (lambda f: f["stages"][0].update(lost=[]), "at least one lost reason")]:
+        raw = _raw()
+        raw["registry"] = str(BLG.parent / raw["registry"])
+        change(raw["history"]["crm"]["funnel"])
+        p.write_text(yaml.safe_dump(raw, sort_keys=False))
+        with pytest.raises(ConfigError, match=msg):
+            load_config(p)

@@ -10,6 +10,8 @@ these entries summarise the pull requests that merged them.
   into standard cost and COGS (ADR 0021). History rebuilt in the live ERP from Jan 2023.
 - Yearly demand plans by customer, FY2023–FY2027, in a Demand forecast model in the ERP
   (ADR 0022); the dashboard extract reads the forecast from there.
+- A real CRM funnel: Sampling and Negotiation stages, ~210 generated leads moving
+  through them, lost reasons by stage; Sales pipeline visuals on the Demand page (ADR 0023).
 
 ## 2026-11-30: CRM pipeline and forward forecast; dashboard skeleton
 - Odoo CRM in the live ERP with a mock pipeline consistent with the history: yearly

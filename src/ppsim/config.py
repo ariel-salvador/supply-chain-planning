@@ -327,6 +327,29 @@ class Prospect:
 
 
 @dataclass(frozen=True)
+class FunnelStage:
+    """One open stage of the sales funnel (ADR 0023)."""
+    name: str
+    advance: float              # share of the deals in this stage that move on (the rest are lost)
+    weeks: float                # average time in the stage
+    probability: float          # win probability shown while a deal sits here
+    lost: Tuple[str, ...]       # lost reasons drawn for deals lost here
+
+
+@dataclass(frozen=True)
+class FunnelSpec:
+    """MOCK generated leads flowing through the funnel stages (ADR 0023)."""
+    seed: int
+    leads_per_quarter: float
+    lead_growth: float
+    kg_low: float
+    kg_high: float
+    won_via: str                # the customer that serves the small accounts won
+    segments: Tuple[str, ...]
+    stages: Tuple[FunnelStage, ...]
+
+
+@dataclass(frozen=True)
 class CrmSpec:
     """MOCK sales pipeline (ADR 0020)."""
     renewal_open_months: int
@@ -336,6 +359,7 @@ class CrmSpec:
     launch_won_weeks: int
     forward_weeks: int
     prospects: Tuple[Prospect, ...] = ()
+    funnel: Optional[FunnelSpec] = None
 
 
 @dataclass(frozen=True)
@@ -961,7 +985,32 @@ def _load_crm(c: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, Any]
         renewal_probability=r.planning(_req(c, "renewal_probability", where), f"{where}.renewal_probability"),
         launch_open_weeks=w("launch_open_weeks"), launch_won_weeks=w("launch_won_weeks"),
         forward_weeks=w("forward_weeks"), prospects=tuple(prospects),
+        funnel=_load_funnel(c["funnel"], r, customers) if c.get("funnel") else None,
     )
+
+
+def _load_funnel(f: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, Any]) -> FunnelSpec:
+    where = "history.crm.funnel"
+    num = lambda k, w=where, m=f: r.planning(_req(m, k, w), f"{w}.{k}")
+    stages = []
+    for i, s in enumerate(_req(f, "stages", where)):
+        sw = f"{where}.stages[{i}]"
+        st = FunnelStage(name=str(_req(s, "name", sw)), advance=num("advance", sw, s), weeks=num("weeks", sw, s),
+                         probability=num("probability", sw, s), lost=tuple(str(x) for x in _req(s, "lost", sw)))
+        if not (0 < st.advance <= 1 and 0 <= st.probability <= 1 and st.weeks > 0 and st.lost):
+            raise ConfigError(f"{sw}: advance in (0, 1], probability in [0, 1], weeks > 0, at least one lost reason")
+        stages.append(st)
+    if not stages or len({s.name for s in stages}) != len(stages):
+        raise ConfigError(f"{where}.stages: at least one stage, names unique")
+    via = str(_req(f, "won_via", where))
+    if via not in customers:
+        raise ConfigError(f"{where}.won_via: unknown customer {via!r}")
+    spec = FunnelSpec(seed=int(_req(f, "seed", where)), leads_per_quarter=num("leads_per_quarter"),
+                      lead_growth=num("lead_growth"), kg_low=num("kg_low"), kg_high=num("kg_high"), won_via=via,
+                      segments=tuple(str(x) for x in _req(f, "segments", where)), stages=tuple(stages))
+    if not (0 < spec.kg_low <= spec.kg_high) or not spec.segments:
+        raise ConfigError(f"{where}: need 0 < kg_low <= kg_high and at least one segment")
+    return spec
 
 
 def apply_variant(cfg: ProductConfig, variant: Optional[str]) -> ProductConfig:

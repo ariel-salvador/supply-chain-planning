@@ -348,6 +348,11 @@ class Writer:
                         fields=[PPS_KEY]):
             self.ids["crm.lead"][r[PPS_KEY]] = r["id"]
 
+    def _lost_reason(self, name: str) -> int:
+        if name not in self._lost:
+            self._lost[name] = self.create("crm.lost.reason", {"name": name})
+        return self._lost[name]
+
     def _tag(self, name: str) -> int:
         if name not in self._tags:
             found = self.c("crm.tag", "search_read", domain=[["name", "=", name]], fields=["id"], limit=1)
@@ -377,18 +382,25 @@ class Writer:
         self._crm_refs()
         lid = self.ids["crm.lead"].get(a.key)
         d = a.data
+        stage = d.get("stage") or ""
+        tags = [self._tag(d["kind"]), self._tag(MOCK)] + ([self._tag(d["channel"])] if d.get("channel") else [])
         if lid is None:
             vals = {"name": d["name"], "type": "opportunity", "partner_id": self._partner(d),
                     "expected_revenue": d["expected_revenue"], "probability": round(d["probability"] * 100, 2),
                     "date_deadline": pd.Timestamp(d["date_deadline"]).strftime("%Y-%m-%d"),
-                    "x_pps_expected_kg": d["expected_kg"], "tag_ids": [[6, 0, [self._tag(d["kind"]), self._tag(MOCK)]]],
-                    PPS_KEY: a.key}
-            if d["outcome"] == "open":                  # stays open at the end of the history
-                vals["stage_id"] = self._stages[d["stage"]]
-                vals["probability"] = round(d["probability"] * 100, 2)
+                    "x_pps_expected_kg": d["expected_kg"], "tag_ids": [[6, 0, tags]], PPS_KEY: a.key}
             lid = self.create("crm.lead", vals)
             self.ids["crm.lead"][a.key] = lid
-        self.c("crm.lead", "write", [lid], vals={"date_open": dt(a.when), "date_last_stage_update": dt(a.when)})
+        vals = {"date_open": dt(a.when), "date_last_stage_update": dt(a.when)}
+        if stage and stage != "Won":                    # the stage it reached: open there, or lost there (ADR 0023)
+            cur = self.c("crm.lead", "read", [lid], fields=["stage_id", "won_status"], context={"active_test": False})[0]
+            if cur["won_status"] == "pending" and (cur["stage_id"] or [None])[0] != self._stages[stage]:
+                vals["stage_id"] = self._stages[stage]
+            if d["outcome"] == "open":
+                vals["probability"] = round(d["probability"] * 100, 2)
+            if pd.notna(d.get("stage_entered")):
+                vals["date_last_stage_update"] = dt(d["stage_entered"])
+        self.c("crm.lead", "write", [lid], vals=vals)
 
     def do_crm_close(self, a: Action) -> None:
         self._crm_refs()
@@ -397,7 +409,7 @@ class Writer:
         if a.data["outcome"] == "won" and cur["won_status"] != "won":
             self.c("crm.lead", "action_set_won", [lid])
         elif a.data["outcome"] == "lost" and cur["won_status"] != "lost":
-            self.c("crm.lead", "action_set_lost", [lid], lost_reason_id=self._lost[a.data["lost_reason"]])
+            self.c("crm.lead", "action_set_lost", [lid], lost_reason_id=self._lost_reason(a.data["lost_reason"]))
         self.c("crm.lead", "write", [lid], vals={"date_closed": dt(a.when), "date_last_stage_update": dt(a.when)})
 
     def _move(self, move_key: str, order_model: str, order_key: str) -> int:

@@ -324,12 +324,13 @@ def cmd_bootstrap_live(env: Dict[str, str], db: Optional[str] = None) -> None:
         raise AdminError(f"{live} does not exist: run `make odoo-live-init`")
     company, horizon_days = _config_settings()
     tags = json.dumps(_partner_tags())
+    stages = json.dumps(_crm_stages())
     script = (ROOT / "odoo" / "bootstrap_live.py").read_text()
     r = _run(compose(env) + ["run", "--rm", "-T", "-e", "ODOO_ADMIN_PASSWORD", "-e", "PPS_COMPANY_NAME",
-                             "-e", "PPS_HORIZON_DAYS", "-e", "PPS_PARTNER_TAGS",
+                             "-e", "PPS_HORIZON_DAYS", "-e", "PPS_PARTNER_TAGS", "-e", "PPS_CRM_STAGES",
                              "odoo", "odoo", "shell", "-d", live, "--no-http"],
              {**env, "PPS_COMPANY_NAME": company, "PPS_HORIZON_DAYS": str(horizon_days),
-              "PPS_PARTNER_TAGS": tags},
+              "PPS_PARTNER_TAGS": tags, "PPS_CRM_STAGES": stages},
              input=script, capture_output=True, text=True)
     key = re.search(r"^PPS_BOT_API_KEY=(\S+)$", r.stdout, re.M)
     reader = re.search(r"^PPS_READER_API_KEY=(\S+)$", r.stdout, re.M)
@@ -401,6 +402,15 @@ def _partner_tags() -> List[str]:
     sys.path.insert(0, str(ROOT / "src"))
     from ppsim.config import load_config
     return partner_tag_names(load_config(ROOT / "products" / "blg_whey_protein.yaml"))
+
+
+def _crm_stages() -> list:
+    """Open funnel stages in order, [name, win probability] (ADR 0023); [] without a funnel."""
+    sys.path.insert(0, str(ROOT / "src"))
+    from ppsim.config import load_config
+    cfg = load_config(ROOT / "products" / "blg_whey_protein.yaml")
+    f = cfg.history.crm.funnel if cfg.history and cfg.history.crm else None
+    return [[s.name, s.probability] for s in f.stages] if f else []
 
 
 def _config_settings() -> tuple:

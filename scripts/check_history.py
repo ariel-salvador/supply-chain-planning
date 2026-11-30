@@ -100,12 +100,15 @@ def check(o: Odoo, hist, cfg) -> List[str]:
     pipe = getattr(hist, "pipeline", None)
     if pipe is not None:
         leads = o.search_read("crm.lead", [[PPS_KEY, "like", "hist:crm:"], ["active", "in", [True, False]]],
-                              [PPS_KEY, "won_status", "expected_revenue"])
+                              [PPS_KEY, "won_status", "expected_revenue", "stage_id"])
         got = {l[PPS_KEY]: l for l in leads}
         say(len(got) == len(pipe), f"CRM opportunities: {len(got)} vs {len(pipe)}")
         status = {"won": "won", "lost": "lost", "open": "pending"}
         wrong = [r.key for r in pipe.itertuples() if r.key in got and got[r.key]["won_status"] != status[r.outcome]]
         say(not wrong, f"CRM outcomes match ({len(wrong)} differ)")
+        open_ = pipe[(pipe["outcome"] == "open") & pipe["key"].isin(got)]
+        off = [r.key for r in open_.itertuples() if r.stage and (got[r.key]["stage_id"] or [0, ""])[1] != r.stage]
+        say(not off, f"CRM open deals sit in their funnel stage ({len(off)} differ of {len(open_)})")
         rev = sum(l["expected_revenue"] for l in leads)
         say(abs(rev - pipe["expected_revenue"].sum()) <= TOL_USD, f"CRM expected revenue: {rev:,.2f} vs {pipe['expected_revenue'].sum():,.2f}")
     # yearly demand plans (ADR 0022)

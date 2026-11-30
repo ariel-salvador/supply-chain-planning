@@ -12,10 +12,9 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
 2. [~] **Utilities and process consumables into the model**: engine, tests and ADR 0021
    done 2026-11-30 (BOM, purchasing, kanban, monthly utility bills, standard cost/COGS).
    Left: rebuild `pps_live` (needs Odoo up and a restore OK), extract, republish.
-3. [ ] **CRM funnel**: more early-stage opportunities (a real funnel: many New, fewer
-   Qualified, fewer Proposition, few Won); add a stage between Qualified and Proposition
-   (e.g. Sampling / Trial); show the funnel and feed it into demand planning (pipeline-
-   adjusted forecast).
+3. [x] ~~**CRM funnel**~~ (done 2026-11-30, ADR 0023): Sampling and Negotiation stages, generated
+   leads, lost reasons by stage, Sales pipeline visuals on the Demand page. Pipeline-adjusted
+   forecast moves to #4.
 4. [ ] **Demand planning section** visuals (forecast vs orders vs pipeline, tracking signal,
    FVA, accuracy by customer).
 5. [ ] **Google Sheets companion** (forecast-error, safety stock / reorder point, MRP table,

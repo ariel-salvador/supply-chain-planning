@@ -13,6 +13,10 @@ Pure: builds the opportunities the CRM should hold, consistent with the operatin
   knew about the volume weeks before the order book did.
 - **Prospects**: fictional companies with an outcome (won, lost with a reason, or open
   with a probability), from the config.
+- **The funnel** (ADR 0023): generated leads that enter at New and either move on or are
+  lost at each stage (New, Qualified, Sampling, Proposition, Negotiation), so the open
+  pipeline is wide at the top and narrow at the bottom. The few small accounts won are
+  served through the distributor, whose orders already carry that volume.
 
 ``forward_forecast`` extends the statistical forecast past the history for planning, and
 ``annual_plans`` cuts the forecast into yearly plan versions by customer, as the ERP holds
@@ -21,23 +25,30 @@ them (ADR 0022).
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import List
+from typing import List, Optional
 
+import numpy as np
 import pandas as pd
 
 from . import demand as demand_mod
-from .config import ProductConfig
+from .config import FunnelSpec, ProductConfig
 from .history import NOON, History, list_price_on
 
 STAGE_WON, STAGE_PROPOSITION, STAGE_QUALIFIED = "Won", "Proposition", "Qualified"
 
 
-def stage_for(outcome: str, probability: float) -> str:
+def stage_for(outcome: str, probability: float, funnel: Optional[FunnelSpec] = None, reason: str = "") -> str:
+    """The stage a configured deal sits in: won; lost at the first stage that loses deals for
+    its reason; open at the stage whose win probability is closest to its own."""
     if outcome == "won":
         return STAGE_WON
+    if funnel is None:
+        if outcome == "lost":
+            return ""                   # lost opportunities are archived, stage untouched
+        return STAGE_PROPOSITION if probability >= 0.5 else STAGE_QUALIFIED
     if outcome == "lost":
-        return ""                       # lost opportunities are archived, stage untouched
-    return STAGE_PROPOSITION if probability >= 0.5 else STAGE_QUALIFIED
+        return next((st.name for st in funnel.stages if reason in st.lost), funnel.stages[0].name)
+    return min(funnel.stages, key=lambda st: (abs(st.probability - probability), -st.probability)).name
 
 
 def forecast_kg(cfg: ProductConfig, first_monday: pd.Timestamp, weeks: int) -> float:
@@ -69,9 +80,11 @@ def pipeline(cfg: ProductConfig, hist: History) -> pd.DataFrame:
     rows: List[dict] = []
 
     def row(**kw):
-        base = {"is_prospect": False, "lost_reason": "", "contract_year": None, "date_closed": pd.NaT}
+        base = {"is_prospect": False, "lost_reason": "", "contract_year": None, "date_closed": pd.NaT,
+                "channel": "", "stage_entered": pd.NaT}
         base.update(kw)
-        base["stage"] = stage_for(base["outcome"], base["probability"])
+        if "stage" not in kw:
+            base["stage"] = stage_for(base["outcome"], base["probability"], c.funnel, base["lost_reason"])
         rows.append(base)
 
     # contract renewals, including next year's (still open at the end of the history)
@@ -121,7 +134,12 @@ def pipeline(cfg: ProductConfig, hist: History) -> pd.DataFrame:
             date_closed=pd.Timestamp(pr.closed) + NOON if pr.closed else pd.NaT, lost_reason=pr.reason,
             expected_kg=float(pr.annual_kg), expected_revenue=round(pr.annual_kg * price, 2))
 
+    if c.funnel is not None:
+        for kw in funnel_leads(cfg, hist):
+            row(**kw)
+
     df = pd.DataFrame(rows).sort_values(["date_open", "key"]).reset_index(drop=True)
+    df["stage_entered"] = df["stage_entered"].fillna(df["date_closed"]).fillna(df["date_open"])
     df["weighted_kg"] = df["expected_kg"] * df["probability"].where(df["outcome"] == "open", 0.0)
     return df
 
@@ -154,3 +172,53 @@ def annual_plans(cfg: ProductConfig, hist: History, through_year: int) -> pd.Dat
                          "made_on": made, "week": r.week, "customer": cid, "item": item,
                          "qty_kg": round(float(r.forecast) * p.share, 1)})
     return pd.DataFrame(rows)
+
+
+def funnel_leads(cfg: ProductConfig, hist: History) -> List[dict]:
+    """Generated leads, each walked through the funnel stages (ADR 0023). Pure, seeded.
+
+    Leads arrive each quarter (Poisson, growing yearly) on a random weekday. In each stage a
+    lead waits 0.5-1.5x the stage's average time, then moves on with the stage's advance
+    share or is lost there with one of its reasons. A lead whose next move falls after the
+    end of the history is still open, in that stage, at that stage's win probability.
+    """
+    f = cfg.history.crm.funnel
+    rng = np.random.default_rng(f.seed)
+    start, end = hist.weeks[0], hist.end + NOON
+    expect_weeks = sum(st.weeks for st in f.stages)
+    out: List[dict] = []
+    n = 0
+    for q in pd.date_range(start, hist.end, freq="QS"):
+        q = max(q, start)
+        years = (q - start).days / 365.25
+        q_end = min(q + pd.offsets.QuarterBegin(1, startingMonth=1), hist.end)
+        for _ in range(int(rng.poisson(f.leads_per_quarter * (1 + f.lead_growth) ** years))):
+            opened = q + pd.Timedelta(days=int(rng.integers(0, max(1, (q_end - q).days)))) + NOON
+            seg = f.segments[int(rng.integers(len(f.segments)))]
+            kg = float(round(rng.uniform(f.kg_low, f.kg_high), -3))
+            t, outcome, stage, reason, closed = opened, "open", f.stages[0].name, "", pd.NaT
+            for st in f.stages:
+                stage, entered = st.name, t
+                t = t + pd.Timedelta(weeks=float(st.weeks * rng.uniform(0.5, 1.5)))
+                moves_on = rng.random() < st.advance
+                why = st.lost[int(rng.integers(len(st.lost)))]
+                if t > end:
+                    break                                       # still in this stage today
+                if not moves_on:
+                    outcome, reason, closed = "lost", why, t
+                    break
+            else:
+                outcome, stage, closed, entered = "won", STAGE_WON, t, t
+            if opened > end:
+                continue
+            n += 1
+            prob = {"won": 1.0, "lost": 0.0}.get(outcome, next((st.probability for st in f.stages if st.name == stage), 0.0))
+            lid = f"lead_{n:03d}"
+            price = list_price_on(hist.price_list, opened)
+            out.append(dict(
+                key=f"hist:crm:lead:{lid}", kind="New business", partner=lid, partner_name=f"Lead - {seg} {n:03d} (fictional)",
+                is_prospect=True, name="First supply agreement", date_open=opened,
+                date_deadline=(opened + pd.Timedelta(weeks=expect_weeks)).normalize(), date_closed=closed,
+                outcome=outcome, probability=prob, lost_reason=reason, stage=stage, stage_entered=entered,
+                channel="Via distributor" if outcome == "won" else "", expected_kg=kg, expected_revenue=round(kg * price, 2)))
+    return out

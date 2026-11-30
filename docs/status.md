@@ -15,6 +15,8 @@ _Last updated: 2026-11-30 · branch **`crm-pipeline`** (local commits, not pushe
   `check_history.py` checks pass (stock per item, revenue, spend, dates, CRM, plans).
 - **Demand plan in the ERP** (ADR 0022): Manufacturing › Planning › Demand forecast;
   FY2023–FY2027 plan versions, weekly by customer; FY2027 = 1,676 t [mock].
+- **CRM funnel** (ADR 0023): New → Qualified → Sampling → Proposition → Negotiation →
+  Won; 247 opportunities (46 open new-business deals); Sales pipeline on the Demand page.
 - **Dashboard** (Evidence) published at https://ariel-salvador.github.io/supply-chain-planning/
   (not yet shared): S&OP summary, How the plant works, Demand, Supply, Production,
   Materials, Inventory, Analysis. Republished 2026-11-30 from the saved marts; queries
@@ -32,12 +34,13 @@ _Last updated: 2026-11-30 · branch **`crm-pipeline`** (local commits, not pushe
 
 ## In progress
 - Marts extracted (now with the ERP forecast); site built locally with refreshed Analysis
-  notes. **Not yet published** (needs the user's OK). CRM funnel (#3) not started.
+  notes and the funnel. Publish and merge approved by the user (2026-11-30).
 
 ## Next 3 steps
 1. Publish the dashboard (`scripts/publish_evidence.py`) once the user says OK.
 2. Push `crm-pipeline` and merge (`/pre-push-check` first; needs the user's OK).
-3. To-do #3, the CRM funnel. Tabled: demo database (#9), operations agent (#10).
+3. To-do #4, demand planning visuals (incl. pipeline-adjusted forecast). Tabled: demo
+   database (#9), operations agent (#10).
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).

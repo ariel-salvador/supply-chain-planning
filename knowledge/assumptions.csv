@@ -229,3 +229,19 @@ mock_batches_per_filter_cloth_set,Fermentation batches per filter press cloth se
 mock_mf_sets_on_hand,MF membrane sets in stock at start,1,set,,,mock planning assumption,,,low,mock,blg_whey_protein
 mock_filter_cloth_sets_on_hand,Filter cloth sets in stock at start,1,set,,,mock planning assumption,,,low,mock,blg_whey_protein
 mock_utility_lead_time,Lead time of a metered utility (delivered continuously),0,week,,,mock planning assumption (ADR 0021),,,low,mock,blg_whey_protein
+mock_crm_leads_per_quarter,New CRM leads per quarter at the start of the history,10,leads/quarter,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_lead_growth,Yearly growth in new CRM leads,0.25,fraction/year,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_lead_kg_low,Smallest annual volume of a generated lead,5000,kg/year,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_lead_kg_high,Largest annual volume of a generated lead,40000,kg/year,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_adv_new,Share of new leads that qualify,0.60,fraction,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_adv_qualified,Share of qualified leads that go to sampling,0.60,fraction,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_adv_sampling,Share of sampled leads that pass trials and get a proposal,0.50,fraction,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_adv_proposition,Share of proposals that go to negotiation,0.70,fraction,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_adv_negotiation,Share of negotiations that are won,0.60,fraction,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_weeks_new,Average weeks a lead spends in New,6,weeks,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_weeks_qualified,Average weeks in Qualified,8,weeks,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_weeks_sampling,Average weeks in Sampling (sample shipped and trialled),10,weeks,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_weeks_proposition,Average weeks in Proposition,6,weeks,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_weeks_negotiation,Average weeks in Negotiation,6,weeks,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_prob_sampling,Win probability of an opportunity in sampling,0.35,fraction,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_crm_prob_negotiation,Win probability of an opportunity in negotiation,0.70,fraction,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein

@@ -105,6 +105,15 @@ if not env["ir.actions.act_window"].search([("res_model", "=", FC)], limit=1):
         env["ir.ui.menu"].create({"name": "Demand forecast", "parent_id": parent.id, "action": f"ir.actions.act_window,{act.id}",
                                   "sequence": 50})
 
+# --- CRM funnel stages (ADR 0023): open stages in order, then the won stage ------------
+if "crm.stage" in env:
+    stages = json.loads(os.environ.get("PPS_CRM_STAGES") or "[]")
+    for seq, (name, prob) in enumerate(stages, start=1):
+        st = env["crm.stage"].search([("name", "=", name)], limit=1)
+        if not st:
+            st = env["crm.stage"].create({"name": name})
+        st.write({"sequence": seq})
+
 # --- pps-bot: the only identity scripts write as ----------------------------------
 # Operational manager rights only: no Settings, no Access Rights, no ability to grant
 # itself more. No password, so it can't log into the UI; it authenticates by API key.
