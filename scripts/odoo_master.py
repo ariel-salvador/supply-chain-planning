@@ -141,8 +141,9 @@ def plan(cfg, res, days_per_week: float, trigger: str = "manual",
         if it.uom not in UOM_XMLID:
             raise ValueError(f"{iid}: unsupported uom {it.uom!r}")
         buy = it.type == "purchased"
+        stocked = it.category != "utility"           # utilities are metered and billed, not stocked (ADR 0021)
         vals = {
-            "name": it.name, "default_code": iid, "type": "consu", "is_storable": True,
+            "name": it.name, "default_code": iid, "type": "consu", "is_storable": stocked,
             "uom_id": XRef(UOM_XMLID[it.uom]), "sale_ok": it.type == "finished", "purchase_ok": buy,
             "route_ids": [[6, 0, [XRef(ROUTE_XMLID["buy" if buy else "make"])]]],
         }
@@ -192,11 +193,13 @@ def plan(cfg, res, days_per_week: float, trigger: str = "manual",
                 "product_qty": round(b.qty_per * base, 4),
                 "product_uom_id": XRef(UOM_XMLID[cfg.items[b.component].uom]),
             }] for b in comps],
-        }, compare=("product_qty", "produce_delay"),
-            note="component lines are set on creation; later line edits are not diffed"))
+        }, compare=("product_qty", "produce_delay", "bom_line_ids"),
+            note="component lines are diffed as a set of (product, quantity) and replaced on --apply-diffs"))
 
     # reorder rules: kanban min/max for purchased items when given, else min = max = safety stock
     for iid in planned:
+        if cfg.items[iid].category == "utility":
+            continue                                    # no reorder rule for a metered utility
         ss = cfg.items[iid].planning.safety_stock
         lo, hi = ss, ss
         if levels is not None and iid in levels.index:
@@ -259,6 +262,15 @@ def apply(o: Odoo, specs: Sequence[Spec], apply_diffs: bool = False) -> Report:
             continue
         current = o.search_read(spec.model, [["id", "=", rid]], list(spec.compare))[0]
         want = {f: vals[f] for f in spec.compare if f in vals}
+        if "bom_line_ids" in want:                          # compare lines as {product: qty}
+            have = {l["product_id"][0]: round(l["product_qty"], 4) for l in
+                    o.search_read("mrp.bom.line", [["bom_id", "=", rid]], ["product_id", "product_qty"])}
+            need = {c[2]["product_id"]: round(c[2]["product_qty"], 4) for c in want["bom_line_ids"]}
+            if have == need:
+                want.pop("bom_line_ids")
+            else:
+                current["bom_line_ids"] = sorted(have.items())
+                want["bom_line_ids"] = [[5, 0, 0]] + want["bom_line_ids"]
         for f, v in list(want.items()):                     # many2many "replace" command vs id list
             if isinstance(v, list) and v and isinstance(v[0], list) and v[0][:2] == [6, 0]:
                 if sorted(current.get(f) or []) == sorted(v[0][2]):

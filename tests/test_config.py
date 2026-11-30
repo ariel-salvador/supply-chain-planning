@@ -181,10 +181,11 @@ def test_parties_must_be_fictional(minimal_raw, registry):
 
 def test_blg_every_purchased_bom_item_has_a_fictional_vendor():
     cfg = load_config(BLG)
-    supplied = {i for v in cfg.vendors.values() for i in v.supplies}
+    parties = list(cfg.suppliers.values()) or list(cfg.vendors.values())   # the supplier master wins
+    supplied = {i for v in parties for i in v.supplies}
     purchased = {b.component for b in cfg.bom if cfg.items[b.component].type == "purchased"}
     assert purchased <= supplied
-    assert all("fictional" in v.name.lower() for v in cfg.vendors.values())
+    assert all("fictional" in v.name.lower() for v in cfg.vendors.values())   # suppliers: flag checked by the loader
     assert "fictional" in cfg.company.name.lower()
 
 

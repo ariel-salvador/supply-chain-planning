@@ -254,6 +254,8 @@ def forward_buy(cfg: ProductConfig, awards: pd.DataFrame, should_cost_df: pd.Dat
     for iid, aw in awards.iterrows():
         if iid not in price_scenarios.index or iid not in usage.index:
             continue
+        if cfg.items[iid].category == "utility":     # metered, cannot be bought ahead (ADR 0021)
+            continue
         base_index = float(price_scenarios.loc[iid, "base"])
         if base_index <= 0:
             continue

@@ -57,7 +57,7 @@ flowchart LR
 | 4 | **Main fermentation** | The fungus grows and secretes BLG; glucose is fed gradually; ammonia holds pH and supplies nitrogen; air is sparged and the broth stirred and cooled | 300 m³ fermenter (3 in the plant) | **120 h = 5 days** [source] | Titre (target 50 g/L), sterility | **The capacity constraint**: one batch = 12 t BLG; ~3.4 batches/week plant-wide |
 | 5 | Turnaround | Drain, clean-in-place (caustic), sterilise-in-place (steam), refill | Fermenter | 24 h (48 h in Humbird) [source] | Cleaning verified | Fermenter cycle = 144 h; drives capacity |
 | 6 | Filter press | Broth is pumped into plate chambers; the fungus forms a cake (40 % dry matter), squeezed and discharged; repeated in cycles | Membrane filter press | **~15 h**: 6 cycles × 2.5 h [estimate + mock]; filtrate must reach microfiltration within 24 h, max 30 [source: patent] | Filtrate clarity | Starts at harvest; time-critical (product degrades); cake sold as feed |
-| 7 | Microfiltration | 0.2 µm membranes remove remaining particles; 97.5 % of the protein passes [source] | MF skid, ~400 m² [mock] | **~10 h**: 240 m³ at 60 L/m²/h [mock] | Protein recovery, clarity | Small yield loss; **MF membranes are consumed** (to add to the BOM) |
+| 7 | Microfiltration | 0.2 µm membranes remove remaining particles; 97.5 % of the protein passes [source] | MF skid, ~400 m² [mock] | **~10 h**: 240 m³ at 60 L/m²/h [mock] | Protein recovery, clarity | Small yield loss; **MF membranes are consumed** (in the BOM, ADR 0021) |
 | 8 | Ultrafiltration / diafiltration | 10 kDa membranes keep the protein and push water, salts and sugar through; then washing with 5 volumes of water [source] | UF/DF skid, ~1,200 m² [mock] | **~15 h**: ~450 m³ of permeate at 25 L/m²/h [mock] | Purity, concentration (~25 % solids [estimate]) | **Membrane sets are consumed** (1 per ~100 batches [mock]) |
 | 9 | Spray drying | Concentrate atomised into hot air; ~38 t of water evaporates; powder at 95 % dry matter [source] | Spray dryer, 2,000 kg water/h [mock] | **~19 h** [estimate] | Moisture, solubility | The busiest downstream step, ~38 % used at full fermenter output |
 | 10 | Packaging | Powder filled into 25 kg multiwall bags | Bagging line, 300 bags/h [mock] | **~2 h**, alongside drying | Weight, labelling, metal detection | Consumes bags (545 per batch) |
@@ -86,7 +86,7 @@ Equipment sizes are mock; with real fluxes this check is the first thing to redo
 
 ### By phase, per batch (one fermenter: 240 m³ working volume → 12,000 kg BLG → 13,636 kg powder)
 
-| Phase | Input | Per batch | Basis | In the model's BOM today? |
+| Phase | Input | Per batch | Basis | In the model's BOM? |
 |---|---|---|---|---|
 | Fermentation | Glucose (carbon source) | 59,791 kg | yield 0.223 g/g [source] | ✅ |
 | | Ammonia (nitrogen + pH control) | 1,680 kg | 7 g/L [source] | ✅ |
@@ -94,13 +94,13 @@ Equipment sizes are mock; with real fluxes this check is the first thing to redo
 | | Potassium phosphate | 480 kg | 2.0 g/L [source] | ✅ |
 | | Magnesium sulfate | 72 kg | 0.3 g/L [source] | ✅ |
 | | Calcium chloride | 96 kg | 0.4 g/L [source] | ✅ |
-| | Corn steep liquor (nutrient) | ~2,400 kg | 1 % w/w [source] | ❌ to add |
-| | Corn oil (antifoam) | ~220 kg (240 L) | 0.1 % v/v [source] | ❌ to add |
-| | Tween 80 (surfactant) | 48 kg | 0.2 g/L [source] | ❌ to add |
-| | Sulfur dioxide (sulfur source) | 144 kg | 0.6 g/L [source] | ❌ to add |
-| Turnaround | Caustic soda (NaOH) for cleaning | 300 kg | 1 %, 100 L/m³ of reactor [source] | ❌ to add |
-| | Nitric acid (cleaning, every 3rd batch) | ~100 kg (average) | 1 % [source] | ❌ to add |
-| Downstream | Diafiltration water | ~260 m³ | 5 volumes [source] × ~52 m³ retentate [estimate] | ❌ to add |
+| | Corn steep liquor (nutrient) | ~2,400 kg | 1 % w/w [source] | ✅ |
+| | Corn oil (antifoam) | ~220 kg (240 L) | 0.1 % v/v [source] | ✅ |
+| | Tween 80 (surfactant) | 48 kg | 0.2 g/L [source] | ✅ |
+| | Sulfur dioxide (sulfur source) | 144 kg | 0.6 g/L [source] | ✅ |
+| Turnaround | Caustic soda (NaOH) for cleaning | 300 kg | 1 %, 100 L/m³ of reactor [source] | ✅ |
+| | Nitric acid (cleaning, every 3rd batch) | ~100 kg (average) | 1 % [source] | ✅ |
+| Downstream | Diafiltration water | ~260 m³ | 5 volumes [source] × ~52 m³ retentate [estimate] | ✅ |
 | | UF/DF membrane set | 0.01 set | 1 per 100 batches [mock] | ✅ |
 | Packaging | 25 kg multiwall bags | 545 | 25 kg per bag [source] | ✅ |
 

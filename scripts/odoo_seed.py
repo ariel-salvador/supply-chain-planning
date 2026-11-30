@@ -143,7 +143,7 @@ def main() -> int:
             "name": it.name,
             "default_code": iid,
             "type": "consu",
-            "is_storable": True,
+            "is_storable": it.category != "utility",
             "uom_id": uom[it.uom],
             "sale_ok": it.type == "finished",
             "purchase_ok": buy,
@@ -195,6 +195,8 @@ def main() -> int:
 
     # --- reorder rules (min = max = safety stock; lot/batch unit as multiple) ---
     for iid in planned:
+        if cfg.items[iid].category == "utility":
+            continue
         ss = cfg.items[iid].planning.safety_stock
         vals = {
             "product_id": prod[iid],

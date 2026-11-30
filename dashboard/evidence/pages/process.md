@@ -23,18 +23,19 @@ select phase, start_day + 10 as wait_days, days, area from ${phases}
 
 ```sql bom
 select * from (values
-    ('Fermentation', 'Glucose', 59791, 'kg', 'in BOM'),
-    ('Fermentation', 'Ammonia (nitrogen + pH control)', 1680, 'kg', 'in BOM'),
-    ('Fermentation', 'Salts: ammonium sulfate, K-phosphate, Mg-sulfate, Ca-chloride', 984, 'kg', 'in BOM'),
-    ('Fermentation', 'Corn steep liquor', 2400, 'kg', 'to add'),
-    ('Fermentation', 'Antifoam (corn oil)', 221, 'kg', 'to add'),
-    ('Fermentation', 'Tween 80 + sulfur dioxide', 192, 'kg', 'to add'),
-    ('Turnaround', 'Cleaning: caustic + nitric acid (avg)', 400, 'kg', 'to add'),
-    ('Downstream', 'Diafiltration water', 260, 'm3', 'to add'),
-    ('Downstream', 'UF/DF membrane set', 0.01, 'set', 'in BOM'),
-    ('Packaging', '25 kg bags', 545, 'bags', 'in BOM'),
-    ('Utilities', 'Electricity', 95400, 'kWh', 'to add'),
-    ('Utilities', 'Dryer heat', 187, 'GJ', 'to add')
+    ('Fermentation', 'Glucose', 59791, 'kg', 'material'),
+    ('Fermentation', 'Ammonia (nitrogen + pH control)', 1680, 'kg', 'material'),
+    ('Fermentation', 'Salts: ammonium sulfate, K-phosphate, Mg-sulfate, Ca-chloride', 984, 'kg', 'material'),
+    ('Fermentation', 'Corn steep liquor', 2400, 'kg', 'material'),
+    ('Fermentation', 'Antifoam (corn oil)', 221, 'kg', 'consumable'),
+    ('Fermentation', 'Tween 80 + sulfur dioxide', 192, 'kg', 'material'),
+    ('Turnaround', 'Cleaning: caustic + nitric acid (avg)', 400, 'kg', 'consumable'),
+    ('Downstream', 'Filter-press cloths + MF membranes (wear)', 0.07, 'sets', 'consumable'),
+    ('Downstream', 'UF/DF membrane set (wear)', 0.01, 'set', 'consumable'),
+    ('Utilities', 'Process water (fermentation, diafiltration, CIP)', 530, 'm3', 'utility, billed monthly'),
+    ('Packaging', '25 kg bags', 545, 'bags', 'packaging'),
+    ('Utilities', 'Electricity', 95400, 'kWh', 'utility, billed monthly'),
+    ('Utilities', 'Natural gas (dryer heat, steam)', 222, 'MMBtu', 'utility, billed monthly')
 ) t(phase, input, per_batch, unit, status)
 ```
 
@@ -68,12 +69,12 @@ From sugar to whey protein powder: one batch, in phases. Mock plant, published p
 
 <small>Descriptive · per fermenter batch: 240 m³ broth → 12 t protein → 13.6 t powder</small>
 
-<DataTable data={bom_view} rows=12>
+<DataTable data={bom_view} rows=13>
     <Column id=phase title="Phase" />
     <Column id=input title="Input" />
     <Column id=per_batch title="Per batch" align=right />
     <Column id=unit title="Unit" />
-    <Column id=status title="In the model's BOM" />
+    <Column id=status title="Type (all in the BOM and the standard cost)" />
 </DataTable>
 
 <Details title="Sources and the full guide">

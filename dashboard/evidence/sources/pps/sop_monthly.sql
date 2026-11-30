@@ -5,7 +5,7 @@
 --   DPO = month-end payables / (material purchases per day, trailing 3 months); payables
 --         hold only material bills (plant conversion costs are not billed in the ERP)
 with months as (
-    select distinct date_trunc('month', week) as month from fact_forecast
+    select distinct date_trunc('month', week) as month from (select * from fact_forecast where horizon = 'history')
 ), sales as (
     select date_trunc('month', date_delivered) as month,
            sum(qty_delivered) as shipped_kg,
@@ -17,7 +17,7 @@ with months as (
 ), orders as (
     select date_trunc('month', date_promised) as month, sum(qty_ordered) as ordered_kg from fact_sales group by 1
 ), fc as (
-    select date_trunc('month', week) as month, sum(forecast) as forecast_kg from fact_forecast group by 1
+    select date_trunc('month', week) as month, sum(forecast) as forecast_kg from (select * from fact_forecast where horizon = 'history') group by 1
 ), made as (
     select date_trunc('month', date_finished) as month, sum(qty_produced) as produced_kg
     from fact_production where product_code = 'BLG-PWD' and state = 'done' group by 1
@@ -35,9 +35,10 @@ with months as (
             select d.product_code, w.week,
                    sum(coalesce(m.chg, 0)) over (partition by d.product_code order by w.week) as on_hand
             from dim_product d
-            cross join (select week from fact_forecast union select distinct date_trunc('week', date) from fact_stock_moves) w
+            cross join (select week from (select * from fact_forecast where horizon = 'history') union select distinct date_trunc('week', date) from fact_stock_moves) w
             left join (select product_code, date_trunc('week', date) as week, sum(on_hand_change) as chg
                        from fact_stock_moves group by 1, 2) m using (product_code, week)
+            where d.is_storable                  -- utilities are metered, not stocked
         )
     ) x join dim_standard_cost s on s.item = x.product_code and s.year = year(x.week)
     where rn = 1 group by 1
@@ -72,5 +73,5 @@ select month, ordered_kg, forecast_kg, shipped_kg, produced_kg, capacity_kg, rev
        ap_usd / (purchases_3m / days_3m) as dpo,
        inventory_usd / (cogs_3m / days_3m) + ar_usd / (revenue_3m / days_3m) - ap_usd / (purchases_3m / days_3m) as cash_to_cash
 from base
-where month < (select date_trunc('month', max(week)) from fact_forecast)   -- whole months only
+where month < (select date_trunc('month', max(week)) from (select * from fact_forecast where horizon = 'history'))   -- whole months only
 order by month

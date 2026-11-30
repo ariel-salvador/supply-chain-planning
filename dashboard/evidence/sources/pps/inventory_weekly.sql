@@ -7,9 +7,10 @@ with mv as (
            sum(case when kind in ('consumption', 'delivery') then quantity else 0 end) as used_qty
     from fact_stock_moves group by 1, 2
 ), weeks as (
-    select week from fact_forecast union select week from mv
+    select week from (select * from fact_forecast where horizon = 'history') union select week from mv
 ), grid as (
     select p.product_id, p.product_code, p.uom_name, w.week from dim_product p cross join weeks w
+    where p.is_storable                -- utilities are metered, not stocked (ADR 0021)
 ), pos as (
     select g.product_id, g.product_code, g.uom_name, g.week,
            coalesce(m.used_qty, 0) as used_qty,
@@ -22,5 +23,5 @@ select pos.product_code, pos.uom_name as uom, pos.week, pos.on_hand, pos.used_qt
 from pos
 left join fact_reorder r using (product_id)
 left join dim_standard_cost s on s.item = pos.product_code and s.year = year(pos.week)
-where pos.week >= (select min(week) from fact_forecast)
+where pos.week >= (select min(week) from (select * from fact_forecast where horizon = 'history'))
 order by pos.product_code, pos.week

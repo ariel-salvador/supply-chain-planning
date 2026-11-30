@@ -86,6 +86,9 @@ def check(o: Odoo, hist, cfg) -> List[str]:
     spend = df[df["move_type"] == "in_invoice"].groupby("year")["amount_total"].sum()
     p = hist.purchases.dropna(subset=["bill_date"])
     want = (p["qty_received"] * p["price_unit"]).groupby(p["bill_date"].dt.year).sum()
+    ub = getattr(hist, "utility_bills", None)
+    if ub is not None and not ub.empty:                  # monthly utility bills (ADR 0021)
+        want = want.add(ub.groupby(ub["bill_date"].dt.year)["amount"].sum(), fill_value=0.0)
     for y in want.index:
         say(abs(spend.get(y, 0) - want[y]) <= TOL_USD * 10, f"purchases billed {y}: odoo {spend.get(y, 0):,.2f} vs ledger {want[y]:,.2f}")
     ar = df[(df["move_type"] == "out_invoice") & (df["amount_residual"] > 0.005)]

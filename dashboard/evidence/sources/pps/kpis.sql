@@ -1,5 +1,5 @@
 -- Headline KPIs over the trailing 12 months to the end of the history, plus data-as-of.
-with last_day as (select max(week) + interval 6 day as d from fact_forecast),
+with last_day as (select max(week) + interval 6 day as d from (select * from fact_forecast where horizon = 'history')),
 ttm as (select d - interval 365 day as start, d from last_day),
 sales as (
     select * from fact_sales, ttm

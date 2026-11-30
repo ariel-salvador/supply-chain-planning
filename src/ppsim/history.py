@@ -59,6 +59,7 @@ class History:
     events: pd.DataFrame                    # what happened, when
     opening: Dict[str, float]
     notes: List[str] = field(default_factory=list)
+    utility_bills: pd.DataFrame = field(default_factory=pd.DataFrame)   # monthly, per utility (ADR 0021)
 
     @property
     def end(self) -> pd.Timestamp:
@@ -202,7 +203,19 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
     units = min(cfg.resources[ln.resource].units for ln in cfg.bill_of_resources if ln.item == mid)
     rate_down = cap_rate * (units - 1) / units                # one unit offline
     cap_down = int(math.floor(rate_down))
-    purchased = [c for c in list(mid_comps) + list(root_comps) if cfg.items[c].type == "purchased"]
+    purchased = list(dict.fromkeys(c for c in list(mid_comps) + list(root_comps) if cfg.items[c].type == "purchased"))
+    # utilities are metered and billed monthly, never stocked or ordered (ADR 0021)
+    utilities = [c for c in purchased if cfg.items[c].category == "utility"]
+    stocked = [c for c in purchased if c not in utilities]
+    mid_stock = {c: q for c, q in mid_comps.items() if c not in utilities}
+    root_stock = {c: q for c, q in root_comps.items() if c not in utilities}
+    utility_use: Dict[Tuple[pd.Timestamp, str], float] = {}
+
+    def meter(monday: pd.Timestamp, comps: Dict[str, float]) -> None:
+        month = monday.to_period("M").to_timestamp()
+        for c in utilities:
+            if comps.get(c):
+                utility_use[(month, c)] = utility_use.get((month, c), 0.0) + comps[c]
     vendor_of = {i: awards.loc[i, "awarded_to"] for i in purchased}
     years = list(range(weeks[0].year - 1, end.year + 1))
     std = standards(cfg, prices, vendor_of, years, per_unit, root, mid)
@@ -275,7 +288,7 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
     orders.sort(key=lambda o: (o["due_week"], o["key"]))
 
     # ---- simulation state ----
-    opening = {i: float(cfg.items[i].planning.on_hand) for i in [root, mid] + purchased}
+    opening = {i: float(cfg.items[i].planning.on_hand) for i in [root, mid] + stocked}
     stock = dict(opening)
     flows = []
     batches: List[dict] = []
@@ -313,10 +326,11 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
         root_out = 0.0
         still = []
         for b in waiting_mid:
-            if not dsp_down[t] and all(stock[c] + 1e-9 >= q for c, q in root_comps.items()):
-                for c, q in root_comps.items():
+            if not dsp_down[t] and all(stock[c] + 1e-9 >= q for c, q in root_stock.items()):
+                for c, q in root_stock.items():
                     stock[c] -= q
                     f[c]["consumed"] += q
+                meter(monday, root_comps)
                 root_out += root_batch
                 batches.append({"key": f"hist:mo:{root}:{b['batch']}", "product": root, "batch": b["batch"],
                                 "qty": root_batch, "date_start": at(monday, 0), "date_finished": at(monday, PWD_DONE_DAY),
@@ -350,14 +364,15 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
         need = ss + booked - (stock[root] + root_out)
         cap_t, rate_t = (cap_down, rate_down) if downtime[t] else (cap, cap_rate)
         n = max(0, min(cap_t, math.ceil(need / root_batch - 1e-9)))
-        for c, q in mid_comps.items():
+        for c, q in mid_stock.items():
             n = min(n, int((stock[c] + 1e-9) // q))
         scrapped = 0
         mid_out = 0.0
         for j in range(n):
-            for c, q in mid_comps.items():
+            for c, q in mid_stock.items():
                 stock[c] -= q
                 f[c]["consumed"] += q
+            meter(monday, mid_comps)
             bid = f"{monday.date()}-{j + 1}"
             # a contamination hits the first batch(es) started on or after its week
             lost = any(w <= t for w in contamination_weeks)
@@ -378,7 +393,7 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
         horizon = fc[t + 1:t + 5]
         rate = float(horizon.mean()) / root_batch if len(horizon) else n
         new_lines: Dict[str, List[dict]] = {}
-        for i in purchased:
+        for i in stocked:
             per_batch = mid_comps.get(i, 0.0) + root_comps.get(i, 0.0)
             use = rate * per_batch
             sup = vendor_of[i]
@@ -493,6 +508,28 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
                 "date_paid": paid, "short": po["fill"] < 1 and received, "emergency": po["emergency"],
             })
     purchases = pd.DataFrame(plines)
+
+    # utility bills: one per utility and month, for the metered use; billed at month end at
+    # that month's price (index-linked tariff), paid on terms; only months closed by the end
+    ubills = []
+    for (month, item), qty in sorted(utility_use.items()):
+        bill_date = (month + pd.offsets.MonthEnd(0)).normalize()
+        if bill_date + NOON > end + NOON:
+            continue
+        sup = vendor_of[item]
+        price = target_prices(cfg, prices, month)[item] * supplier_index(cfg, sup)
+        std_price = stdv[(month.year, item)]
+        paid = bill_date + pd.Timedelta(days=h.vendor_terms_days) + NOON
+        ubills.append({
+            "key": f"hist:ubill:{sup}:{month.strftime('%Y-%m')}:{item}", "supplier": sup, "item": item,
+            "month": month, "qty": _round(qty), "price_unit": _round(price, PRICE_DIGITS), "std_usd_per_uom": std_price,
+            "amount": _round(qty, 4) * _round(price, PRICE_DIGITS), "bill_date": bill_date,
+            "bill_due": bill_date + pd.Timedelta(days=h.vendor_terms_days),
+            "date_paid": paid if paid <= end + NOON else pd.NaT,
+        })
+    utility_bills = pd.DataFrame(ubills)
+    if not utility_bills.empty:
+        utility_bills["ppv_usd"] = (utility_bills["price_unit"] - utility_bills["std_usd_per_uom"]) * utility_bills["qty"]
     purchases["ppv_usd"] = (purchases["price_unit"] - purchases["std_usd_per_uom"]) * purchases["qty_received"]
 
     production = pd.DataFrame(batches).sort_values(["date_start", "product", "batch"], ascending=[True, False, True])
@@ -503,7 +540,8 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
     kpis = kpis.merge(by_week["value"].sum().rename("purchases_received_usd"), left_on="week", right_index=True, how="left")
     kpis = kpis.merge(by_week["ppv_usd"].sum().rename("ppv_usd"), left_on="week", right_index=True, how="left")
     kpis[["purchases_received_usd", "ppv_usd"]] = kpis[["purchases_received_usd", "ppv_usd"]].fillna(0.0)
-    return History(weeks=weeks, sales=sales, purchases=purchases, production=production.reset_index(drop=True),
+    return History(utility_bills=utility_bills,
+                   weeks=weeks, sales=sales, purchases=purchases, production=production.reset_index(drop=True),
                    flows=pd.DataFrame(flows), standards=std, price_list=plist, kpis=kpis, events=pd.DataFrame(ev_rows),
                    opening=opening, notes=_first_per_item(notes))
 

@@ -43,7 +43,8 @@ CTX = {"tracking_disable": True, "mail_notrack": True, "mail_create_nolog": True
 NO_BACKORDER = {"skip_backorder": True}
 # same-timestamp order: stock must arrive before it is used, documents before payments
 RANK = {"opening": 0, "po": 1, "so": 2, "receipt": 3, "bill": 4, "mo": 5, "scrap": 6,
-        "delivery": 7, "invoice": 8, "pay_in": 9, "pay_out": 9, "crm_open": 10, "crm_close": 11}
+        "delivery": 7, "invoice": 8, "pay_in": 9, "pay_out": 9, "crm_open": 10, "crm_close": 11,
+        "ubill": 12, "ubill_pay": 13}
 CRM_KINDS = ("crm_open", "crm_close")
 OPENING_KEY = "hist:opening"
 MOCK = "[mock]"
@@ -98,6 +99,16 @@ def actions(hist, pipeline: Optional[pd.DataFrame] = None) -> List[Action]:
             out.append(Action(r.date_received, "bill", key, {"bill_date": r.bill_date, "due": r.bill_due}))
             if pd.notna(r.date_paid):
                 out.append(Action(r.date_paid, "pay_out", key, {}))
+
+    ub = getattr(hist, "utility_bills", None)
+    if ub is not None and not ub.empty:                  # monthly utility bills (ADR 0021)
+        for key, g in ub.assign(bill_key=ub["key"].str.rsplit(":", n=1).str[0]).groupby("bill_key", sort=False):
+            r = g.iloc[0]
+            lines = [{"item": x.item, "qty": x.qty, "price_unit": x.price_unit} for x in g.itertuples()]
+            out.append(Action(r.bill_date + pd.Timedelta(hours=18), "ubill", key,
+                              {"supplier": r.supplier, "month": r.month, "due": r.bill_due, "lines": lines}))
+            if pd.notna(r.date_paid):
+                out.append(Action(r.date_paid, "ubill_pay", key, {}))
 
     for b in hist.production.itertuples():
         out.append(Action(b.date_start, "mo", b.key, {"product": b.product, "qty": b.qty,
@@ -300,6 +311,24 @@ class Writer:
 
     def do_pay_in(self, a: Action) -> None:
         self.pay(self._move(f"hist:inv:{a.key[len('hist:so:'):]}", "sale.order", a.key), a.when)
+
+    # -- utility bills (ADR 0021) -------------------------------------------------
+    def do_ubill(self, a: Action) -> None:
+        mid = self.ids["account.move"].get(a.key)
+        if mid is None:
+            month = pd.Timestamp(a.data["month"]).strftime("%B %Y")
+            mid = self.create("account.move", {
+                "move_type": "in_invoice", "partner_id": self.partner[a.data["supplier"]],
+                "ref": f"{month} metered usage {MOCK}", PPS_KEY: a.key,
+                "invoice_line_ids": [[0, 0, {"product_id": self.prod[ln["item"]], "quantity": ln["qty"],
+                                             "price_unit": ln["price_unit"], "tax_ids": [[6, 0, []]]}]
+                                     for ln in a.data["lines"]],
+            })
+            self.ids["account.move"][a.key] = mid
+        self.invoice_post(mid, a.key, a.when.normalize(), a.data["due"], ref=None)
+
+    def do_ubill_pay(self, a: Action) -> None:
+        self.pay(self.ids["account.move"][a.key], a.when)
 
     # -- CRM (ADR 0020) ---------------------------------------------------------
     def _crm_refs(self) -> None:

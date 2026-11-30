@@ -1,6 +1,6 @@
 -- Monthly customer demand (orders by promised date) vs the statistical forecast, and
 -- what was shipped. Only months fully inside the history (open future orders excluded).
-with last_week as (select max(week) as w from fact_forecast),
+with last_week as (select max(week) as w from (select * from fact_forecast where horizon = 'history')),
 orders as (
     select date_trunc('month', date_promised) as month,
            sum(qty_ordered) as ordered_kg,
@@ -11,7 +11,7 @@ orders as (
     group by 1
 ), forecast as (
     select date_trunc('month', week) as month, sum(forecast) as forecast_kg
-    from fact_forecast group by 1
+    from (select * from fact_forecast where horizon = 'history') group by 1
 )
 select o.month,
        o.ordered_kg,
@@ -20,6 +20,6 @@ select o.month,
        o.order_value_usd,
        (o.ordered_kg - f.forecast_kg) / o.ordered_kg as forecast_error_pct
 from orders o join forecast f using (month)
-where o.month >= (select date_trunc('month', min(week)) from fact_forecast)
+where o.month >= (select date_trunc('month', min(week)) from (select * from fact_forecast where horizon = 'history'))
   and o.month < (select date_trunc('month', w) from last_week)   -- whole months only
 order by o.month

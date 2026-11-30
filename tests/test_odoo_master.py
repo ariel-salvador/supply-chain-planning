@@ -32,13 +32,25 @@ class FakeOdoo(oc.Odoo):
             "purchase_stock.route_warehouse0_buy", "stock.stock_location_stock"], start=100)}
         self.rows = {"res.partner.category": [{"id": i, "name": n} for i, n in enumerate(
             ["Approved supplier", "Domestic", "Fast delivery", "High quality", "Import", "Low cost",
-             "Original equipment", "Preferred supplier"], start=1)]}
+             "Original equipment", "Preferred supplier", "Utility"], start=1)]}
         self.writes = []
 
     @staticmethod
     def _m2m(vals):  # Odoo stores a many2many "replace" command as the list of ids
         return {k: (v[0][2] if isinstance(v, list) and v and isinstance(v[0], list) and v[0][:2] == [6, 0]
                     and k == "category_id" else v) for k, v in vals.items()}
+
+    def _bom_lines(self, model, bom_id, vals):
+        """Apply one2many commands on a BOM: (5) clears its lines, (0, 0, vals) adds one."""
+        if model != "mrp.bom" or "bom_line_ids" not in vals:
+            return
+        lines = self.rows.setdefault("mrp.bom.line", [])
+        for cmd in vals["bom_line_ids"]:
+            if cmd[0] == 5:
+                lines[:] = [l for l in lines if l["bom_id"] != bom_id]
+            elif cmd[0] == 0:
+                lines.append({"id": len(lines) + 1000, "bom_id": bom_id, "product_id": [cmd[2]["product_id"], "x"],
+                              "product_qty": cmd[2]["product_qty"]})
 
     def call(self, model, method, ids=(), **p):
         rows = self.rows.setdefault(model, [])
@@ -49,6 +61,7 @@ class FakeOdoo(oc.Odoo):
         if method == "create":
             vals = self._m2m(p["vals_list"][0])
             rows.append({"id": len(rows) + 1, **vals})
+            self._bom_lines(model, len(rows), vals)
             if model == "product.template":  # Odoo creates the variant automatically
                 pp = self.rows.setdefault("product.product", [])
                 pp.append({"id": len(pp) + 1, "product_tmpl_id": len(rows)})
@@ -57,6 +70,7 @@ class FakeOdoo(oc.Odoo):
             for r in rows:
                 if r["id"] in ids:
                     r.update(self._m2m(p["vals"]))
+                    self._bom_lines(model, r["id"], p["vals"])
             self.writes.append((model, list(ids), p["vals"]))
             return True
         raise AssertionError(f"unexpected {model}.{method}")
@@ -66,9 +80,9 @@ def test_plan_covers_the_master_data(specs):
     count = {}
     for s in specs:
         count[s.model] = count.get(s.model, 0) + 1
-    assert count["product.template"] == 10
+    assert count["product.template"] == 21
     assert count["mrp.bom"] == 2
-    assert count["stock.warehouse.orderpoint"] == 10
+    assert count["stock.warehouse.orderpoint"] == 18                 # utilities are metered: no reorder rule
     assert count["res.partner"] >= 5 + 4          # customers + at least one bidder per family
     assert count["uom.uom"] >= 2                  # fermentation batch + glucose lot
     keys = [s.key for s in specs]
@@ -134,5 +148,6 @@ def test_suppliers_carry_status_and_trait_tags(specs):
             if s.model == "res.partner" and "category_id" in s.vals}
     assert tags["partner:s_chemicals"] == ["Preferred supplier", "Domestic", "High quality"]
     assert tags["partner:s_express"] == ["Approved supplier", "Domestic", "Fast delivery"]
-    assert sum(t[0] == "Preferred supplier" for t in tags.values()) == 4
+    assert sum(t[0] == "Preferred supplier" for t in tags.values()) == 4 + 3   # + the 3 utilities
+    assert tags["partner:s_power"] == ["Preferred supplier", "Utility", "Domestic"]
     assert "partner:c_brands" not in tags                       # customers get no supplier tags

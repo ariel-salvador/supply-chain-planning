@@ -149,7 +149,7 @@ def test_forward_buy_needs_a_price_index(res, sourcing_cfg):
 
 def test_blg_forward_buy_only_covers_items_with_a_linked_series():
     r = run("products/blg_whey_protein.yaml", offline=True)
-    assert set(r.forward_buy["item"]) == {"GLUCOSE"}       # the only priced item in the base BOM
+    assert set(r.forward_buy["item"]) == {"GLUCOSE"}       # NATGAS is indexed but metered, not stockable
     assert (r.forward_buy["breakeven_usd_per_uom"] > r.forward_buy["carrying_usd_per_uom"]).all()
 
 

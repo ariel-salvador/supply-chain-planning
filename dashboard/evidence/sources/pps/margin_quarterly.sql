@@ -18,5 +18,5 @@ select s.quarter, s.kg, s.revenue_usd,
 from sales s
 join std on std.year = s.y
 left join lp using (quarter)
-where s.quarter < (select date_trunc('quarter', max(week)) from fact_forecast)   -- whole quarters only
+where s.quarter < (select date_trunc('quarter', max(week)) from (select * from fact_forecast where horizon = 'history'))   -- whole quarters only
 order by s.quarter
