@@ -56,12 +56,31 @@ flowchart LR
 | 3 | Media prep | Water, nutrients, corn steep liquor and antifoam are mixed and sterilised | Mix tanks, sterilizer | Within turnaround | Sterility | Media nutrients consumed per batch |
 | 4 | **Main fermentation** | The fungus grows and secretes BLG; glucose is fed gradually; ammonia holds pH and supplies nitrogen; air is sparged and the broth stirred and cooled | 300 m³ fermenter (3 in the plant) | **120 h = 5 days** [source] | Titre (target 50 g/L), sterility | **The capacity constraint**: one batch = 12 t BLG; ~3.4 batches/week plant-wide |
 | 5 | Turnaround | Drain, clean-in-place (caustic), sterilise-in-place (steam), refill | Fermenter | 24 h (48 h in Humbird) [source] | Cleaning verified | Fermenter cycle = 144 h; drives capacity |
-| 6 | Filter press | Removes fungal biomass (sold as feed) | Filter press | Filtrate to microfiltration within 24 h, max 30 [source: patent] | Clarity | Starts at harvest; time-critical (product degrades) |
-| 7 | Microfiltration | 0.2 µm membranes remove remaining particles; 97.5 % of the protein passes | MF skid | ~1 day with step 8 [estimate] | Protein recovery | Small yield loss here |
-| 8 | Ultrafiltration / diafiltration | 10 kDa membranes keep the protein, push water, salts and sugar through; washing with 5 volumes of water | UF/DF skid | (with step 7) | Purity, concentration (~25 % solids) | **Membrane sets are consumed** (1 per ~100 batches [mock]) |
-| 9 | Spray drying | Concentrate atomised into hot air; water evaporates; powder at 95 % dry matter | Spray dryer | ~19 h per batch [estimate + mock dryer rate] | Moisture, solubility | Not a constraint (~8 batches/week capacity at the mock rate) |
-| 10 | Packaging | Powder filled into 25 kg multiwall bags | Bagging line | Same day | Weight, labelling | Consumes bags (545 per batch) |
+| 6 | Filter press | Broth is pumped into plate chambers; the fungus forms a cake (40 % dry matter), squeezed and discharged; repeated in cycles | Membrane filter press | **~15 h**: 6 cycles × 2.5 h [estimate + mock]; filtrate must reach microfiltration within 24 h, max 30 [source: patent] | Filtrate clarity | Starts at harvest; time-critical (product degrades); cake sold as feed |
+| 7 | Microfiltration | 0.2 µm membranes remove remaining particles; 97.5 % of the protein passes [source] | MF skid, ~400 m² [mock] | **~10 h**: 240 m³ at 60 L/m²/h [mock] | Protein recovery, clarity | Small yield loss; **MF membranes are consumed** (to add to the BOM) |
+| 8 | Ultrafiltration / diafiltration | 10 kDa membranes keep the protein and push water, salts and sugar through; then washing with 5 volumes of water [source] | UF/DF skid, ~1,200 m² [mock] | **~15 h**: ~450 m³ of permeate at 25 L/m²/h [mock] | Purity, concentration (~25 % solids [estimate]) | **Membrane sets are consumed** (1 per ~100 batches [mock]) |
+| 9 | Spray drying | Concentrate atomised into hot air; ~38 t of water evaporates; powder at 95 % dry matter [source] | Spray dryer, 2,000 kg water/h [mock] | **~19 h** [estimate] | Moisture, solubility | The busiest downstream step, ~38 % used at full fermenter output |
+| 10 | Packaging | Powder filled into 25 kg multiwall bags | Bagging line, 300 bags/h [mock] | **~2 h**, alongside drying | Weight, labelling, metal detection | Consumes bags (545 per batch) |
+| 10b | Downstream clean-in-place | Filter press, membranes and dryer cleaned between batches | All downstream | **~3 h** [mock] | Cleaning verified | Consumes cleaning chemicals |
 | 11 | QA test and release | Lot held until microbiology (e.g. Salmonella) and specs pass | QC lab, warehouse | ~7 days [mock] | Certificate of analysis | Stock is **not available** until released |
+
+### Downstream capacity check
+
+At full fermenter output (3 fermenters × 144 h, 96 % uptime) a harvested batch arrives
+about every **50 hours**. Each downstream step only has to finish one batch in that window:
+
+| Step | Hours per batch | Share of the 50 h window |
+|---|---|---|
+| Filter press | 15 | 30 % |
+| Microfiltration | 10 | 20 % |
+| Ultrafiltration / diafiltration | 15 | 30 % |
+| Spray drying | 19 | **38 %** (busiest) |
+| Bagging | 2 | 4 % |
+
+Run one after another, a batch spends **~62 h (2.6 days)** in downstream including cleaning,
+but the steps overlap across batches, so downstream keeps up and **the fermenters stay the
+constraint**. If titre rose or a fourth fermenter were added, the dryer would tighten first.
+Equipment sizes are mock; with real fluxes this check is the first thing to redo.
 
 ## 4. Bill of materials
 
@@ -106,7 +125,7 @@ water. This is the "recipe" a buyer plans against.
 ```mermaid
 gantt
     title One batch, from vial to released powder (example: fermenter inoculated Mon 4 Jan 2027)
-    dateFormat YYYY-MM-DD
+    dateFormat YYYY-MM-DDTHH:mm
     axisFormat %d %b
     section Upstream
     Lab inoculum (2-3 d)         :a1, 2026-12-25, 3d
@@ -117,10 +136,12 @@ gantt
     Main fermentation (120 h)    :crit, f1, 2027-01-04, 5d
     Turnaround (24 h)            :f2, after f1, 1d
     section Downstream
-    Filter press + MF            :d1, 2027-01-09, 1d
-    UF / DF                      :d2, after d1, 1d
-    Spray dry + bag              :d3, after d2, 1d
-    QA hold and release (~7 d)   :d4, after d3, 7d
+    Filter press (15 h)          :d1, 2027-01-09T00:00, 15h
+    Microfiltration (10 h)       :d2, after d1, 10h
+    UF / DF (15 h)               :d3, after d2, 15h
+    Spray dry + bag (19 h)       :d4, after d3, 19h
+    Downstream clean (3 h)       :d5, after d4, 3h
+    QA hold and release (~7 d)   :d6, after d4, 7d
 ```
 
 | Milestone | Days from inoculation | Note |
@@ -129,7 +150,7 @@ gantt
 | Inoculate the main fermenter | 0 | |
 | Harvest | 5 | |
 | Fermenter free for the next batch | 6 | 144 h cycle |
-| Powder bagged | ~8 | |
+| Powder bagged | ~7.4 | downstream ~2.6 days |
 | **Powder released (available to ship)** | **~15** | |
 
 So a batch takes about **25 days from vial to released powder**, but it occupies the

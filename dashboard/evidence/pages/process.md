@@ -9,10 +9,11 @@ select * from (values
     ('2 Seed train (3 stages)', -7, 6, 'Upstream'),
     ('3 Main fermentation',     0, 5,  'Fermenter (constraint)'),
     ('4 Turnaround',            5, 1,  'Fermenter (constraint)'),
-    ('5 Filter press + MF',     5, 1,  'Downstream'),
-    ('6 UF / DF',               6, 1,  'Downstream'),
-    ('7 Spray dry + bag',       7, 1,  'Downstream'),
-    ('8 QA hold + release',     8, 7,  'Release')
+    ('5 Filter press (15 h)',   5.0, 0.63, 'Downstream'),
+    ('6 Microfiltration (10 h)', 5.63, 0.42, 'Downstream'),
+    ('7 UF / DF (15 h)',        6.04, 0.62, 'Downstream'),
+    ('8 Spray dry + bag (19 h)', 6.67, 0.8, 'Downstream'),
+    ('9 QA hold + release',     7.46, 7,  'Release')
 ) t(phase, start_day, days, area)
 ```
 
