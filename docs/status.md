@@ -1,75 +1,50 @@
 # Status (handoff)
 
-_Last updated: 2026-11-25 · repo **`ariel-salvador/supply-chain-planning`**, **public**
-since 2026-11-24. The old repo, now `production-planning-simulator-archive`, stays private
-forever: its PR pages reference commits with the author's old email._
+_Last updated: 2026-11-30 · branch **`crm-pipeline`** (local commits, not pushed) · repo
+**`ariel-salvador/supply-chain-planning`**, public. The old repo
+`production-planning-simulator-archive` stays private forever._
 
 ## Current state
-- **Built and merged:** M1–M6 (planning engine through sourcing), the Odoo 19 Community
-  demo, the static chart report. Milestone history: [`CHANGELOG.md`](../CHANGELOG.md).
-- **Launched:** public since 2026-11-24 ([`public-launch-checklist.md`](public-launch-checklist.md)).
-- **Dashboard Phase 0 done** (ADR 0017): `pps_live` exists as the system of record, with
-  the `pps-bot` user, append-only `Odoo.live().ensure()`, verified backups, a restore
-  test, and guarded operations. `make odoo-demo` now rebuilds only `pps_demo`.
+- **Engine** M1–M6 merged (S&OP → MPS → MRP → purchasing → RCCP → sourcing). History:
+  [`CHANGELOG.md`](../CHANGELOG.md).
+- **ERP** (ADR 0017): `pps_live` is the system of record (append-only `pps-bot`, guarded
+  restore/install, backups); `pps_demo` is disposable and used for rehearsals.
+- **`pps_live` today** (built before ADR 0021): history 2023-01-02 → 2026-11-22: 667 sales
+  orders, 219 POs, 680 MOs, invoices, bills and payments, 36 CRM opportunities; 7
+  suppliers (ADR 0019); all `check_history.py` checks pass.
+- **Dashboard** (Evidence) published at https://ariel-salvador.github.io/supply-chain-planning/
+  (not yet shared): S&OP summary, How the plant works, Demand, Supply, Production,
+  Materials, Inventory, Analysis. Republished 2026-11-30 from the saved marts; queries
+  now use history weeks only (the forecast runs 104 weeks forward).
+- **Process guide** `docs/process/production-process-guide.md`: up- and downstream timings,
+  BOM by phase, utilities.
 
-## Decisions for the dashboard work (2026-11-24, delegated by the user)
-1. **Two Odoo databases.** `pps_demo` stays disposable (`make odoo-demo` rebuilds it, so
-   anyone can reproduce the demo). `pps_live` is the user's system of record: no script
-   ever drops or resets it, and reset targets refuse to touch it.
-2. **Master-data conflicts: Python asks, and does nothing by default.** When the config
-   and a record the user edited in the UI disagree, a sync prints a diff and applies it
-   only on explicit confirmation. Manual edits are never silently overwritten.
-3. **Dashboard platform:** one data layer (Odoo extract → marts, DuckDB + CSV) feeding
-   **Tableau Public** (flagship, built by hand) and **Evidence** (case-study site with SQL
-   and narrative, on GitHub Pages). Refresh on command, page shows "data as of".
-4. **Python writes as a separate `pps-bot` user**, append-only and idempotent: every
-   created record has a stable external ID; scripts never edit or delete records they
-   didn't create.
+## Done this block (2026-11-30)
+- **ADR 0021, utilities and consumables in the BOM** (code done, tests pass): CSL,
+  antifoam, Tween 80, SO₂, NaOH, HNO₃, MF membranes, filter cloths (stocked, kanban,
+  bought on POs); electricity, natural gas, water (metered, billed monthly by 3 fictional
+  utilities, priced on BLS power PPI / Henry Hub). Standard cost $10.2–11.3/kg, margin
+  26–29% [mock plant]. Feedstock-only cost and forward buys exclude utilities.
+- Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
-- **Master data loaded into `pps_live`** (2026-11-25): 65 records via
-  `make odoo-live-master`; reruns create nothing; UI edits are reported, not reverted.
-  Reorder rules are manual-trigger (ADR 0017 amendment).
-
-- **Extract built** (2026-11-25): `make dashboard-extract` (live, read-only `pps-reader`)
-  or `SOURCE=demo` → `outputs/marts/<db>/` (CSV + DuckDB), documented in
-  `docs/dashboard/marts.md`. Live has master data only until transactions exist; the
-  demo extract has 26 weeks of orders.
-
-- **History generator built** (2026-11-25, ADR 0018): `src/ppsim/history.py` simulates
-  2024-01-01 → 2026-11-22 (weekly; every item balances every week) and
-  `make odoo-history` writes it into `pps_live` as backdated documents: ~500 sales orders,
-  ~170 purchase orders, ~540 manufacturing orders, deliveries, receipts, invoices, bills
-  and payments. Prices move with real indices (FRED corn; BLS producer price indices for
-  the other inputs); the list price resets quarterly. Rehearsed first on a copy
-  (`make odoo-history-rehearse`), checked against the ledger by `scripts/check_history.py`.
-- **Supplier master consolidated** (2026-11-27, ADR 0019): 12 → 7 suppliers named for what
-  they sell, tagged *Preferred* / *Approved* plus traits; buyable minimums; kanban reorder
-  levels on every purchased item. Applied to `pps_live` (history intact, checks pass).
-- **Evidence MVP published** (2026-11-27) at https://ariel-salvador.github.io/supply-chain-planning/
-  (`make evidence-publish`); live but not yet shared on applications. Next: purchasing and
-  finance pages, then share.
-- **CRM pipeline in the ERP** (2026-11-30, ADR 0020): Odoo CRM installed in `pps_live`; 25
-  opportunities (renewals 2024-2027, the 2026 launch, prospects); forecast extends 52 weeks
-  forward. Data only; Demand visuals next.
-- **Dashboard:** six sections (S&OP summary built), published. KPI research in
-  `knowledge/topics/supply-chain-kpis-and-dashboards.md`, plan in `docs/dashboard/kpi-catalog.md`.
-- **Tableau: on hold** until the user creates a Tableau Public account. The data is ready:
-  `make dashboard-extract` → `outputs/marts/pps_live/*.csv`, now with invoices, payments,
-  stock moves, forecast, standard costs and the price list (`docs/dashboard/marts.md`).
+## In progress
+- **ERP rebuild for ADR 0021 is not done.** Odoo/OrbStack is unresponsive (Docker hangs);
+  the user must quit and reopen OrbStack. The ERP and dashboard still show costs
+  without utilities.
 
 ## Next 3 steps
-1. **Tableau MVP** (user, once the account exists): build from the live marts. Suggested
-   first views: revenue and margin by quarter, OTIF and PPV by supplier, inventory and
-   days of supply by week, AR aging.
-2. **Evidence site** on the same marts, embedding the Tableau dashboard.
-3. **Week driver** (parked idea): advance `pps_live` one week at a time from the plan,
-   so the history keeps growing past 2026-11-22.
+1. Restart OrbStack, then `odoo_admin.py rehearse` and run the whole rebuild on `pps_demo`:
+   restore → install crm → bootstrap (adds the *Utility* tag) → migrate suppliers →
+   `odoo_master.py --apply-diffs` (new products, BOM lines) → full history (4,807 steps) →
+   `check_history.py`.
+2. With the user's **explicit OK to restore `pps_live`**, repeat on live, then extract and
+   republish. Refresh the Analysis page numbers (stale since the 2023 rebuild).
+3. Push `crm-pipeline` and merge (needs `/pre-push-check` and the user's OK); then to-do
+   #3, the CRM funnel.
 
 ## Open questions
-- Resolved: the plan doc's $3.88/kg material cost was the mock glucose fallback (ADR 0018).
-- Company name: drop "(fictional)" only after choosing a new invented name ("Precision
-  Proteins" is a real company's business line). On hold by the user.
-- Resolved: customer OTIF is now ~96% (rush orders, shipment holds; ADR 0018 amendment).
-- Should-cost conversion and margin shares are mock; membrane life (ADR 0008) and DSP
-  throughput (ADR 0006) are unsourced.
-- See `knowledge/backlog.md`.
+- Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).
+- Utility and consumable rates are partly estimates or mocks (ADR 0021); SIP steam has no
+  published figure.
+- Company name keeps "(fictional)" until a new invented name is chosen (on hold).
+- Tableau waits for the user's Tableau Public account. See `knowledge/backlog.md`.

@@ -9,9 +9,9 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
 1. [x] ~~**Production process guide**~~ (done 2026-11-30: `docs/process/`, dashboard page): flowchart, phases with inputs, outputs and
    times, BOM by phase and rolled up, batch timeline, planning implications; repo doc plus
    a "How the plant works" page on the dashboard. Research downstream and QA timing.
-2. [ ] **Utilities and process consumables into the model**: water, steam, power, air,
-   antifoam, acid and base for pH control. Add to the BOM and purchasing (cost per batch);
-   decide how they reach standard cost and COGS (see the open question in status).
+2. [~] **Utilities and process consumables into the model**: engine, tests and ADR 0021
+   done 2026-11-30 (BOM, purchasing, kanban, monthly utility bills, standard cost/COGS).
+   Left: rebuild `pps_live` (needs Odoo up and a restore OK), extract, republish.
 3. [ ] **CRM funnel**: more early-stage opportunities (a real funnel: many New, fewer
    Qualified, fewer Proposition, few Won); add a stage between Qualified and Proposition
    (e.g. Sampling / Trial); show the funnel and feed it into demand planning (pipeline-

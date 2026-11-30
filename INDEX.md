@@ -31,6 +31,7 @@ One line per doc: what it is, and when to read it. Start with `docs/status.md`.
 - `docs/decisions/0018-mock-operating-history.md`: the 3-year history: how it's simulated, priced (real indices) and written into Odoo.
 - `docs/decisions/0019-supplier-consolidation-and-kanban.md`: 7 suppliers (preferred / approved tags), buyable minimums, kanban reorder levels, live migration.
 - `docs/decisions/0020-crm-pipeline-and-forward-forecast.md`: Odoo CRM pipeline (renewals, launch, prospects) and the 52-week forward forecast.
+- `docs/decisions/0021-utilities-and-consumables-in-the-bom.md`: consumables stocked and bought, utilities metered and billed monthly; both in standard cost and COGS.
 - `docs/process/production-process-guide.md`: the production process for planners: flowchart, phases and times, BOM by phase and per kg, utilities, batch timeline, planning implications.
 - `docs/odoo/README.md`: Odoo demo: run it, config→Odoo mapping, screens, lessons.
 - `docs/odoo/comparison.md`: generated Odoo vs engine plan comparison.
