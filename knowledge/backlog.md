@@ -2,6 +2,29 @@
 
 P1 blocks the next milestone, P2 improves fidelity, P3 is nice to have.
 
+## To-do list (the user's priorities; reorder here)
+
+Working list agreed with the user. Top = next. Items below it in P1–P3 are engineering detail.
+
+1. [x] ~~**Production process guide**~~ (done 2026-11-30: `docs/process/`, dashboard page): flowchart, phases with inputs, outputs and
+   times, BOM by phase and rolled up, batch timeline, planning implications; repo doc plus
+   a "How the plant works" page on the dashboard. Research downstream and QA timing.
+2. [ ] **Utilities and process consumables into the model**: water, steam, power, air,
+   antifoam, acid and base for pH control. Add to the BOM and purchasing (cost per batch);
+   decide how they reach standard cost and COGS (see the open question in status).
+3. [ ] **CRM funnel**: more early-stage opportunities (a real funnel: many New, fewer
+   Qualified, fewer Proposition, few Won); add a stage between Qualified and Proposition
+   (e.g. Sampling / Trial); show the funnel and feed it into demand planning (pipeline-
+   adjusted forecast).
+4. [ ] **Demand planning section** visuals (forecast vs orders vs pipeline, tracking signal,
+   FVA, accuracy by customer).
+5. [ ] **Google Sheets companion** (forecast-error, safety stock / reorder point, MRP table,
+   PPV tabs); the user will set up the sheet.
+6. [ ] **Remaining dashboard sections**: Supply (needs the forward-plan export),
+   Production, Materials, Inventory & working capital.
+7. [ ] **Case-study landing page** in the user's voice, then share the link.
+8. [ ] **Tableau Public** once the account exists.
+
 ## P1
 - [x] ~~Bioreactor working volume~~: 80 % final / 50 % initial (Humbird 2011). Batch = 12,000 kg rBLG.
 - [x] ~~Seed-train cycle time~~: 48 h per seed vessel, 4 trains per 9 reactors (Humbird 2011).
@@ -61,6 +84,12 @@ P1 blocks the next milestone, P2 improves fidelity, P3 is nice to have.
   backlog exceptions, a control-tower exception queue.
 - [ ] Dashboard methodology page: KPI definitions, baselines, RAG method, and what the
   mock does not model (SCM cost %, error by lag, E&O, perfect-order components).
+
+- [ ] Powder lead time: downstream + QA release is ~9-10 days in the process guide vs the
+  engine's 1 week; the seed train adds ~10 days before the fermenter. Decide whether to
+  lengthen `mock_pwd_lead_time` and model the seed train as a planning time fence.
+- [ ] Analysis notes: refresh the numbers after the 2023 history rebuild.
+- [ ] Sourced QA release time; steam and cooling-water balances (process note gaps).
 
 ## P3
 - [ ] Filter-press cake dry content (40 %) → add to the registry when the biomass side

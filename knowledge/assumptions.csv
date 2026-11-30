@@ -181,3 +181,19 @@ mock_crm_prob_early,Win probability of an early-stage new-business opportunity,0
 mock_crm_prob_commit,Win probability of a near-committed expansion,0.75,fraction,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
 mock_prospect_kg_xl,Annual volume of a very large prospect,300000,kg/year,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
 mock_expansion_kg,Annual extra volume of an existing customer's new product line,80000,kg/year,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+corn_steep_liquor_conc,Corn steep liquor in production medium,1,% w/w,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,
+corn_oil_antifoam_conc,Corn oil (antifoam) in production medium,0.1,% v/v,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,
+tween80_conc,Tween 80 (surfactant) in production medium,0.2,g/L,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,
+so2_conc,Sulfur dioxide (sulfur source) in production medium,0.6,g/L,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,low,cited,
+humbird_area400_compressor_kw,Enzyme-production area air compressor power (9 production reactors + seed),1408,kW,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 21 p. 40",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,
+humbird_area400_agitator_kw,Enzyme-production area agitator power,2326,kW,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 21 p. 40",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,
+humbird_area400_chiller_kw,Enzyme-production area share of chiller power,1587,kW,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 21 p. 40",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,
+cip_naoh_conc,CIP caustic concentration after each batch,1,% NaOH,,,Behm et al. 2022 §2.4,https://doi.org/10.1007/s11367-022-02087-0,2026-11-30,med,cited,
+cip_volume_per_reactor_m3,CIP solution volume per m3 of reactor,100,L/m3,,,Behm et al. 2022 §2.4,https://doi.org/10.1007/s11367-022-02087-0,2026-11-30,med,cited,
+cip_acid_every_batches,Batches between 1% nitric acid CIP washes,3,batch,,,Behm et al. 2022 §2.4,https://doi.org/10.1007/s11367-022-02087-0,2026-11-30,med,cited,
+filter_press_to_mf_max_h,Maximum hold from filter press to microfiltration (preferably within 24 h),30,h,24,30,"US 11274122 (Trichoderma reesei enzyme separation by filter press and tangential filtration), description",https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11274122,2026-11-30,low,cited,
+seed_lab_stage_time,Lab inoculum stage (spore soak or shake flask) before the seed vessels,48,h,48,72,"estimate: T. reesei cellulase patent examples use 48-72 h per lab stage (search results 2026-11-30); not a standard",,2026-11-30,low,estimate,
+spray_feed_solids,Solids in UF/DF concentrate fed to the spray dryer,0.25,fraction,,,"estimate: protein isolates are typically dried from ~25% concentrate because viscosity limits higher solids (secondary, spray-drying reference)",,2026-11-30,low,estimate,
+mock_dryer_evaporation_kg_h,Spray dryer water evaporation capacity,2000,kg/h,,,mock: large dairy-scale dryer (no rBLG plant figure published),,,low,mock,
+mock_qa_release_days,QA testing and release hold for a finished powder lot,7,day,,,mock: hold-and-test for pathogens is standard practice (FDA Salmonella guidance; dairy hygienic-separation framework) but no published duration,,,low,mock,
+mock_sip_steam_kg_per_m3,Steam per sterilisation (SIP) per m3 of fermenter,50,kg/m3,,,mock: no published figure found; batch SIP heats vessel and medium to ~121 C,,,low,mock,

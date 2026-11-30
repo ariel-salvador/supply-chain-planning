@@ -31,6 +31,7 @@ One line per doc: what it is, and when to read it. Start with `docs/status.md`.
 - `docs/decisions/0018-mock-operating-history.md`: the 3-year history: how it's simulated, priced (real indices) and written into Odoo.
 - `docs/decisions/0019-supplier-consolidation-and-kanban.md`: 7 suppliers (preferred / approved tags), buyable minimums, kanban reorder levels, live migration.
 - `docs/decisions/0020-crm-pipeline-and-forward-forecast.md`: Odoo CRM pipeline (renewals, launch, prospects) and the 52-week forward forecast.
+- `docs/process/production-process-guide.md`: the production process for planners: flowchart, phases and times, BOM by phase and per kg, utilities, batch timeline, planning implications.
 - `docs/odoo/README.md`: Odoo demo: run it, config→Odoo mapping, screens, lessons.
 - `docs/odoo/comparison.md`: generated Odoo vs engine plan comparison.
 - `LICENSE`, `LICENSE-docs`: license texts and scope.
@@ -53,6 +54,7 @@ One line per doc: what it is, and when to read it. Start with `docs/status.md`.
 - `docs/dashboard/kpi-catalog.md`: every recommended KPI by dashboard page, analytics type, and build status (live / data ready / needs work).
 - `knowledge/notes/fred-imf-commodity-prices.md`: series, units, license, fetch quirks.
 - `knowledge/notes/bls-ppi-input-price-indices.md`: BLS producer price indices (via FRED) that move the non-commodity input prices; fit of each proxy.
+- `knowledge/notes/process-timing-and-utilities-sources.md`: downstream/QA timing, media consumables (CSL, antifoam), cleaning chemicals and utilities: what's published and what's estimated.
 - `knowledge/notes/unit-constants.md`: lb/kg, molar masses.
 
 ## Code and data

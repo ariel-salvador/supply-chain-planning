@@ -37,3 +37,12 @@
   probability-weighted kg and revenue). The Demand section can now compare forecast,
   orders and pipeline, e.g. whether a pipeline-adjusted forecast would have caught the
   launch, which is a forecast-value-added question. The dashboard visuals come later.
+
+## Amendment: more future new business (2026-11-30)
+
+New business can now be an **expansion of an existing customer** (`customer:` in the
+config) as well as a prospect. Added: a 2023 lost prospect; for 2027 a ready-to-drink line
+with the sports-nutrition customer (75%) and a ready-to-drink prospect (25%); for 2028 a
+medical-nutrition prospect (25%), an export distributor (10%) and the food brand's
+second-region rollout (25%). 36 opportunities in all. The forward forecast now runs 104
+weeks (through November 2028), so the 2027-2028 pipeline can be read against it.

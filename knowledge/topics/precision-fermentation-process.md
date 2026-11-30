@@ -56,4 +56,7 @@ selectivity to CO₂, all through yield on sugar. Production time and power matt
 - Media quantities per kg rBLG: Humbird Table 20 gives concentrations (note), but these
   are not in the BOM yet.
 
-Notes: `notes/behm-2022-rblg-lca.md`, `notes/humbird-2011-nrel-biochemical-design.md`.
+Notes: `notes/behm-2022-rblg-lca.md`, `notes/humbird-2011-nrel-biochemical-design.md`,
+`notes/process-timing-and-utilities-sources.md` (downstream and QA timing, media consumables,
+cleaning chemicals, utilities; 2026-11-30). The planner-facing synthesis is
+`docs/process/production-process-guide.md`.
