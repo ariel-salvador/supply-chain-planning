@@ -11,18 +11,35 @@ small addition (extract column, engine export, derived calc) · 🔴 needs new d
 modelling. Targets for the mock case are [mock]/[estimate]; external benchmarks appear only
 as dated context.
 
+## Dashboard structure (decided 2026-11-29)
+
+Six sections in planning-chain order; the research's nine pages fold into them:
+
+| Section (page) | Catalog parts below |
+|---|---|
+| 1. S&OP summary (`index.md`) | 1, plus the customer-service outcome (7) as a tile and the exception list (9) |
+| 2. Demand planning (`demand.md`) | 2 |
+| 3. Supply planning (`supply.md`) | 3: capacity, master schedule, ATP, scenarios |
+| 4. Production planning (`production.md`) | 3: schedule attainment, batch outcomes, utilisation |
+| 5. Materials planning & suppliers (`materials.md`) | 4 and 6 |
+| 6. Inventory & working capital (`inventory.md`) | 5 and 8 |
+
+Deferred (possible 7th and 8th): control tower as its own page, risk and resilience,
+sustainability.
+
 ## 1. Executive / S&OP summary (leadership, monthly)
 
 | KPI / element | Type | Status | Data / note |
 |---|---|---|---|
 | Customer OTIF (definition shown) | D | ✅ | `fact_sales`; Home + Service pages |
-| Forecast accuracy (1 − WMAPE) and % bias | D | 🟡 | MAPE + bias live; WMAPE is a page-SQL change |
-| Demand fill % / unmet demand | D | 🟢 | orders vs shipped by week (`fact_sales`) |
-| Inventory DIO | D | 🟢 | stock moves × yearly standard (`inventory_weekly`) over COGS |
-| Cash-to-cash (DIO + DSO − DPO) | Dg | 🟢 | `fact_invoices` + `fact_payments` give DSO / DPO |
-| Gross margin % | D | ✅ | Finance page |
+| Forecast accuracy (1 − WMAPE) | D | ✅ | S&OP tile vs target; bias on Demand (next) |
+| Demand fill % / unmet demand | D | 🟢 | orders vs shipped by week (`fact_sales`); not shown, OTIF covers it |
+| Inventory DIO | D | ✅ | S&OP tile and trend vs target (`sop_monthly`) |
+| Cash-to-cash (DIO + DSO − DPO) | Dg | ✅ | S&OP tile; DPO on material purchases (stated) |
+| Gross margin % | D | ✅ | S&OP tile and trend vs target |
 | Total SCM cost % of revenue | D | 🔴 | no logistics / overhead costs modelled |
-| 24-month volume: actual, forecast, S&OP plan | D, P | 🟡 | history in marts; forward S&OP / MPS are engine outputs not yet exported to marts |
+| Demand vs production vs capacity | D | ✅ | S&OP, history (`fact_capacity` from the ledger) |
+| 24-month forward plan (forecast, S&OP plan, capacity) | P | 🟡 | engine outputs not yet exported to marts |
 | Scenario comparison (e.g. glucose vs sucrose feed, +1 fermenter) | P, Rx | 🟡 | engine variants and capacity parameter exist; needs a scenario export |
 
 ## 2. Demand planning (demand planner, weekly)
@@ -110,7 +127,7 @@ as dated context.
 
 | KPI / element | Type | Status | Data / note |
 |---|---|---|---|
-| One impact-ranked exception queue with owner and action | P, Rx | 🟡 | combine: items under kanban min (`fact_reorder`), late open POs, tracking-signal breaches, RCCP overloads, unpromisable orders |
+| One impact-ranked exception queue with owner and action | P, Rx | ✅ (v1) | on S&OP: below reorder point (Odoo), overdue POs / sales orders, tracking signal; capacity overloads and unpromisable orders need the forward plan |
 
 ## Summary and order of work
 

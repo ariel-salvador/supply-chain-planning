@@ -24,6 +24,8 @@ bucket). `created_by` on every document: `script` (pps-bot or a stable `x_pps_ke
 | `fact_stock_moves` | done stock move | `move_id`, `product_id`, `kind` (receipt, delivery, production, consumption, scrap/adjustment, internal), `reference`, `origin` | `quantity`, `on_hand_change` (+ in, − out of the warehouse) | `date` → `week` |
 | `fact_forecast` | week (engine) | `week` | `forecast` (the statistical forecast the history was planned on), `demand`, `orders_qty` | `week` |
 | `dim_standard_cost` | year × item (engine) | `year`, `item` (product code; `BLG-PWD:material` = its material share) | `std_usd_per_uom` | rolled each January |
+| `fact_capacity` | week (engine) | `week` | `batch_capacity` (batches/week, one fermenter fewer during downtime), `powder_capacity_kg` | `week` |
+| `dim_target` | KPI (registry) | `kpi` | `target`, `unit`, `description` (the `mock_target_*` rows) | — |
 | `dim_price_list` | list-price period (engine) | `valid_from` | `list_price` (USD/kg before customer discount), `cost_basis` | reset quarterly |
 | `meta` | extraction | `extracted_at_utc`, `database` | `rows_<table>` per table | — |
 

@@ -1,7 +1,25 @@
 ---
-sidebar_position: 3
-title: Inventory
+sidebar_position: 5
+title: Inventory & working capital
 ---
+
+```sql ar
+select * from pps.receivables
+```
+
+```sql ar_buckets
+select bucket, sum(open_usd) as open_usd, count(*) as invoices from ${ar} group by 1 order by 1
+```
+
+```sql ar_total
+select sum(open_usd) as open_usd, count(*) as invoices,
+       sum(case when days_past_due > 0 then open_usd else 0 end) as past_due_usd
+from ${ar}
+```
+
+```sql fg
+select * from pps.fg_weekly
+```
 
 ```sql weekly
 select * from pps.inventory_weekly
@@ -35,26 +53,53 @@ select week,
 from ${weekly} group by 1, 2 order by 1
 ```
 
-```sql materials
-select distinct product_code from ${weekly}
-where kanban_max > 0 and product_code not in ('BLG-PWD') order by 1
-```
-
-```sql kanban
-select week, on_hand, kanban_min, kanban_max, uom
-from ${weekly} where product_code = '${inputs.material.value}' order by week
-```
 
 ```sql value_now
 select sum(value_usd) as value_usd from ${weekly} where week = (select max(week) from ${weekly})
 ```
+
+**Is inventory right-sized, and what does it cost us?** How much stock and cash the plant
+ties up, how fast it turns, and how quickly customers pay.
+
+<Details title="Planned for this section">
+
+| KPI / visual | Analytics type | Data |
+|---|---|---|
+| Inventory health: below reorder point, healthy, excess, by material | Diagnostic | ready |
+| Cash-to-cash bridge: days of inventory + receivables − payables | Diagnostic | ready |
+| Carrying cost at a stated rate | Descriptive | ready |
+| Aging and obsolete stock | Diagnostic | gap: no lots or expiry |
+
+</Details>
 
 How much stock the plant carries, how fast it turns, and whether the new reorder levels
 fit. Values at the year's standard cost.
 
 <BigValue data={value_now} value=value_usd title="Inventory value, latest week" fmt=usd0k />
 
+## Is finished-goods stock above safety stock?
+
+<small>Descriptive · weekly</small>
+
+<AreaChart
+    data={fg}
+    x=week
+    y=on_hand_kg
+    yFmt=num0
+    yAxisTitle="kg on hand"
+    title="Finished-goods powder vs safety stock"
+>
+    <ReferenceLine data={fg.slice(0, 1)} y=safety_stock_kg label="Safety stock (reorder rule)" color=negative/>
+    <ReferenceArea xMin='2025-03-10' xMax='2025-03-23' label="Contaminated batch" color=negative/>
+</AreaChart>
+
+The weekly saw-tooth is batch production: whole batches of about 13.6 tonnes of powder
+arrive, then ship over the following weeks. The contamination in March 2025 drew stock down
+from about 58 to 29 tonnes, and safety stock absorbed it: no customer order was missed.
+
 ## How fast does each material turn?
+
+<small>Descriptive · last 52 weeks</small>
 
 Last 52 weeks. Turns = quantity used ÷ average on hand; weeks of supply = average on hand
 ÷ average weekly use.
@@ -84,24 +129,28 @@ months.
     colorPalette={['#236aa4', '#45a1bf', '#e8590c', '#8dacbf']}
 />
 
-## Do the kanban reorder levels fit?
 
-In November 2026 every purchased material got a two-bin **kanban**: reorder at the
-**min** (usage over the supplier's lead time plus safety stock at a 95% service level),
-order up to the **max** (min + one order lot). Odoo's Replenishment screen flags an item
-when stock reaches its min. The history below predates the levels, so it shows how
-past stock compares with them.
+## Are customers paying on time?
 
-<Dropdown name=material data={materials} value=product_code defaultValue="NH3" title="Material" />
+<small>Diagnostic · open invoices at the end of the history</small>
 
-<LineChart
-    data={kanban}
-    x=week
-    y=on_hand
-    yFmt=num0
-    title="On hand vs kanban levels"
+Open invoices at the end of the history, by days past their 30-day due date. Receivables
+are healthy: two invoices are a couple of days past due, and nothing is older.
+
+<BarChart
+    data={ar_buckets}
+    x=bucket
+    y=open_usd
+    yFmt=usd0k
+    title="Receivables by age"
     colorPalette={['#236aa4']}
->
-    <ReferenceLine data={kanban.slice(-1)} y=kanban_min label="Reorder at (min)" color=negative/>
-    <ReferenceLine data={kanban.slice(-1)} y=kanban_max label="Order up to (max)" color=positive/>
-</LineChart>
+/>
+
+<DataTable data={ar}>
+    <Column id=invoice title="Invoice" />
+    <Column id=customer title="Customer" />
+    <Column id=invoice_date title="Invoiced" fmt=mmm-d-yyyy />
+    <Column id=invoice_date_due title="Due" fmt=mmm-d-yyyy />
+    <Column id=open_usd title="Open" fmt=usd0 />
+    <Column id=days_past_due title="Days past due" contentType=colorscale />
+</DataTable>

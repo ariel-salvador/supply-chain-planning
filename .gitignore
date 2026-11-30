@@ -30,3 +30,6 @@ dashboard/evidence/.evidence/meta/
 dashboard/evidence/.svelte-kit/
 dashboard/evidence/build/
 dashboard/evidence/static/data/
+
+# private drop folder for gated sources the user downloads; never committed (copyright)
+knowledge/inbox/
