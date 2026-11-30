@@ -25,6 +25,18 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
 7. [ ] **Case-study landing page** in the user's voice, then share the link.
 8. [ ] **Tableau Public** once the account exists.
 9. [ ] *(tabled by the user, 2026-11-30)* **Demo database (`pps_demo`)**: work happens in `pps_live` only for now; rehearsals and `make odoo-demo` are optional.
+10. [ ] *(tabled, 2026-11-30)* **Operations agent**: an AI agent that runs the plant's
+    weekly cycle in `pps_live` so the data keeps moving like a real system. Each week:
+    take new customer orders, confirm and ship them, invoice, receive and pay supplier
+    bills, release reorder-point POs, run MRP and the MPS for the coming months, record
+    batches and utility bills, then extract and refresh the dashboard. Portfolio value:
+    shows agent design (tools, guardrails, scheduling, audit trail) as well as planning.
+    Design questions: build on the history generator's rules, so the agent drives
+    the same simulation forward one week at a time, or have it decide like a planner
+    (LLM + tools over the Odoo API); schedule (Claude Code scheduled task or GitHub Actions
+    vs. on demand); guardrails (append-only `pps-bot`, backup before each run, per-week
+    run log and a human review step); how it handles exceptions (late supplier, short
+    stock, demand spike).
 
 ## P1
 - [x] ~~Bioreactor working volume~~: 80 % final / 50 % initial (Humbird 2011). Batch = 12,000 kg rBLG.
