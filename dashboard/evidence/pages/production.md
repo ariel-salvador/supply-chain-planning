@@ -3,9 +3,7 @@ sidebar_position: 3
 title: Production planning
 ---
 
-**Are we executing the schedule, and what goes wrong on the floor?** Schedule
-attainment, batch outcomes and fermenter utilisation show whether production delivers
-the plan.
+**Are we executing the schedule, and what goes wrong on the floor?**
 
 <Details title="Planned for this section">
 

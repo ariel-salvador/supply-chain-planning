@@ -4,9 +4,6 @@ title: Supply planning
 ---
 
 **Can we make what's forecast over the next 6-12 months, and where is the constraint?**
-The supply plan turns the S&OP demand into a master schedule within the fermenters'
-capacity, with time fences that protect the near-term schedule.
-
 <Details title="Planned for this section">
 
 | KPI / visual | Analytics type | Data |

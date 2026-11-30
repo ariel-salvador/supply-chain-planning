@@ -65,9 +65,7 @@ select * from pps.exceptions
 select outcome, count(*) as orders from pps.service_monthly where not on_time group by 1 order by 2 desc
 ```
 
-A **mock** precision-fermentation plant making whey protein powder: three years of weekly
-operations recorded in an Odoo ERP. Data to the end of <Value data={tiles} column=latest_month fmt='mmmm yyyy' />.
-Each section below starts with the question it answers and the type of analytics it shows.
+A **mock** precision-fermentation plant run in an Odoo ERP · data to the end of <Value data={tiles} column=latest_month fmt='mmmm yyyy' />
 
 ## Are we serving customers profitably without tying up too much cash?
 
@@ -83,9 +81,6 @@ Each section below starts with the question it answers and the type of analytics
 
 <small>Descriptive · Diagnostic · monthly, dashed line = target</small>
 
-Read the three together: service bought with excess inventory, or margin protected by
-cutting stock until service slips, would show up here first.
-
 <Grid cols=3>
     <LineChart data={trend} x=month y=otif yFmt=pct0 yMin=0.6 title="On time in full" colorPalette={['#236aa4']}>
         <ReferenceLine data={trend.slice(0, 1)} y=otif_target color=warning lineType=dashed />
@@ -97,10 +92,6 @@ cutting stock until service slips, would show up here first.
         <ReferenceLine data={trend.slice(0, 1)} y=gm_target color=warning lineType=dashed />
     </LineChart>
 </Grid>
-
-Service averaged about 95% while inventory held near three weeks of cost and margin stayed
-in a 26-30% band. Margin sits just under its 30% target because the list price is reset
-from cost each quarter and key accounts and the distributor get discounts on top of it.
 
 ## Do demand, production and capacity line up?
 
@@ -115,11 +106,6 @@ from cost each quarter and key accounts and the distributor get discounts on top
     colorPalette={['#236aa4', '#45a1bf', '#8dacbf']}
     title="Monthly demand, production and capacity"
 />
-
-The fermenters ran at about 53% of capacity over three years and about 60% in the last
-12 months: room for 15% yearly demand growth for now. Capacity dips in March 2025, when a
-fermenter was offline after the contamination. Monthly capacity alternates because some
-months hold five production weeks and others four.
 
 ## What needs a decision now?
 

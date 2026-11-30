@@ -68,9 +68,7 @@ order by em.date_order
 select sum(premium_usd) as premium_usd, sum(qty_received) as kg from ${outage}
 ```
 
-**Will we have the materials we need, and are suppliers performing?** Reorder levels
-and projected shortages tell the materials planner what to order; the supplier scorecard
-tells the buyer who to order from.
+**Will we have the materials we need, and are suppliers performing?**
 
 <Details title="Planned for this section">
 
@@ -88,12 +86,6 @@ tells the buyer who to order from.
 
 <small>Diagnostic · Prescriptive (the levels are the recommendation)</small>
 
-In November 2026 every purchased material got a two-bin **kanban**: reorder at the
-**min** (usage over the supplier's lead time plus safety stock at a 95% service level),
-order up to the **max** (min + one order lot). Odoo's Replenishment screen flags an item
-when stock reaches its min. The history below predates the levels, so it shows how
-past stock compares with them.
-
 <Dropdown name=material data={materials} value=product_code defaultValue="NH3" title="Material" />
 
 <LineChart
@@ -109,10 +101,6 @@ past stock compares with them.
 </LineChart>
 
 ## Suppliers
-
-What the plant buys, from whom, and how prices and suppliers performed. Seven
-suppliers: four **preferred** partners that win the business by default, and three
-**approved** backups.
 
 <BigValue data={totals} value=spend_usd title="Spend, Jan 2024 to Nov 2026" fmt=usd1m />
 <BigValue data={totals} value=preferred_share title="Spend with preferred partners" fmt=pct1 />
@@ -133,19 +121,9 @@ suppliers: four **preferred** partners that win the business by default, and thr
     <Column id=ppv_usd title="Price variance" fmt=usd0k />
 </DataTable>
 
-The glucose mill carries most of the spend and misses about one delivery in ten. The
-packaging converter is the cheapest bag supplier but the least reliable (about four in
-five on time, some short shipments). The chemicals distributor costs more and is never
-late. That trade-off is why it is the preferred partner rather than the cheaper broadline
-distributor.
-
 ## Are we paying more or less than planned?
 
 <small>Diagnostic · by quarter</small>
-
-Purchase price variance = (price paid − standard cost) × quantity received. Standard costs
-are set each January from December's market prices, so variance shows how markets moved
-during the year. Above zero = paid more than planned.
 
 <BarChart
     data={ppv_quarter}
@@ -158,16 +136,9 @@ during the year. Above zero = paid more than planned.
     colorPalette={['#236aa4', '#e8590c', '#8dacbf']}
 />
 
-In 2024 corn fell after the standard was set, so glucose came in under plan. In 2026
-nitrogen chemicals rose all year with the fertilizer market (US producer price index),
-and variance turned unfavorable.
-
 ## What did the August 2025 glucose outage cost?
 
 <small>Diagnostic</small>
-
-The preferred mill could not deliver for four weeks. Production never stopped: the buyer
-placed emergency orders with the backup supplier, who delivered in a week at a premium.
 
 <BigValue data={outage_total} value=premium_usd title="Premium paid to the backup" fmt=usd0k />
 <BigValue data={outage_total} value=kg title="Glucose bought in the outage (kg)" fmt=num0 />
@@ -182,6 +153,9 @@ placed emergency orders with the backup supplier, who delivered in a week at a p
     <Column id=premium_usd title="Premium" fmt=usd0 />
 </DataTable>
 
-Against the yearly standard these orders even look favorable, because corn had fallen
-below the January standard. The real cost of the outage is the premium over what the
-preferred mill was charging at the time.
+<Details title="Definitions">
+
+- **Kanban reorder levels:** In November 2026 every purchased material got a two-bin **kanban**: reorder at the **min** (usage over the supplier's lead time plus safety stock at a 95% service level), order up to the **max** (min + one order lot). Odoo's Replenishment screen flags an item when stock reaches its min. The history below predates the levels, so it shows how past stock compares with them.
+- **Purchase price variance:** Purchase price variance = (price paid − standard cost) × quantity received. Standard costs are set each January from December's market prices, so variance shows how markets moved during the year. Above zero = paid more than planned.
+
+</Details>

@@ -53,13 +53,11 @@ select week,
 from ${weekly} group by 1, 2 order by 1
 ```
 
-
 ```sql value_now
 select sum(value_usd) as value_usd from ${weekly} where week = (select max(week) from ${weekly})
 ```
 
-**Is inventory right-sized, and what does it cost us?** How much stock and cash the plant
-ties up, how fast it turns, and how quickly customers pay.
+**Is inventory right-sized, and what does it cost us?**
 
 <Details title="Planned for this section">
 
@@ -71,9 +69,6 @@ ties up, how fast it turns, and how quickly customers pay.
 | Aging and obsolete stock | Diagnostic | gap: no lots or expiry |
 
 </Details>
-
-How much stock the plant carries, how fast it turns, and whether the new reorder levels
-fit. Values at the year's standard cost.
 
 <BigValue data={value_now} value=value_usd title="Inventory value, latest week" fmt=usd0k />
 
@@ -93,16 +88,9 @@ fit. Values at the year's standard cost.
     <ReferenceArea xMin='2025-03-10' xMax='2025-03-23' label="Contaminated batch" color=negative/>
 </AreaChart>
 
-The weekly saw-tooth is batch production: whole batches of about 13.6 tonnes of powder
-arrive, then ship over the following weeks. The contamination in March 2025 drew stock down
-from about 58 to 29 tonnes, and safety stock absorbed it: no customer order was missed.
-
 ## How fast does each material turn?
 
 <small>Descriptive · last 52 weeks</small>
-
-Last 52 weeks. Turns = quantity used ÷ average on hand; weeks of supply = average on hand
-÷ average weekly use.
 
 <DataTable data={by_material}>
     <Column id=material title="Material" />
@@ -112,12 +100,6 @@ Last 52 weeks. Turns = quantity used ÷ average on hand; weeks of supply = avera
     <Column id=weeks_of_supply title="Weeks of supply" fmt=num1 />
     <Column id=avg_value_usd title="Avg value" fmt=usd0k />
 </DataTable>
-
-Fermentation broth and finished powder turn fastest: each batch moves on within a week or
-two. Finished powder still holds the most cash, about two weeks of demand at full cost.
-Glucose is next: it's bought in full 250-tonne lots with a 150-tonne safety stock. Membrane
-sets turn slowest: one set lasts about 100 batches, so a single spare covers about six
-months.
 
 <AreaChart
     data={value_weekly}
@@ -129,13 +111,9 @@ months.
     colorPalette={['#236aa4', '#45a1bf', '#e8590c', '#8dacbf']}
 />
 
-
 ## Are customers paying on time?
 
 <small>Diagnostic · open invoices at the end of the history</small>
-
-Open invoices at the end of the history, by days past their 30-day due date. Receivables
-are healthy: two invoices are a couple of days past due, and nothing is older.
 
 <BarChart
     data={ar_buckets}
@@ -154,3 +132,10 @@ are healthy: two invoices are a couple of days past due, and nothing is older.
     <Column id=open_usd title="Open" fmt=usd0 />
     <Column id=days_past_due title="Days past due" contentType=colorscale />
 </DataTable>
+
+<Details title="Definitions">
+
+- **Turns and weeks of supply:** Last 52 weeks. Turns = quantity used ÷ average on hand; weeks of supply = average on hand ÷ average weekly use.
+- **Receivables aging:** Open invoices at the end of the history, by days past their 30-day due date.
+
+</Details>

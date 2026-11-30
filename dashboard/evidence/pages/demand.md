@@ -7,8 +7,7 @@ title: Demand planning
 select month, ordered_kg as customer_orders, forecast_kg as forecast from pps.demand_monthly
 ```
 
-**How good is our forecast, and is it biased?** Accuracy, bias and the tracking signal
-tell a demand planner whether to trust the forecast, and where to spend review time.
+**How good is our forecast, and is it biased?**
 
 <Details title="Planned for this section">
 
