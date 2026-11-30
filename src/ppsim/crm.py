@@ -14,7 +14,9 @@ Pure: builds the opportunities the CRM should hold, consistent with the operatin
 - **Prospects**: fictional companies with an outcome (won, lost with a reason, or open
   with a probability), from the config.
 
-``forward_forecast`` extends the statistical forecast past the history for planning.
+``forward_forecast`` extends the statistical forecast past the history for planning, and
+``annual_plans`` cuts the forecast into yearly plan versions by customer, as the ERP holds
+them (ADR 0022).
 """
 from __future__ import annotations
 
@@ -122,3 +124,33 @@ def pipeline(cfg: ProductConfig, hist: History) -> pd.DataFrame:
     df = pd.DataFrame(rows).sort_values(["date_open", "key"]).reset_index(drop=True)
     df["weighted_kg"] = df["expected_kg"] * df["probability"].where(df["outcome"] == "open", 0.0)
     return df
+
+
+def plan_made_on(year: int) -> pd.Timestamp:
+    """A year's demand plan is signed off in the November before it: the Monday on or after
+    the 15th (the forecast step of the yearly S&OP / budget cycle) [mock convention]."""
+    return monday_on_or_after(pd.Timestamp(f"{year - 1}-11-15"))
+
+
+def annual_plans(cfg: ProductConfig, hist: History, through_year: int) -> pd.DataFrame:
+    """Weekly plan forecast by customer, one version per calendar year (ADR 0022).
+
+    The total is the plan forecast the history was run against (noise-free trend x season),
+    continued past the history by ``forward_forecast``; each customer gets its share. The
+    plan for a year is made in the November before it, so FY<next> is the forward plan and
+    earlier years can be compared with what was actually ordered.
+    """
+    past = hist.kpis[["week", "forecast"]]
+    fwd = forward_forecast(cfg, hist.end)
+    total = pd.concat([past, fwd[~fwd["week"].isin(past["week"])]], ignore_index=True)
+    total = total[total["week"].dt.year <= through_year].sort_values("week")
+    item = cfg.demand.item
+    rows = []
+    for r in total.itertuples():
+        year = r.week.year
+        made = plan_made_on(year)
+        for cid, p in cfg.history.customers.items():
+            rows.append({"key": f"hist:fc:FY{year}:{cid}:{r.week.date()}", "version": f"FY{year} plan",
+                         "made_on": made, "week": r.week, "customer": cid, "item": item,
+                         "qty_kg": round(float(r.forecast) * p.share, 1)})
+    return pd.DataFrame(rows)

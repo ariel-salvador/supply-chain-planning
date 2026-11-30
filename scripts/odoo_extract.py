@@ -21,9 +21,13 @@ Tables
 - ``fact_stock_moves``: every done stock move, signed for on-hand (+ into an internal
   location, - out of one) and typed (receipt, delivery, production, consumption,
   scrap/adjustment): weekly inventory, turns and days of supply are built from it
-- ``fact_forecast``, ``dim_standard_cost``, ``dim_price_list``, ``fact_capacity``: from the engine's history ledger
-  (``outputs/history/``, written by ``scripts/odoo_history.py``) when present. Odoo
-  Community holds neither a statistical forecast nor a cost history
+- ``fact_forecast_plan``: the demand plan from the ERP's ``x_pps_demand_forecast`` model
+  (ADR 0022): one version per year, weekly by customer, with the date it was made
+- ``fact_forecast``: weekly plan total (from the ERP when it holds the plan, else the
+  ledger) with the ledger's simulated demand and orders, ``horizon`` history / forward
+- ``dim_standard_cost``, ``dim_price_list``, ``fact_capacity``: from the engine's history
+  ledger (``outputs/history/``, written by ``scripts/odoo_history.py``) when present. Odoo
+  Community holds no cost history
 - ``fact_pipeline``: CRM opportunities (open, won, lost) with expected and weighted volume
 - ``dim_target``: dashboard KPI targets, the registry's ``mock_target_*`` rows
 - ``meta``: when, from which database, row counts
@@ -290,7 +294,42 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
                         df[col] = pd.to_datetime(df[col])
                 t[name] = df.assign(source="engine (mock)")
         t["dim_target"] = kpi_targets(ROOT / "knowledge" / "assumptions.csv")
+        plan = extract_forecast_plan(o)
+        if not plan.empty:
+            t["fact_forecast_plan"] = plan
+            if "fact_forecast" in t:
+                t["fact_forecast"] = forecast_from_plan(plan, t["fact_forecast"])
     return t
+
+
+def extract_forecast_plan(o: Odoo) -> pd.DataFrame:
+    """The yearly demand plans held in the ERP (ADR 0022); empty if the model is missing."""
+    try:
+        rows = o.search_read("x_pps_demand_forecast", [], ["x_version", "x_made_on", "x_week", "x_product_id",
+                                                            "x_partner_id", "x_qty_kg"])
+    except OdooError:
+        return pd.DataFrame()
+    if not rows:
+        return pd.DataFrame()
+    df = pd.DataFrame(rows).rename(columns={"id": "forecast_id", "x_version": "version", "x_made_on": "made_on",
+                                            "x_week": "week", "x_product_id": "product", "x_partner_id": "customer",
+                                            "x_qty_kg": "qty_kg"})
+    df = finish(df, ["made_on", "week"], ["product", "customer"], None)
+    return df.sort_values(["week", "customer_name"]).reset_index(drop=True).assign(source="ERP (mock plan)")
+
+
+def forecast_from_plan(plan: pd.DataFrame, ledger: pd.DataFrame) -> pd.DataFrame:
+    """Weekly plan total from the ERP, with the ledger's demand and orders beside it.
+
+    Weeks up to the last history week are ``history``; later ones ``forward``. Forward weeks
+    the ERP doesn't hold (past next year's plan) are dropped.
+    """
+    end = ledger.loc[ledger["horizon"] == "history", "week"].max()
+    wk = plan.groupby("week", as_index=False)["qty_kg"].sum().rename(columns={"qty_kg": "forecast"})
+    extra = [c for c in ("demand", "orders_qty") if c in ledger]
+    out = wk.merge(ledger[["week"] + extra], on="week", how="left")
+    out["horizon"] = ["history" if w <= end else "forward" for w in out["week"]]
+    return out.assign(source="ERP plan + engine (mock)")
 
 
 def extract_pipeline(o: Odoo, script_uids: set, demo: bool) -> pd.DataFrame:

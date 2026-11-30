@@ -12,7 +12,9 @@ _Last updated: 2026-11-30 · branch **`crm-pipeline`** (local commits, not pushe
 - **`pps_live` today** (rebuilt 2026-11-30 with ADR 0021): history 2023-01-02 → 2026-11-22:
   667 sales orders, 294 POs, 680 MOs, 138 monthly utility bills, invoices, payments, 36
   CRM opportunities; 10 suppliers (7 + 3 utilities); 21 products. All
-  `check_history.py` checks pass (stock per item, revenue, spend, dates, CRM).
+  `check_history.py` checks pass (stock per item, revenue, spend, dates, CRM, plans).
+- **Demand plan in the ERP** (ADR 0022): Manufacturing › Planning › Demand forecast;
+  FY2023–FY2027 plan versions, weekly by customer; FY2027 = 1,676 t [mock].
 - **Dashboard** (Evidence) published at https://ariel-salvador.github.io/supply-chain-planning/
   (not yet shared): S&OP summary, How the plant works, Demand, Supply, Production,
   Materials, Inventory, Analysis. Republished 2026-11-30 from the saved marts; queries
@@ -29,8 +31,8 @@ _Last updated: 2026-11-30 · branch **`crm-pipeline`** (local commits, not pushe
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- Marts extracted from the rebuilt live ERP; site built locally with refreshed Analysis
-  notes. **Not yet published** (needs the user's OK).
+- Marts extracted (now with the ERP forecast); site built locally with refreshed Analysis
+  notes. **Not yet published** (needs the user's OK). CRM funnel (#3) not started.
 
 ## Next 3 steps
 1. Publish the dashboard (`scripts/publish_evidence.py`) once the user says OK.

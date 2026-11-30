@@ -22,7 +22,8 @@ bucket). `created_by` on every document: `script` (pps-bot or a stable `x_pps_ke
 | `fact_invoices` | posted customer invoice or vendor bill | `move_id`, `move_ref`, `kind` (customer_invoice / vendor_bill / credits), `partner_id`, `payment_state`, `invoice_origin`, `created_by` | `amount_untaxed`, `amount_total`, `amount_residual` (still open) | `invoice_date` → `week`; `invoice_date_due` for aging |
 | `fact_payments` | payment | `payment_id`, `payment_ref`, `payment_type` (inbound = from a customer, outbound = to a vendor), `partner_id`, `state` | `amount` | `date` → `week` |
 | `fact_stock_moves` | done stock move | `move_id`, `product_id`, `kind` (receipt, delivery, production, consumption, scrap/adjustment, internal), `reference`, `origin` | `quantity`, `on_hand_change` (+ in, − out of the warehouse) | `date` → `week` |
-| `fact_forecast` | week (engine) | `week`, `horizon` (`history` / `forward`: 52 weeks past the history) | `forecast` (the plan's statistical forecast), `demand`, `orders_qty` (history only) | `week` |
+| `fact_forecast` | week | `week`, `horizon` (`history` / `forward`: through next year's plan) | `forecast` (weekly plan total from the ERP, ADR 0022), `demand`, `orders_qty` (history only, engine) | `week` |
+| `fact_forecast_plan` | version × week × customer (ERP) | `version` (`FY2027 plan`), `made_on`, `week`, `customer_id/_name`, `product_id/_name/_code` | `qty_kg` | `week` |
 | `dim_standard_cost` | year × item (engine) | `year`, `item` (product code; `BLG-PWD:material` = its material share) | `std_usd_per_uom` | rolled each January |
 | `fact_pipeline` | CRM opportunity (open, won, lost) | `opportunity_id`, `opportunity`, `kind` (Renewal / New business), `status`, `partner_id`, `stage_name`, `lost_reason_name` | `expected_kg`, `expected_revenue`, `probability`, `weighted_kg`, `weighted_revenue` (open only) | `date_open` → `week`; `date_deadline` (expected close), `date_closed` |
 | `fact_capacity` | week (engine) | `week` | `batch_capacity` (batches/week, one fermenter fewer during downtime), `powder_capacity_kg` | `week` |
@@ -45,7 +46,8 @@ bucket). `created_by` on every document: `script` (pps-bot or a stable `x_pps_ke
   `invoice_date_due` at `meta.extracted_at_utc`.
 - History documents (ADR 0018) carry `History [mock]` in `origin` / `client_order_ref`;
   emergency buys say so in `origin`. Named events: `outputs/history/events.csv`.
-- `fact_forecast`, `dim_standard_cost` and `dim_price_list` come from the engine (`source = engine (mock)`),
-  not from Odoo, and only in the live marts.
+- `dim_standard_cost` and `dim_price_list` come from the engine (`source = engine (mock)`), not from
+  Odoo, and only in the live marts. The forecast comes from the ERP's demand-plan model (ADR 0022);
+  `fact_forecast.demand` / `orders_qty` still come from the engine ledger.
 - Values are mock or derived from cited public data (`knowledge/assumptions.csv`). Any
   published chart built on prices carries the IMF/FRED citation (ADR 0003).

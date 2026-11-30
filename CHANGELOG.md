@@ -4,6 +4,13 @@ How the project grew, one entry per merged milestone. Work before 2026-11-24 hap
 a private repository; its commits carried over unchanged (same dates and messages), and
 these entries summarise the pull requests that merged them.
 
+## 2026-11-30: Utilities and consumables in cost; the demand plan in the ERP
+- Process consumables (CSL, antifoam, cleaning chemicals, membranes, filter cloths) are
+  stocked and bought; electricity, gas and water are metered and billed monthly. All roll
+  into standard cost and COGS (ADR 0021). History rebuilt in the live ERP from Jan 2023.
+- Yearly demand plans by customer, FY2023–FY2027, in a Demand forecast model in the ERP
+  (ADR 0022); the dashboard extract reads the forecast from there.
+
 ## 2026-11-30: CRM pipeline and forward forecast; dashboard skeleton
 - Odoo CRM in the live ERP with a mock pipeline consistent with the history: yearly
   renewals (2027 still open), the 2026 launch won weeks before its orders, prospects won

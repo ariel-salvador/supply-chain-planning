@@ -57,3 +57,29 @@ def test_forward_forecast_continues_after_the_history(pipe):
     assert len(f) == cfg.history.crm.forward_weeks
     assert f["week"].iloc[0] == hist.end + pd.Timedelta(days=1) and f["week"].iloc[0].weekday() == 0
     assert (f["forecast"] > 0).all()
+
+
+def test_annual_plans_split_the_forecast_by_customer_one_version_per_year(pipe):
+    cfg, hist, _ = pipe
+    nxt = hist.end.year + 1
+    p = crm.annual_plans(cfg, hist, through_year=nxt)
+    assert p["key"].is_unique
+    assert sorted(p["version"].unique()) == [f"FY{y} plan" for y in range(hist.weeks[0].year, nxt + 1)]
+    # every week of each year, every customer, with the version's year
+    assert (p["week"].dt.year == p["version"].str[2:6].astype(int)).all()
+    assert (p.groupby("week")["customer"].nunique() == len(cfg.history.customers)).all()
+    assert p["week"].max().year == nxt and (p["week"].dt.weekday == 0).all()
+    # a plan is made in the November before its year, and history weeks keep the forecast they ran on
+    made = p.groupby("version")["made_on"].first()
+    assert made["FY2027 plan"] == pd.Timestamp("2026-11-16")
+    assert all(m.month == 11 and m.year == int(v[2:6]) - 1 and m.weekday() == 0 for v, m in made.items())
+    wk = p.groupby("week")["qty_kg"].sum()
+    past = hist.kpis.set_index("week")["forecast"]
+    assert ((wk.loc[past.index] - past).abs() <= 0.05 * len(cfg.history.customers)).all()   # 0.1 kg rounding
+    fwd = crm.forward_forecast(cfg, hist.end).set_index("week")["forecast"]
+    later = wk.index[wk.index > hist.end]
+    assert ((wk.loc[later] - fwd.loc[later]).abs() <= 0.05 * len(cfg.history.customers)).all()
+    # customer shares
+    c = p[p["version"] == "FY2025 plan"].groupby("customer")["qty_kg"].sum()
+    for cid, prof in cfg.history.customers.items():
+        assert abs(c[cid] / c.sum() - prof.share) < 1e-4

@@ -108,6 +108,15 @@ def check(o: Odoo, hist, cfg) -> List[str]:
         say(not wrong, f"CRM outcomes match ({len(wrong)} differ)")
         rev = sum(l["expected_revenue"] for l in leads)
         say(abs(rev - pipe["expected_revenue"].sum()) <= TOL_USD, f"CRM expected revenue: {rev:,.2f} vs {pipe['expected_revenue'].sum():,.2f}")
+    # yearly demand plans (ADR 0022)
+    plans = getattr(hist, "plans", None)
+    if plans is not None:
+        rows = o.search_read("x_pps_demand_forecast", [[PPS_KEY, "like", "hist:fc:"]], ["x_version", "x_qty_kg"])
+        got = pd.DataFrame(rows).groupby("x_version")["x_qty_kg"].agg(["size", "sum"]) if rows else pd.DataFrame()
+        for v, g in plans.groupby("version"):
+            n, kg = (int(got.loc[v, "size"]), float(got.loc[v, "sum"])) if v in got.index else (0, 0.0)
+            say(n == len(g) and abs(kg - g["qty_kg"].sum()) <= 1.0,
+                f"{v}: {n} weekly rows / {kg:,.1f} kg vs {len(g)} / {g['qty_kg'].sum():,.1f}")
     return bad
 
 

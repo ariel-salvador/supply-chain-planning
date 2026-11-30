@@ -79,3 +79,16 @@ def test_supplier_status_from_tags():
     assert ox.supplier_status(["Domestic", "Preferred supplier"]) == "preferred"
     assert ox.supplier_status(["Approved supplier", "Low cost"]) == "approved"
     assert ox.supplier_status(["Low cost"]) is None
+
+
+def test_forecast_from_plan_totals_customers_and_labels_the_horizon():
+    w = pd.to_datetime(["2026-11-09", "2026-11-16", "2026-11-23"])
+    plan = pd.DataFrame({"week": list(w) * 2, "qty_kg": [10.0, 20.0, 30.0, 1.0, 2.0, 3.0]})
+    ledger = pd.DataFrame({"week": list(w) + [pd.Timestamp("2026-11-30")], "forecast": [11, 22, 33, 44],
+                           "demand": [9.0, 21.0, None, None], "orders_qty": [8.0, 20.0, None, None],
+                           "horizon": ["history", "history", "forward", "forward"]})
+    out = ox.forecast_from_plan(plan, ledger)
+    assert out["forecast"].tolist() == [11.0, 22.0, 33.0]          # the ERP's plan, summed over customers
+    assert out["horizon"].tolist() == ["history", "history", "forward"]
+    assert out["demand"].tolist()[:2] == [9.0, 21.0]
+    assert len(out) == 3                                           # forward weeks the ERP lacks are dropped

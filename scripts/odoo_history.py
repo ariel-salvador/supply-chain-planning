@@ -44,8 +44,9 @@ NO_BACKORDER = {"skip_backorder": True}
 # same-timestamp order: stock must arrive before it is used, documents before payments
 RANK = {"opening": 0, "po": 1, "so": 2, "receipt": 3, "bill": 4, "mo": 5, "scrap": 6,
         "delivery": 7, "invoice": 8, "pay_in": 9, "pay_out": 9, "crm_open": 10, "crm_close": 11,
-        "ubill": 12, "ubill_pay": 13}
+        "ubill": 12, "ubill_pay": 13, "forecast": 14}
 CRM_KINDS = ("crm_open", "crm_close")
+FORECAST_MODEL = "x_pps_demand_forecast"      # created by the admin bootstrap (ADR 0022)
 OPENING_KEY = "hist:opening"
 MOCK = "[mock]"
 
@@ -75,9 +76,14 @@ def d(ts: pd.Timestamp) -> str:
 # ---------------------------------------------------------------------------
 
 
-def actions(hist, pipeline: Optional[pd.DataFrame] = None) -> List[Action]:
+def actions(hist, pipeline: Optional[pd.DataFrame] = None, plans: Optional[pd.DataFrame] = None) -> List[Action]:
     """Every step of every document, in the order it happened."""
     out: List[Action] = []
+    if plans is not None and not plans.empty:          # one step per yearly plan version (ADR 0022)
+        for version, g in plans.groupby("version", sort=False):
+            made = pd.Timestamp(g["made_on"].iloc[0]) + pd.Timedelta(hours=9)
+            out.append(Action(made, "forecast", f"hist:fc:{version.split()[0]}",
+                              {"version": version, "rows": g.to_dict("records")}))
     if pipeline is not None:
         end = hist.end + pd.Timedelta(hours=12)
         for r in pipeline.itertuples():
@@ -348,6 +354,18 @@ class Writer:
             self._tags[name] = found[0]["id"] if found else self.create("crm.tag", {"name": name})
         return self._tags[name]
 
+    def do_forecast(self, a: Action) -> None:
+        """Write one plan version: missing weekly rows only, in batches (append-only)."""
+        have = {r[PPS_KEY] for r in self.c(FORECAST_MODEL, "search_read", domain=[[PPS_KEY, "like", a.key + ":"]],
+                                             fields=[PPS_KEY])}
+        made = d(a.when)
+        todo = [{"x_name": f"{r['version']} {r['customer']} {d(r['week'])}", "x_version": r["version"],
+                 "x_made_on": made, "x_week": d(r["week"]), "x_product_id": self.prod[r["item"]],
+                 "x_partner_id": self.partner[r["customer"]], "x_qty_kg": r["qty_kg"], PPS_KEY: r["key"]}
+                for r in a.data["rows"] if r["key"] not in have]
+        for i in range(0, len(todo), 200):
+            self.c(FORECAST_MODEL, "create", vals_list=todo[i:i + 200])
+
     def _partner(self, d: dict) -> int:
         pid = d["partner"]
         if pid not in self.partner:                     # a prospect: a company, not yet a customer
@@ -457,6 +475,7 @@ def build(config: Path):
         from ppsim import crm
         hist.pipeline = crm.pipeline(cfg, hist)
         hist.forward_forecast = crm.forward_forecast(cfg, hist.end)
+        hist.plans = crm.annual_plans(cfg, hist, through_year=hist.end.year + 1)   # through next year's plan
     errs = H.conservation_errors(hist)
     if errs:
         raise SystemExit(f"ledger does not balance: {errs[:3]}")
@@ -474,6 +493,9 @@ def write_ledger(hist, outdir: Path) -> None:
     if fwd is not None:                                 # the plan forecast past the history (ADR 0020)
         fc = pd.concat([fc, fwd.assign(horizon="forward")], ignore_index=True)
     fc.to_csv(outdir / "forecast.csv", index=False)
+    plans = getattr(hist, "plans", None)
+    if plans is not None:
+        plans.to_csv(outdir / "forecast_plans.csv", index=False)
     hist.standards.to_csv(outdir / "standards.csv", index=False)
     hist.price_list.to_csv(outdir / "price_list.csv", index=False)
     k.to_csv(outdir / "kpis.csv", index=False)
@@ -491,7 +513,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--until", help="last date to write (YYYY-MM-DD); later steps wait for the next run")
     ap.add_argument("--plan-only", action="store_true")
     ap.add_argument("--ledger-only", action="store_true", help="write outputs/history/*.csv and stop (no Odoo)")
-    ap.add_argument("--only", choices=("crm",), help="write only these steps (e.g. add the CRM pipeline)")
+    ap.add_argument("--only", choices=("crm", "forecast"), help="write only these steps (e.g. add the CRM pipeline)")
     args = ap.parse_args(argv)
 
     cfg, hist = build(args.config)
@@ -499,9 +521,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.ledger_only:
         print(f"ledger written to {LEDGER.relative_to(ROOT)}")
         return 0
-    acts = actions(hist, getattr(hist, "pipeline", None))
+    acts = actions(hist, getattr(hist, "pipeline", None), getattr(hist, "plans", None))
     if args.only == "crm":
         acts = [a for a in acts if a.kind in CRM_KINDS]
+    elif args.only == "forecast":
+        acts = [a for a in acts if a.kind == "forecast"]
     if args.until:
         acts = [a for a in acts if a.when <= pd.Timestamp(args.until) + pd.Timedelta(days=1)]
     print(f"history {hist.weeks[0].date()} -> {hist.end.date()}: {len(acts)} steps {summary(acts)}")
@@ -512,7 +536,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.target == "live":
         o = Odoo.live()
     else:
-        import os
         o = Odoo.rehearsal()
     if not o.search_read("res.users", [["login", "=", "pps-bot"]], ["id"]):
         raise SystemExit(f"{o.db} has no pps-bot: for a rehearsal run `make odoo-history-rehearse`")
