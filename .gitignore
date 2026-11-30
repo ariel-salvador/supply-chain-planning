@@ -16,6 +16,7 @@ outputs/
 # Odoo: generated API keys and refs, backups, any local DB/filestore dumps (.env is ignored above)
 .odoo-apikey*
 .odoo-live-refs.json
+.odoo-rehearsal-refs.json
 backups/
 .odoo-run/
 odoo/data/

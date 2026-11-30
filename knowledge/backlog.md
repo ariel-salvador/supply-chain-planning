@@ -24,6 +24,7 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
    Production, Materials, Inventory & working capital.
 7. [ ] **Case-study landing page** in the user's voice, then share the link.
 8. [ ] **Tableau Public** once the account exists.
+9. [ ] *(tabled by the user, 2026-11-30)* **Demo database (`pps_demo`)**: work happens in `pps_live` only for now; rehearsals and `make odoo-demo` are optional.
 
 ## P1
 - [x] ~~Bioreactor working volume~~: 80 % final / 50 % initial (Humbird 2011). Batch = 12,000 kg rBLG.

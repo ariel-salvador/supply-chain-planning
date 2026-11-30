@@ -107,3 +107,10 @@ def test_install_modules_on_live_needs_a_fresh_backup(tmp_path, monkeypatch):
     monkeypatch.setattr(oa, "db_exists", lambda db, env: True)
     with pytest.raises(oa.AdminError, match="take a backup"):
         oa.cmd_install_modules("pps_live", ["crm"], ENV, tmp_path)
+
+
+def test_rehearse_from_takes_only_a_live_backup_in_the_backup_folder(tmp_path):
+    with pytest.raises(oa.AdminError, match="not a pps_live backup"):
+        oa.cmd_rehearse(ENV, tmp_path, tmp_path / "pps_demo-20261125T000000Z.zip")
+    with pytest.raises(oa.AdminError, match="is not in"):
+        oa.cmd_rehearse(ENV, tmp_path, tmp_path.parent / "pps_live-20261125T000000Z.zip")

@@ -513,7 +513,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         o = Odoo.live()
     else:
         import os
-        o = Odoo.live(db=os.environ.get("ODOO_DB_NAME", "pps_demo"))   # the rehearsal copy has the same bot
+        o = Odoo.rehearsal()
     if not o.search_read("res.users", [["login", "=", "pps-bot"]], ["id"]):
         raise SystemExit(f"{o.db} has no pps-bot: for a rehearsal run `make odoo-history-rehearse`")
     w = Writer(o, cfg)

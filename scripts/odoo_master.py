@@ -341,6 +341,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("config", type=Path)
     ap.add_argument("--apply-diffs", action="store_true", help="write config values over the differences shown")
     ap.add_argument("--trigger", choices=("manual", "auto"), default="manual", help="reorder-rule trigger")
+    ap.add_argument("--target", choices=("live", "rehearsal"), default="live",
+                    help="rehearsal: the pps_demo copy made by `odoo_admin.py rehearse`")
     args = ap.parse_args(argv)
 
     from ppsim.config import load_config
@@ -356,7 +358,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     from ppsim.supplier_perf import reorder_levels
     levels = reorder_levels(cfg, res.quotes, res.awards, res.usage) if res.awards is not None else None
     specs = plan(cfg, res, days_per_week, trigger=args.trigger, costs=costs, list_price=asp, levels=levels)
-    o = Odoo.live()
+    o = Odoo.rehearsal() if args.target == "rehearsal" else Odoo.live()
     print(f"{o.db}: {len(specs)} master-data records planned from {args.config}")
     report = apply(o, specs, apply_diffs=args.apply_diffs)
     print_report(report, args.apply_diffs)

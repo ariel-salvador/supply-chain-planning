@@ -117,7 +117,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--db", help="check this database with the bot key, read-only (e.g. the rehearsal)")
     args = ap.parse_args(argv)
     cfg, hist = build(args.config)
-    o = ReadOnlyOdoo(db=args.db, key_file=".odoo-apikey-live") if args.db else Odoo.reader()
+    rkey = ".odoo-apikey-rehearsal" if (ROOT / ".odoo-apikey-rehearsal").exists() else ".odoo-apikey-live"
+    o = ReadOnlyOdoo(db=args.db, key_file=rkey) if args.db else Odoo.reader()
     print(f"checking {o.db} against the ledger ({hist.weeks[0].date()} -> {hist.end.date()})")
     bad = check(o, hist, cfg)
     print("all checks pass" if not bad else f"{len(bad)} check(s) failed")

@@ -234,7 +234,7 @@ def cmd_restore_test(db: str, env: Dict[str, str], outdir: Path) -> None:
             odoo_cli(["db", "drop", scratch], env, capture_output=True, text=True)
 
 
-def cmd_rehearse(env: Dict[str, str], outdir: Path) -> None:
+def cmd_rehearse(env: Dict[str, str], outdir: Path, source: Optional[Path] = None) -> None:
     """Replace the disposable demo with a copy of the latest live backup.
 
     A rehearsal target for anything that writes to the live database (the history
@@ -242,10 +242,12 @@ def cmd_rehearse(env: Dict[str, str], outdir: Path) -> None:
     `make odoo-demo` rebuilds the normal demo afterwards.
     """
     live, demo = env["ODOO_LIVE_DB_NAME"], env.get("ODOO_DB_NAME", "pps_demo")
-    path = latest_backup(live, outdir)
+    path = source if source is not None else latest_backup(live, outdir)   # --from: a chosen live backup
     if path is None:
         raise AdminError(f"no backup of {live} in {outdir}: run `make odoo-backup` first")
-    verify_backup(path)
+    if path.parent.resolve() != outdir.resolve():
+        raise AdminError(f"{path} is not in {outdir}")   # the container mounts only that folder
+    check_restore_source(path, live)
     check_droppable(demo, protected(env))
     if db_exists(demo, env):
         cmd_drop(demo, env, if_exists=True)
@@ -253,6 +255,8 @@ def cmd_rehearse(env: Dict[str, str], outdir: Path) -> None:
                  mounts=[f"{outdir.resolve()}:/backups:ro"], capture_output=True, text=True)
     if r.returncode != 0 or not db_exists(demo, env):
         raise AdminError(f"loading {path.name} into {demo} failed")
+    for stale in (".odoo-apikey-rehearsal", ".odoo-apikey-rehearsal-reader", ".odoo-rehearsal-refs.json"):
+        (ROOT / stale).unlink(missing_ok=True)      # keys of the previous copy; the live key works on this one
     print(f"rehearsal ready: {demo} is now a copy of {path.name} (rebuild the demo later with `make odoo-demo`)")
 
 
@@ -332,13 +336,10 @@ def cmd_bootstrap_live(env: Dict[str, str], db: Optional[str] = None) -> None:
     refs = re.search(r"^PPS_REFS=(\{.*\})$", r.stdout, re.M)
     if r.returncode != 0 or not key or not reader or not refs:
         raise AdminError("bootstrap_live.py failed (see `make odoo-logs`); no key written")
-    if rehearsal:   # a copy of live: its existing bot key still works; keep the live key files
-        _run(compose(env) + ["restart", "odoo"], env, capture_output=True)
-        wait_for_odoo(env)
-        print(f"{live}: bootstrap ok (rehearsal copy; key files unchanged); odoo restarted")
-        return
-    for name, value in ((".odoo-apikey-live", key.group(1)), (".odoo-apikey-reader", reader.group(1)),
-                        (".odoo-live-refs.json", refs.group(1))):
+    # a rehearsal copy gets its own key files, so the live ones are never touched
+    names = ((".odoo-apikey-rehearsal", ".odoo-apikey-rehearsal-reader", ".odoo-rehearsal-refs.json") if rehearsal
+             else (".odoo-apikey-live", ".odoo-apikey-reader", ".odoo-live-refs.json"))
+    for name, value in zip(names, (key.group(1), reader.group(1), refs.group(1))):
         p = ROOT / name
         p.write_text(value + "\n")
         p.chmod(0o600)
@@ -346,7 +347,7 @@ def cmd_bootstrap_live(env: Dict[str, str], db: Optional[str] = None) -> None:
     # shell process aren't seen until it restarts (a new bot group stays "denied").
     _run(compose(env) + ["restart", "odoo"], env, capture_output=True)
     wait_for_odoo(env)
-    print(f"{live}: bootstrap ok (keys -> .odoo-apikey-live, .odoo-apikey-reader; refs -> .odoo-live-refs.json); odoo restarted")
+    print(f"{live}: bootstrap ok (keys -> {names[0]}, {names[1]}; refs -> {names[2]}); odoo restarted")
 
 
 def wait_for_odoo(env: Dict[str, str], tries: int = 60) -> None:
@@ -429,6 +430,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     rt.add_argument("--out", type=Path, default=ROOT / "backups")
     rh = sub.add_parser("rehearse", help="copy the latest pps_live backup into pps_demo")
     rh.add_argument("--out", type=Path, default=ROOT / "backups")
+    rh.add_argument("--from", dest="source", type=Path, help="a specific pps_live backup (default: the latest)")
     rl = sub.add_parser("restore-live", help="replace pps_live with an earlier backup of itself")
     rl.add_argument("backup", type=Path)
     rl.add_argument("--i-understand-this-replaces-pps-live", dest="confirm", action="store_true")
@@ -439,7 +441,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     im.add_argument("--out", type=Path, default=ROOT / "backups")
     sub.add_parser("init-live")
     bl = sub.add_parser("bootstrap-live")
-    bl.add_argument("--db", help="run on a rehearsal copy instead (key files untouched)")
+    bl.add_argument("--db", help="run on a rehearsal copy instead (writes .odoo-apikey-rehearsal*, live keys untouched)")
     n = sub.add_parser("nuke")
     n.add_argument("--i-understand-this-deletes-pps-live", dest="confirm", action="store_true")
     n.add_argument("--out", type=Path, default=ROOT / "backups")
@@ -455,7 +457,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         elif args.cmd == "restore-test":
             cmd_restore_test(args.db, env, args.out)
         elif args.cmd == "rehearse":
-            cmd_rehearse(env, args.out)
+            cmd_rehearse(env, args.out, args.source)
         elif args.cmd == "restore-live":
             if not args.confirm:
                 raise AdminError("refusing: pass --i-understand-this-replaces-pps-live")
