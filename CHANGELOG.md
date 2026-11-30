@@ -4,6 +4,13 @@ How the project grew, one entry per merged milestone. Work before 2026-11-24 hap
 a private repository; its commits carried over unchanged (same dates and messages), and
 these entries summarise the pull requests that merged them.
 
+## 2026-11-30: CRM pipeline and forward forecast; dashboard skeleton
+- Odoo CRM in the live ERP with a mock pipeline consistent with the history: yearly
+  renewals (2027 still open), the 2026 launch won weeks before its orders, prospects won
+  and lost. The forecast extends 52 weeks forward.
+- Dashboard reorganised into six planning sections; S&OP summary with targets and an
+  exception list; deep-research KPI knowledge base and catalog.
+
 ## 2026-11-27: Believable customer service in the history
 - Rush orders, shipment holds, and a contamination that takes a fermenter and the powder
   line offline: customer OTIF ~96% instead of 100%. `pps_live` rebuilt from its

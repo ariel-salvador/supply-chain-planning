@@ -457,6 +457,18 @@ history:
     c_nutrition:   {share: mock_cust_share_nutrition,   every_weeks: mock_order_every_weeks_regular, pay_days: mock_pay_days_standard}
     c_distributor: {share: mock_cust_share_distributor, every_weeks: mock_order_every_weeks_monthly, pay_days: mock_pay_days_slow, discount: mock_discount_distributor}
     c_copacker:    {share: mock_cust_share_copacker,    every_weeks: mock_order_every_weeks_regular, pay_days: mock_pay_days_prompt}
+  crm:                         # MOCK sales pipeline in the ERP's CRM app (ADR 0020)
+    renewal_open_months: mock_crm_renewal_open_months
+    renewal_close_months: mock_crm_renewal_close_months
+    renewal_probability: mock_crm_prob_renewal
+    launch_open_weeks: mock_crm_launch_open_weeks     # the demand_spike event as an opportunity
+    launch_won_weeks: mock_crm_launch_won_weeks
+    forward_weeks: mock_forecast_forward_weeks
+    prospects:                 # fictional companies not yet buying
+      - {id: p_bakery,  name: "Prospect - Bakery (fictional)",            annual_kg: mock_prospect_kg_small, opened: "2024-02-05", close: "2024-06-28", closed: "2024-05-20", outcome: lost, reason: "Too expensive"}
+      - {id: p_pet,     name: "Prospect - Pet Food (fictional)",          annual_kg: mock_prospect_kg_large, opened: "2025-03-03", close: "2025-07-31", closed: "2025-07-14", outcome: lost, reason: "Too expensive"}
+      - {id: p_infant,  name: "Prospect - Infant Nutrition (fictional)",  annual_kg: mock_prospect_kg_large, opened: "2026-06-15", close: "2027-03-31", outcome: open, probability: mock_crm_prob_proposal}
+      - {id: p_dairyalt, name: "Prospect - Dairy Alternatives (fictional)", annual_kg: mock_prospect_kg_small, opened: "2026-09-07", close: "2027-06-30", outcome: open, probability: mock_crm_prob_qualified}
   events:
     - kind: contamination
       start: "2025-03-10"

@@ -22,8 +22,9 @@ bucket). `created_by` on every document: `script` (pps-bot or a stable `x_pps_ke
 | `fact_invoices` | posted customer invoice or vendor bill | `move_id`, `move_ref`, `kind` (customer_invoice / vendor_bill / credits), `partner_id`, `payment_state`, `invoice_origin`, `created_by` | `amount_untaxed`, `amount_total`, `amount_residual` (still open) | `invoice_date` → `week`; `invoice_date_due` for aging |
 | `fact_payments` | payment | `payment_id`, `payment_ref`, `payment_type` (inbound = from a customer, outbound = to a vendor), `partner_id`, `state` | `amount` | `date` → `week` |
 | `fact_stock_moves` | done stock move | `move_id`, `product_id`, `kind` (receipt, delivery, production, consumption, scrap/adjustment, internal), `reference`, `origin` | `quantity`, `on_hand_change` (+ in, − out of the warehouse) | `date` → `week` |
-| `fact_forecast` | week (engine) | `week` | `forecast` (the statistical forecast the history was planned on), `demand`, `orders_qty` | `week` |
+| `fact_forecast` | week (engine) | `week`, `horizon` (`history` / `forward`: 52 weeks past the history) | `forecast` (the plan's statistical forecast), `demand`, `orders_qty` (history only) | `week` |
 | `dim_standard_cost` | year × item (engine) | `year`, `item` (product code; `BLG-PWD:material` = its material share) | `std_usd_per_uom` | rolled each January |
+| `fact_pipeline` | CRM opportunity (open, won, lost) | `opportunity_id`, `opportunity`, `kind` (Renewal / New business), `status`, `partner_id`, `stage_name`, `lost_reason_name` | `expected_kg`, `expected_revenue`, `probability`, `weighted_kg`, `weighted_revenue` (open only) | `date_open` → `week`; `date_deadline` (expected close), `date_closed` |
 | `fact_capacity` | week (engine) | `week` | `batch_capacity` (batches/week, one fermenter fewer during downtime), `powder_capacity_kg` | `week` |
 | `dim_target` | KPI (registry) | `kpi` | `target`, `unit`, `description` (the `mock_target_*` rows) | — |
 | `dim_price_list` | list-price period (engine) | `valid_from` | `list_price` (USD/kg before customer discount), `cost_basis` | reset quarterly |

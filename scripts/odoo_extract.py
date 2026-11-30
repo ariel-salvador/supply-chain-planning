@@ -24,6 +24,7 @@ Tables
 - ``fact_forecast``, ``dim_standard_cost``, ``dim_price_list``, ``fact_capacity``: from the engine's history ledger
   (``outputs/history/``, written by ``scripts/odoo_history.py``) when present. Odoo
   Community holds neither a statistical forecast nor a cost history
+- ``fact_pipeline``: CRM opportunities (open, won, lost) with expected and weighted volume
 - ``dim_target``: dashboard KPI targets, the registry's ``mock_target_*`` rows
 - ``meta``: when, from which database, row counts
 
@@ -276,6 +277,8 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
                                                              "location_dest_id": "to_location"})
     t["fact_stock_moves"] = finish(fm, ["date"], ["product", "from_location", "to_location"], "date")
 
+    t["fact_pipeline"] = extract_pipeline(o, script_uids, demo)
+
     if not demo:
         for name, src in (("fact_forecast", "forecast.csv"), ("dim_standard_cost", "standards.csv"),
                           ("dim_price_list", "price_list.csv"), ("fact_capacity", "capacity.csv")):
@@ -288,6 +291,33 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
                 t[name] = df.assign(source="engine (mock)")
         t["dim_target"] = kpi_targets(ROOT / "knowledge" / "assumptions.csv")
     return t
+
+
+def extract_pipeline(o: Odoo, script_uids: set, demo: bool) -> pd.DataFrame:
+    """CRM opportunities (open, won and lost) when the CRM app is installed (ADR 0020)."""
+    try:
+        fields = o.call("crm.lead", "fields_get", attributes=["type"])
+    except OdooError:
+        return pd.DataFrame()                       # CRM not installed
+    want = ["name", "partner_id", "stage_id", "probability", "expected_revenue", "date_open", "date_deadline",
+            "date_closed", "won_status", "active", "lost_reason_id", "tag_ids", "create_uid"]
+    want += [f for f in ("x_pps_expected_kg", PPS_KEY) if f in fields]
+    leads = o.search_read("crm.lead", [["type", "=", "opportunity"], ["active", "in", [True, False]]], want)
+    if not leads:
+        return pd.DataFrame()
+    tag = {t["id"]: t["name"] for t in o.search_read("crm.tag", [], ["name"])}
+    df = pd.DataFrame(leads)
+    df["kind"] = [", ".join(tag.get(i, "") for i in ids if tag.get(i) != "[mock]") for ids in df["tag_ids"]]
+    df["created_by"] = [created_by(r, script_uids, demo) for r in leads]
+    df["status"] = df["won_status"].replace({"pending": "open"})
+    df = df.rename(columns={"id": "opportunity_id", "name": "opportunity", "partner_id": "partner",
+                            "stage_id": "stage", "lost_reason_id": "lost_reason", "x_pps_expected_kg": "expected_kg"})
+    df["probability"] = df["probability"] / 100.0
+    if "expected_kg" in df:
+        df["weighted_kg"] = df["expected_kg"] * df["probability"].where(df["status"] == "open", 0.0)
+    df["weighted_revenue"] = df["expected_revenue"] * df["probability"].where(df["status"] == "open", 0.0)
+    df = df.drop(columns=[c for c in ("tag_ids", "create_uid", PPS_KEY, "won_status") if c in df])
+    return finish(df, ["date_open", "date_deadline", "date_closed"], ["partner", "stage", "lost_reason"], "date_open")
 
 
 def kpi_targets(registry: Path) -> pd.DataFrame:

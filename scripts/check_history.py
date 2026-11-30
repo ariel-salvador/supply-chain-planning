@@ -93,6 +93,18 @@ def check(o: Odoo, hist, cfg) -> List[str]:
     say(len(ar) == len(want_open) and abs(ar["amount_residual"].sum() - want_open["amount"].sum()) <= TOL_USD,
         f"open receivables: odoo {len(ar)} / {ar['amount_residual'].sum():,.2f} vs ledger {len(want_open)} / "
         f"{want_open['amount'].sum():,.2f}")
+    # CRM pipeline (ADR 0020)
+    pipe = getattr(hist, "pipeline", None)
+    if pipe is not None:
+        leads = o.search_read("crm.lead", [[PPS_KEY, "like", "hist:crm:"], ["active", "in", [True, False]]],
+                              [PPS_KEY, "won_status", "expected_revenue"])
+        got = {l[PPS_KEY]: l for l in leads}
+        say(len(got) == len(pipe), f"CRM opportunities: {len(got)} vs {len(pipe)}")
+        status = {"won": "won", "lost": "lost", "open": "pending"}
+        wrong = [r.key for r in pipe.itertuples() if r.key in got and got[r.key]["won_status"] != status[r.outcome]]
+        say(not wrong, f"CRM outcomes match ({len(wrong)} differ)")
+        rev = sum(l["expected_revenue"] for l in leads)
+        say(abs(rev - pipe["expected_revenue"].sum()) <= TOL_USD, f"CRM expected revenue: {rev:,.2f} vs {pipe['expected_revenue'].sum():,.2f}")
     return bad
 
 

@@ -41,6 +41,7 @@ KEYED_MODELS = [
     "res.partner", "product.template", "product.supplierinfo", "mrp.bom",
     "stock.warehouse.orderpoint", "uom.uom", "sale.order", "purchase.order",
     "mrp.production", "stock.picking", "stock.quant", "account.move", "account.payment",
+    "crm.lead",
 ]
 for model in KEYED_MODELS:
     if model not in env:
@@ -55,6 +56,16 @@ for model in KEYED_MODELS:
             "index": True,
             "copied": False,
             "help": "Stable key of a record created by a planning script (ADR 0017). Empty for records created by hand.",
+        })
+
+# --- CRM: expected volume on opportunities (ADR 0020), when the CRM app is installed --
+if "crm.lead" in env:
+    lead_model = env["ir.model"]._get("crm.lead")
+    if not env["ir.model.fields"].search([("model_id", "=", lead_model.id), ("name", "=", "x_pps_expected_kg")]):
+        env["ir.model.fields"].create({
+            "model_id": lead_model.id, "name": "x_pps_expected_kg", "field_description": "Expected volume (kg)",
+            "ttype": "float", "copied": True,
+            "help": "Annual or total volume of the opportunity, in kg of powder (planning input).",
         })
 
 # --- pps-bot: the only identity scripts write as ----------------------------------
@@ -96,6 +107,7 @@ READ_MODELS = [
     "stock.picking", "stock.warehouse.orderpoint", "sale.order", "sale.order.line",
     "purchase.order", "purchase.order.line", "account.move", "account.move.line",
     "account.payment", "account.journal", "stock.scrap", "res.partner.category",
+    "crm.lead", "crm.stage", "crm.lost.reason", "crm.tag",
 ]
 reader_group = env["res.groups"].search([("name", "=", "PPS Reader (read-only)")], limit=1)
 if not reader_group:

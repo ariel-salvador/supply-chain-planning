@@ -167,3 +167,13 @@ mock_target_otif,Dashboard target: customer on-time in-full,0.95,fraction,,,mock
 mock_target_forecast_accuracy,Dashboard target: monthly forecast accuracy (1 - WMAPE),0.85,fraction,,,mock KPI target set from the plant's own capability,,,low,mock,blg_whey_protein
 mock_target_dio_days,Dashboard target: days of inventory on hand (maximum),25,day,,,mock KPI target set from the plant's own capability,,,low,mock,blg_whey_protein
 mock_target_cash_to_cash_days,Dashboard target: cash-to-cash cycle time (maximum),30,day,,,mock KPI target set from the plant's own capability,,,low,mock,blg_whey_protein
+mock_crm_renewal_open_months,Months before a contract year that the renewal opportunity opens,3,month,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+mock_crm_renewal_close_months,Months before a contract year that the renewal is won,1,month,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+mock_crm_launch_open_weeks,Weeks before the launch volume ships that its opportunity opened,20,week,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+mock_crm_launch_won_weeks,Weeks before the launch volume ships that its opportunity was won,8,week,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+mock_crm_prob_renewal,Win probability of an open contract renewal,0.90,fraction,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+mock_crm_prob_proposal,Win probability of a new-business opportunity at proposal,0.50,fraction,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+mock_crm_prob_qualified,Win probability of a qualified new-business opportunity,0.25,fraction,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+mock_prospect_kg_large,Annual volume of a large prospect,150000,kg/year,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+mock_prospect_kg_small,Annual volume of a small prospect,60000,kg/year,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+mock_forecast_forward_weeks,Weeks of forward forecast exported for planning and dashboards,52,week,,,mock planning horizon (ADR 0020),,,low,mock,blg_whey_protein

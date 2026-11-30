@@ -48,6 +48,11 @@ forever: its PR pages reference commits with the author's old email._
 - **Evidence MVP published** (2026-11-27) at https://ariel-salvador.github.io/supply-chain-planning/
   (`make evidence-publish`); live but not yet shared on applications. Next: purchasing and
   finance pages, then share.
+- **CRM pipeline in the ERP** (2026-11-30, ADR 0020): Odoo CRM installed in `pps_live`; 25
+  opportunities (renewals 2024-2027, the 2026 launch, prospects); forecast extends 52 weeks
+  forward. Data only; Demand visuals next.
+- **Dashboard:** six sections (S&OP summary built), published. KPI research in
+  `knowledge/topics/supply-chain-kpis-and-dashboards.md`, plan in `docs/dashboard/kpi-catalog.md`.
 - **Tableau: on hold** until the user creates a Tableau Public account. The data is ready:
   `make dashboard-extract` → `outputs/marts/pps_live/*.csv`, now with invoices, payments,
   stock moves, forecast, standard costs and the price list (`docs/dashboard/marts.md`).

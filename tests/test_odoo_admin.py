@@ -101,3 +101,9 @@ def test_restore_live_only_takes_a_verified_live_backup(tmp_path):
 def test_restore_live_refuses_without_the_flag(capsys):
     assert oa.main(["restore-live", "backups/pps_live-x.zip"]) == 2
     assert "refusing" in capsys.readouterr().err
+
+
+def test_install_modules_on_live_needs_a_fresh_backup(tmp_path, monkeypatch):
+    monkeypatch.setattr(oa, "db_exists", lambda db, env: True)
+    with pytest.raises(oa.AdminError, match="take a backup"):
+        oa.cmd_install_modules("pps_live", ["crm"], ENV, tmp_path)

@@ -310,6 +310,32 @@ HISTORY_EVENTS = ("contamination", "supplier_outage", "demand_spike")
 
 
 @dataclass(frozen=True)
+class Prospect:
+    """A fictional company in the CRM pipeline that isn't a customer (yet)."""
+    id: str
+    name: str
+    annual_kg: float
+    opened: str
+    close: str                  # expected close date
+    outcome: str                # won | lost | open
+    closed: str = ""
+    reason: str = ""            # lost reason (an Odoo lost-reason name)
+    probability: float = 0.0    # for open opportunities
+
+
+@dataclass(frozen=True)
+class CrmSpec:
+    """MOCK sales pipeline (ADR 0020)."""
+    renewal_open_months: int
+    renewal_close_months: int
+    renewal_probability: float
+    launch_open_weeks: int
+    launch_won_weeks: int
+    forward_weeks: int
+    prospects: Tuple[Prospect, ...] = ()
+
+
+@dataclass(frozen=True)
 class HistorySpec:
     """Three years of MOCK operating history (ADR 0018)."""
     start: str
@@ -325,6 +351,7 @@ class HistorySpec:
     safety_cover_weeks: float
     customers: Dict[str, CustomerProfile]
     reprice_every_months: int = 12
+    crm: Optional["CrmSpec"] = None
     rush_order_share: float = 0.0     # orders placed one week before due
     ship_hold_rate: float = 0.0       # shipments held one week
     events: Tuple[HistoryEvent, ...] = ()
@@ -890,8 +917,43 @@ def _load_history(h: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, 
         reprice_every_months=(_whole(r.planning(h["reprice_every_months"], f"{where}.reprice_every_months"),
                                      f"{where}.reprice_every_months") or 12) if h.get("reprice_every_months") else 12,
         events=tuple(events),
+        crm=_load_crm(h["crm"], r, profiles, start, end) if h.get("crm") else None,
         rush_order_share=r.planning(h.get("rush_order_share"), f"{where}.rush_order_share"),
         ship_hold_rate=r.planning(h.get("ship_hold_rate"), f"{where}.ship_hold_rate"),
+    )
+
+
+def _load_crm(c: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, Any], start: str, end: str) -> CrmSpec:
+    where = "history.crm"
+    w = lambda k: _whole(r.planning(_req(c, k, where), f"{where}.{k}"), f"{where}.{k}")
+    prospects = []
+    for i, p in enumerate(c.get("prospects") or []):
+        pw = f"{where}.prospects[{i}]"
+        if p.get("id") in customers:
+            raise ConfigError(f"{pw}: {p['id']!r} is already a customer")
+        outcome = _req(p, "outcome", pw)
+        if outcome not in ("won", "lost", "open"):
+            raise ConfigError(f"{pw}: outcome must be won, lost or open")
+        pr = Prospect(
+            id=_req(p, "id", pw), name=_req(p, "name", pw),
+            annual_kg=r.planning(_req(p, "annual_kg", pw), f"{pw}.annual_kg"),
+            opened=_iso_date(_req(p, "opened", pw), f"{pw}.opened"),
+            close=_iso_date(_req(p, "close", pw), f"{pw}.close"),
+            outcome=outcome,
+            closed=_iso_date(p["closed"], f"{pw}.closed") if p.get("closed") else "",
+            reason=str(p.get("reason", "")),
+            probability=r.planning(p.get("probability"), f"{pw}.probability"),
+        )
+        if pr.opened > end or (pr.closed and not pr.opened <= pr.closed <= end):
+            raise ConfigError(f"{pw}: dates must be inside the history window and closed after opened")
+        if (outcome == "open") == bool(pr.closed):
+            raise ConfigError(f"{pw}: an open opportunity has no closed date; a won/lost one needs one")
+        prospects.append(pr)
+    return CrmSpec(
+        renewal_open_months=w("renewal_open_months"), renewal_close_months=w("renewal_close_months"),
+        renewal_probability=r.planning(_req(c, "renewal_probability", where), f"{where}.renewal_probability"),
+        launch_open_weeks=w("launch_open_weeks"), launch_won_weeks=w("launch_won_weeks"),
+        forward_weeks=w("forward_weeks"), prospects=tuple(prospects),
     )
 
 
