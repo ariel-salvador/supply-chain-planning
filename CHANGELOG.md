@@ -4,6 +4,11 @@ How the project grew, one entry per merged milestone. Work before 2026-11-24 hap
 a private repository; its commits carried over unchanged (same dates and messages), and
 these entries summarise the pull requests that merged them.
 
+## 2026-11-30: Demand planning section
+- Forecast accuracy and bias vs target, tracking signal with ±4 limits, forecast value
+  added against two naive forecasts, accuracy by customer (XYZ), the 2026 launch against
+  the CRM deal dates, and the FY2027 plan with the weighted pipeline.
+
 ## 2026-11-30: Utilities and consumables in cost; the demand plan in the ERP
 - Process consumables (CSL, antifoam, cleaning chemicals, membranes, filter cloths) are
   stocked and bought; electricity, gas and water are metered and billed monthly. All roll

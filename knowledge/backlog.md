@@ -15,8 +15,10 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
 3. [x] ~~**CRM funnel**~~ (done 2026-11-30, ADR 0023): Sampling and Negotiation stages, generated
    leads, lost reasons by stage, Sales pipeline visuals on the Demand page. Pipeline-adjusted
    forecast moves to #4.
-4. [ ] **Demand planning section** visuals (forecast vs orders vs pipeline, tracking signal,
-   FVA, accuracy by customer).
+4. [x] ~~**Demand planning section**~~ (done 2026-11-30): accuracy and bias vs target, tracking
+   signal, forecast value added vs two naive forecasts, accuracy by customer (XYZ), the
+   launch against the CRM deal dates, FY2027 plan + weighted pipeline. Later: error by lag
+   (needs monthly re-forecast versions), a forecast fan chart.
 5. [ ] **Google Sheets companion** (forecast-error, safety stock / reorder point, MRP table,
    PPV tabs); the user will set up the sheet.
 6. [ ] **Remaining dashboard sections**: Supply (needs the forward-plan export),
