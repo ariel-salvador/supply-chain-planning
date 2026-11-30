@@ -9,9 +9,10 @@ _Last updated: 2026-11-30 · branch **`crm-pipeline`** (local commits, not pushe
   [`CHANGELOG.md`](../CHANGELOG.md).
 - **ERP** (ADR 0017): `pps_live` is the system of record (append-only `pps-bot`, guarded
   restore/install, backups); `pps_demo` is disposable and used for rehearsals.
-- **`pps_live` today** (built before ADR 0021): history 2023-01-02 → 2026-11-22: 667 sales
-  orders, 219 POs, 680 MOs, invoices, bills and payments, 36 CRM opportunities; 7
-  suppliers (ADR 0019); all `check_history.py` checks pass.
+- **`pps_live` today** (rebuilt 2026-11-30 with ADR 0021): history 2023-01-02 → 2026-11-22:
+  667 sales orders, 294 POs, 680 MOs, 138 monthly utility bills, invoices, payments, 36
+  CRM opportunities; 10 suppliers (7 + 3 utilities); 21 products. All
+  `check_history.py` checks pass (stock per item, revenue, spend, dates, CRM).
 - **Dashboard** (Evidence) published at https://ariel-salvador.github.io/supply-chain-planning/
   (not yet shared): S&OP summary, How the plant works, Demand, Supply, Production,
   Materials, Inventory, Analysis. Republished 2026-11-30 from the saved marts; queries
@@ -28,19 +29,13 @@ _Last updated: 2026-11-30 · branch **`crm-pipeline`** (local commits, not pushe
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- **ERP rebuild for ADR 0021 is not done.** Odoo/OrbStack is unresponsive (Docker hangs);
-  the user must quit and reopen OrbStack. The ERP and dashboard still show costs
-  without utilities.
+- Marts extracted from the rebuilt live ERP; site built locally with refreshed Analysis
+  notes. **Not yet published** (needs the user's OK).
 
 ## Next 3 steps
-1. Restart OrbStack, then `odoo_admin.py rehearse` and run the whole rebuild on `pps_demo`:
-   restore → install crm → bootstrap (adds the *Utility* tag) → migrate suppliers →
-   `odoo_master.py --apply-diffs` (new products, BOM lines) → full history (4,807 steps) →
-   `check_history.py`.
-2. With the user's **explicit OK to restore `pps_live`**, repeat on live, then extract and
-   republish. Refresh the Analysis page numbers (stale since the 2023 rebuild).
-3. Push `crm-pipeline` and merge (needs `/pre-push-check` and the user's OK); then to-do
-   #3, the CRM funnel.
+1. Publish the dashboard (`scripts/publish_evidence.py`) once the user says OK.
+2. Push `crm-pipeline` and merge (`/pre-push-check` first; needs the user's OK).
+3. To-do #3, the CRM funnel. Tabled: demo database (#9), operations agent (#10).
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).
