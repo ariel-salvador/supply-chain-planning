@@ -1,6 +1,6 @@
 # Status (handoff)
 
-_Last updated: 2026-11-30 · branch **`crm-pipeline`** (local commits, not pushed) · repo
+_Last updated: 2026-11-30 · branch **`demand-planning`** (`crm-pipeline` merged as PR #12) · repo
 **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
@@ -33,14 +33,15 @@ _Last updated: 2026-11-30 · branch **`crm-pipeline`** (local commits, not pushe
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- Marts extracted (now with the ERP forecast); site built locally with refreshed Analysis
-  notes and the funnel. Publish and merge approved by the user (2026-11-30).
+- Nothing open. Dashboard republished 2026-11-30 with the funnel, the ERP forecast and
+  the utilities rebuild; `crm-pipeline` merged (PR #12).
 
 ## Next 3 steps
-1. Publish the dashboard (`scripts/publish_evidence.py`) once the user says OK.
-2. Push `crm-pipeline` and merge (`/pre-push-check` first; needs the user's OK).
-3. To-do #4, demand planning visuals (incl. pipeline-adjusted forecast). Tabled: demo
-   database (#9), operations agent (#10).
+1. To-do #4, demand planning visuals: forecast accuracy and bias at lag, tracking signal,
+   FVA, accuracy by customer, FY2027 plan vs pipeline (pipeline-adjusted forecast).
+2. To-do #5–#8: Google Sheets companion, remaining dashboard sections, case-study landing
+   page, Tableau (needs the user's account).
+3. Tabled: demo database (#9), operations agent (#10).
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).
