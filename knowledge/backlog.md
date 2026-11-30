@@ -53,6 +53,15 @@ P1 blocks the next milestone, P2 improves fidelity, P3 is nice to have.
 
 - [ ] Public price series for ammonia, salts or packaging (e.g. USDA ERS fertilizer prices for NH3) to extend spend coverage.
 
+- [ ] Dashboard (see `docs/dashboard/kpi-catalog.md`): export the engine's forward plan
+  (S&OP, MPS/ATP, MRP projections, RCCP, supplier strategy, scenarios) to the marts. It
+  unlocks the predictive and prescriptive layer.
+- [ ] Dashboard quick wins from data already in the marts: cash-to-cash bridge, tracking
+  signal and FVA, demand fill, inventory health, lead-time variability, open-PO and
+  backlog exceptions, a control-tower exception queue.
+- [ ] Dashboard methodology page: KPI definitions, baselines, RAG method, and what the
+  mock does not model (SCM cost %, error by lag, E&O, perfect-order components).
+
 ## P3
 - [ ] Filter-press cake dry content (40 %) → add to the registry when the biomass side
   stream is modelled.
