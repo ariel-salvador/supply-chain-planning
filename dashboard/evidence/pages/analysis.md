@@ -16,6 +16,11 @@ data, these notes do not until they are rewritten.</small>
 ## Demand planning
 
 - Accuracy, bias and the tracking signal tell a demand planner whether to trust the forecast, and where to spend review time.
+- The yearly plan ran at about 86% accuracy over the last 12 months, just above the 85% target, with almost no bias (under 1%). The tracking signal has stayed within ±4 since its first full 12-month window (December 2023), so the plan needed no re-fit: its errors are noise, not drift.
+- The plan beat both naive forecasts in 2024 and 2025, but in 2026 it fell half a point below "same month last year". The unforecast beverage launch in May and June is most of that gap.
+- The CRM had the launch: the deal was opened in December 2025 and won on 9 March 2026, about eight weeks before the extra orders arrived. Adding won deals to the plan when they close (a pipeline-adjusted forecast) would have caught it. That is the process change this data argues for.
+- Steady accounts forecast best. The distributor, which orders every four weeks, is the most variable (Y) and the least accurate, about 82%; it is the account to review first, or to plan at a coarser grain.
+- FY2027: the plan is 1,676 t. Open new business adds about 240 t weighted by stage (about 14%) and up to 715 t if every open deal won, mostly from the second half of the year, when expected closes turn into supply. The weighted figure is the upside to plan capacity against; the rest is a scenario, not a plan.
 
 ## Supply planning
 

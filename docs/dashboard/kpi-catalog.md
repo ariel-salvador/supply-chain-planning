@@ -46,15 +46,15 @@ sustainability.
 
 | KPI / element | Type | Status | Data / note |
 |---|---|---|---|
-| WMAPE / accuracy at lag = lead time | D | 🟡 | forecast is one static baseline; lagged vintages not stored |
+| WMAPE / accuracy (monthly and rolling 12 months) vs target | D | ✅ | yearly plan versions in the ERP (ADR 0022); accuracy at the plan's lag, Demand page |
 | % bias, trended | D | ✅ | Home |
-| Tracking signal with ±4 limit and breach list | Dg, Rx | 🟢 | `fact_forecast` vs orders |
-| Forecast value added (statistical vs naive) | Dg | 🟢 | naive = last-year same week from history |
-| Accuracy by segment (customer × XYZ variability) | Dg | 🟢 | single product, so segment by customer order variability |
+| Tracking signal with ±4 limit and breach count | Dg, Rx | ✅ | rolling 12 months, Demand page |
+| Forecast value added (plan vs naive) | Dg | ✅ | naive = same month last year, and last month; yearly, Demand page |
+| Accuracy by segment (customer × XYZ variability) | Dg | ✅ | `demand_customer_monthly`, Demand page |
 | Forecast fan chart (prediction intervals) | P | 🟡 | engine demand noise CV gives intervals; needs export |
 | Error by lag | Dg | 🔴 | needs forecast snapshots per lag (simulate vintages) |
-| Weighted pipeline by expected month vs forecast | P | 🟢 | `fact_pipeline` (ADR 0020) + forward `fact_forecast` |
-| Pipeline-adjusted forecast vs statistical (would it have caught the launch?) | Dg, Rx | 🟢 | pipeline won dates vs order dates; FVA framing |
+| Weighted pipeline by expected month vs forecast | P | ✅ | FY2027 plan + open new business by month (`plan_2027`), Demand page |
+| Pipeline-adjusted forecast vs statistical (would it have caught the launch?) | Dg, Rx | ✅ | launch deal dates on beverage orders vs plan (`launch_weekly`), Demand page |
 | Win rate and lost reasons; funnel by stage and how far deals get | D, Dg | ✅ | `fact_pipeline` (ADR 0023), Demand page |
 
 ## 3. Supply / MPS and capacity (master scheduler, production planner, weekly)

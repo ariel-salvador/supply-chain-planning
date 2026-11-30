@@ -33,14 +33,14 @@ _Last updated: 2026-11-30 · branch **`demand-planning`** (`crm-pipeline` merged
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- Nothing open. Dashboard republished 2026-11-30 with the funnel, the ERP forecast and
-  the utilities rebuild; `crm-pipeline` merged (PR #12).
+- Demand planning section built on branch `demand-planning` (to-do #4): accuracy, bias,
+  tracking signal, FVA, accuracy by customer, the launch vs CRM, FY2027 plan + pipeline.
+  Not yet published or merged.
 
 ## Next 3 steps
-1. To-do #4, demand planning visuals: forecast accuracy and bias at lag, tracking signal,
-   FVA, accuracy by customer, FY2027 plan vs pipeline (pipeline-adjusted forecast).
-2. To-do #5–#8: Google Sheets companion, remaining dashboard sections, case-study landing
-   page, Tableau (needs the user's account).
+1. Publish the Demand page and merge `demand-planning` (with the user's OK).
+2. To-do #5–#8: Google Sheets companion, remaining dashboard sections (Supply needs the
+   forward-plan export), case-study landing page, Tableau (needs the user's account).
 3. Tabled: demo database (#9), operations agent (#10).
 
 ## Open questions
