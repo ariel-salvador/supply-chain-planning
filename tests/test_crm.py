@@ -37,10 +37,13 @@ def test_launch_was_won_before_its_orders_were_placed(pipe):
 
 def test_prospects_and_weighted_pipeline(pipe):
     cfg, hist, p = pipe
-    pros = p[p["is_prospect"]].set_index("partner")
+    nb = p[p["kind"] == "New business"].assign(pid=lambda d: d["key"].str.split(":").str[-1]).set_index("pid")
     for pr in cfg.history.crm.prospects:
-        assert pros.loc[pr.id, "outcome"] == pr.outcome
-    lost = pros[pros["outcome"] == "lost"]
+        assert nb.loc[pr.id, "outcome"] == pr.outcome
+        assert nb.loc[pr.id, "is_prospect"] == (not pr.customer)          # expansions sit on the customer
+        if pr.customer:
+            assert nb.loc[pr.id, "partner"] == pr.customer
+    lost = nb[nb["outcome"] == "lost"]
     assert (lost["lost_reason"] != "").all() and (lost["weighted_kg"] == 0).all()
     open_ = p[p["outcome"] == "open"]
     assert (open_["weighted_kg"] == open_["expected_kg"] * open_["probability"]).all()

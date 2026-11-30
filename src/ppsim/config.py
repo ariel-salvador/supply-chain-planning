@@ -321,6 +321,7 @@ class Prospect:
     closed: str = ""
     reason: str = ""            # lost reason (an Odoo lost-reason name)
     probability: float = 0.0    # for open opportunities
+    customer: str = ""          # set for an expansion of an existing customer
 
 
 @dataclass(frozen=True)
@@ -930,7 +931,9 @@ def _load_crm(c: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, Any]
     for i, p in enumerate(c.get("prospects") or []):
         pw = f"{where}.prospects[{i}]"
         if p.get("id") in customers:
-            raise ConfigError(f"{pw}: {p['id']!r} is already a customer")
+            raise ConfigError(f"{pw}: {p['id']!r} is already a customer; use customer: <id> for an expansion")
+        if p.get("customer") and p["customer"] not in customers:
+            raise ConfigError(f"{pw}: unknown customer {p['customer']!r}")
         outcome = _req(p, "outcome", pw)
         if outcome not in ("won", "lost", "open"):
             raise ConfigError(f"{pw}: outcome must be won, lost or open")
@@ -943,6 +946,7 @@ def _load_crm(c: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, Any]
             closed=_iso_date(p["closed"], f"{pw}.closed") if p.get("closed") else "",
             reason=str(p.get("reason", "")),
             probability=r.planning(p.get("probability"), f"{pw}.probability"),
+            customer=str(p.get("customer", "")),
         )
         if pr.opened > end or (pr.closed and not pr.opened <= pr.closed <= end):
             raise ConfigError(f"{pw}: dates must be inside the history window and closed after opened")

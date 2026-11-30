@@ -105,13 +105,16 @@ def pipeline(cfg: ProductConfig, hist: History) -> pd.DataFrame:
             date_deadline=won.normalize(), date_closed=won, outcome="won", probability=1.0,
             expected_kg=kg, expected_revenue=round(kg * price, 2))
 
-    # prospects
+    # new business: prospects, and expansions of existing customers
     for pr in c.prospects:
         opened = pd.Timestamp(pr.opened) + NOON
-        price = list_price_on(hist.price_list, opened)
+        expansion = bool(pr.customer)
+        disc = h.customers[pr.customer].discount if expansion else 0.0
+        price = list_price_on(hist.price_list, opened) * (1 - disc)
         prob = {"won": 1.0, "lost": 0.0}.get(pr.outcome, pr.probability)
-        row(key=f"hist:crm:prospect:{pr.id}", kind="New business", partner=pr.id, partner_name=pr.name,
-            is_prospect=True, name="First supply agreement", date_open=opened,
+        row(key=f"hist:crm:{'expansion' if expansion else 'prospect'}:{pr.id}", kind="New business",
+            partner=pr.customer or pr.id, partner_name=names[pr.customer] if expansion else pr.name,
+            is_prospect=not expansion, name=pr.name if expansion else "First supply agreement", date_open=opened,
             date_deadline=pd.Timestamp(pr.close), outcome=pr.outcome, probability=prob,
             date_closed=pd.Timestamp(pr.closed) + NOON if pr.closed else pd.NaT, lost_reason=pr.reason,
             expected_kg=float(pr.annual_kg), expected_revenue=round(pr.annual_kg * price, 2))

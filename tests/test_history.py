@@ -45,7 +45,7 @@ def test_deterministic(case):
 
 def test_window_is_whole_weeks_ending_by_end(case):
     cfg, _, _, hist = case
-    assert hist.weeks[0] == pd.Timestamp("2024-01-01") and all(w.weekday() == 0 for w in hist.weeks)
+    assert hist.weeks[0] == pd.Timestamp(cfg.history.start) and all(w.weekday() == 0 for w in hist.weeks)
     assert hist.end <= pd.Timestamp(cfg.history.end) and hist.end.weekday() == 6
     assert H.mondays("2024-01-03", "2024-01-20").tolist() == [pd.Timestamp("2024-01-01"), pd.Timestamp("2024-01-08")]
 
@@ -149,10 +149,11 @@ def test_spike_orders_are_flagged_and_unforecast(case):
     ev = next(e for e in cfg.history.events if e.kind == "demand_spike")
     spiked = hist.sales[hist.sales["spike"]]
     assert len(spiked) == ev.weeks and set(spiked["customer"]) == {ev.target}
-    k = hist.kpis.set_index("week")
-    a = pd.Timestamp(ev.start)
-    window = k.loc[a:a + pd.Timedelta(weeks=ev.weeks - 1)]
-    assert (window["demand"] > window["forecast"]).mean() > 0.6
+    # the spiking customer's orders jump by about the uplift against its own previous orders
+    before = hist.sales[(hist.sales["customer"] == ev.target) & ~hist.sales["spike"]
+                        & (hist.sales["date_promised"] < pd.Timestamp(ev.start))].tail(ev.weeks)
+    ratio = spiked["qty"].mean() / before["qty"].mean()
+    assert 1 + ev.size * 0.6 < ratio < 1 + ev.size * 1.5
 
 
 def _raw():

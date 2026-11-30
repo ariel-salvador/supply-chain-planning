@@ -20,6 +20,6 @@ select o.month,
        o.order_value_usd,
        (o.ordered_kg - f.forecast_kg) / o.ordered_kg as forecast_error_pct
 from orders o join forecast f using (month)
-where o.month >= date '2024-01-01'
+where o.month >= (select date_trunc('month', min(week)) from fact_forecast)
   and o.month < (select date_trunc('month', w) from last_week)   -- whole months only
 order by o.month

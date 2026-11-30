@@ -437,7 +437,7 @@ sourcing:
 # Dates and the seed are structural; every quantity is an id.
 # ---------------------------------------------------------------------------
 history:
-  start: "2024-01-01"
+  start: "2023-01-02"            # first Monday of 2023 (planning weeks run Monday-Sunday)
   end: "2026-11-22"
   seed: 2024                   # RNG seed, separate from the plan's demand seed
   conversion_usd_per_kg: mock_conversion_usd_per_kg_powder
@@ -464,11 +464,20 @@ history:
     launch_open_weeks: mock_crm_launch_open_weeks     # the demand_spike event as an opportunity
     launch_won_weeks: mock_crm_launch_won_weeks
     forward_weeks: mock_forecast_forward_weeks
-    prospects:                 # fictional companies not yet buying
-      - {id: p_bakery,  name: "Prospect - Bakery (fictional)",            annual_kg: mock_prospect_kg_small, opened: "2024-02-05", close: "2024-06-28", closed: "2024-05-20", outcome: lost, reason: "Too expensive"}
-      - {id: p_pet,     name: "Prospect - Pet Food (fictional)",          annual_kg: mock_prospect_kg_large, opened: "2025-03-03", close: "2025-07-31", closed: "2025-07-14", outcome: lost, reason: "Too expensive"}
-      - {id: p_infant,  name: "Prospect - Infant Nutrition (fictional)",  annual_kg: mock_prospect_kg_large, opened: "2026-06-15", close: "2027-03-31", outcome: open, probability: mock_crm_prob_proposal}
-      - {id: p_dairyalt, name: "Prospect - Dairy Alternatives (fictional)", annual_kg: mock_prospect_kg_small, opened: "2026-09-07", close: "2027-06-30", outcome: open, probability: mock_crm_prob_qualified}
+    prospects:                 # new business: fictional prospects, or expansions of a customer (customer: id)
+      # history
+      - {id: p_snacks,   name: "Prospect - Snack Bars (fictional)",            annual_kg: mock_prospect_kg_small, opened: "2023-03-06", close: "2023-08-31", closed: "2023-07-24", outcome: lost, reason: "Too expensive"}
+      - {id: p_bakery,   name: "Prospect - Bakery (fictional)",                annual_kg: mock_prospect_kg_small, opened: "2024-02-05", close: "2024-06-28", closed: "2024-05-20", outcome: lost, reason: "Too expensive"}
+      - {id: p_pet,      name: "Prospect - Pet Food (fictional)",              annual_kg: mock_prospect_kg_large, opened: "2025-03-03", close: "2025-07-31", closed: "2025-07-14", outcome: lost, reason: "Too expensive"}
+      # pipeline closing in 2027
+      - {id: p_infant,   name: "Prospect - Infant Nutrition (fictional)",      annual_kg: mock_prospect_kg_large, opened: "2026-06-15", close: "2027-03-31", outcome: open, probability: mock_crm_prob_proposal}
+      - {id: p_dairyalt, name: "Prospect - Dairy Alternatives (fictional)",    annual_kg: mock_prospect_kg_small, opened: "2026-09-07", close: "2027-06-30", outcome: open, probability: mock_crm_prob_qualified}
+      - {id: x_nutrition_rtd, customer: c_nutrition, name: "Ready-to-drink line", annual_kg: mock_expansion_kg, opened: "2026-08-03", close: "2027-02-26", outcome: open, probability: mock_crm_prob_commit}
+      - {id: p_rtd,      name: "Prospect - Ready-to-drink Protein (fictional)", annual_kg: mock_prospect_kg_large, opened: "2026-10-05", close: "2027-09-30", outcome: open, probability: mock_crm_prob_qualified}
+      # pipeline closing in 2028
+      - {id: p_medical,  name: "Prospect - Medical Nutrition (fictional)",     annual_kg: mock_prospect_kg_small, opened: "2026-07-13", close: "2028-03-31", outcome: open, probability: mock_crm_prob_qualified}
+      - {id: p_export,   name: "Prospect - Export Distributor (fictional)",    annual_kg: mock_prospect_kg_xl,    opened: "2026-10-19", close: "2028-06-30", outcome: open, probability: mock_crm_prob_early}
+      - {id: x_brands_eu, customer: c_brands, name: "Second-region rollout",    annual_kg: mock_prospect_kg_large, opened: "2026-11-02", close: "2028-01-31", outcome: open, probability: mock_crm_prob_qualified}
   events:
     - kind: contamination
       start: "2025-03-10"

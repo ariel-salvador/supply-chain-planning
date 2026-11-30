@@ -176,4 +176,8 @@ mock_crm_prob_proposal,Win probability of a new-business opportunity at proposal
 mock_crm_prob_qualified,Win probability of a qualified new-business opportunity,0.25,fraction,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
 mock_prospect_kg_large,Annual volume of a large prospect,150000,kg/year,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
 mock_prospect_kg_small,Annual volume of a small prospect,60000,kg/year,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
-mock_forecast_forward_weeks,Weeks of forward forecast exported for planning and dashboards,52,week,,,mock planning horizon (ADR 0020),,,low,mock,blg_whey_protein
+mock_forecast_forward_weeks,Weeks of forward forecast exported for planning and dashboards,104,week,,,mock planning horizon (ADR 0020),,,low,mock,blg_whey_protein
+mock_crm_prob_early,Win probability of an early-stage new-business opportunity,0.10,fraction,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+mock_crm_prob_commit,Win probability of a near-committed expansion,0.75,fraction,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+mock_prospect_kg_xl,Annual volume of a very large prospect,300000,kg/year,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
+mock_expansion_kg,Annual extra volume of an existing customer's new product line,80000,kg/year,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
