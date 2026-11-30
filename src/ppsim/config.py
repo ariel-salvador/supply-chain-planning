@@ -6,7 +6,8 @@ The loader enforces the repo's rules:
 
 - process quantities (``derived`` used by the BOM, BOM ``qty_per``, price conversions)
   may only use ``cited`` assumptions. The one exception (ADR 0008): a BOM line marked
-  ``basis: mock`` whose component is a ``category: consumable`` item;
+  ``basis: mock`` or ``basis: estimate`` on a ``consumable`` or ``utility`` component
+  (ADR 0008, ADR 0021);
 - planning and demand numbers must be registry references (only 0 and 1 may be literal);
 - the only numeric literals allowed inside expressions are 0 and 1;
 - every referenced assumption lists this product in its ``used_in`` column.
@@ -144,7 +145,7 @@ class Item:
     uom: str
     planning: Planning
     price: Optional[PriceLink] = None
-    category: str = "process"  # process | consumable | packaging
+    category: str = "process"  # process | consumable | packaging | utility (billed, not stocked)
     batch_size: Optional[float] = None  # base quantity for an ERP bill of materials
 
 
@@ -154,7 +155,7 @@ class BomLine:
     component: str
     qty_per: float
     expr: str  # original expression, kept for traceability
-    basis: str = "cited"  # cited | mock (mock only for consumables, ADR 0008)
+    basis: str = "cited"  # cited | estimate | mock (the latter two for consumables / utilities)
 
 
 @dataclass(frozen=True)
@@ -233,6 +234,7 @@ class SourcingSpec:
 
 
 RFQ_CRITERIA = ("price", "lead_time", "quality", "risk")
+ITEM_CATEGORIES = ("process", "consumable", "packaging", "utility")
 SUPPLIER_STATUS = ("preferred", "approved")
 
 # Incoterm -> (seller pays inbound freight, seller pays import duty). Used by the TCO
@@ -533,7 +535,7 @@ def parse_config(raw: Mapping[str, Any], registry: Mapping[str, Assumption], pat
             price = PriceLink(series=_req(pr, "series", f"{where}.price"), usd_per_uom=_req(pr, "usd_per_uom", f"{where}.price"))
             r.process(price.usd_per_uom, f"{where}.price", extra={price.series: 1.0})
         category = it.get("category", "process")
-        if category not in ("process", "consumable", "packaging"):
+        if category not in ITEM_CATEGORIES:
             raise ConfigError(f"{where}: unknown category {category!r}")
         items[iid] = Item(
             id=iid,
@@ -555,14 +557,15 @@ def parse_config(raw: Mapping[str, Any], registry: Mapping[str, Assumption], pat
                 raise ConfigError(f"{where}: unknown item {ref!r}")
         expr = _req(line, "qty_per", where)
         basis = line.get("basis", "cited")
-        if basis == "mock":
-            if items[comp].category != "consumable":
-                raise ConfigError(f"{where}: basis: mock is only allowed for consumable components (ADR 0008)")
+        if basis in ("mock", "estimate"):
+            if items[comp].category not in ("consumable", "utility"):
+                raise ConfigError(f"{where}: basis: {basis} is only allowed for consumable or utility components "
+                                  "(ADR 0008, ADR 0021); process materials must rest on cited values")
             qty = r.planning(expr, where)
         elif basis == "cited":
             qty = r.process(expr, where)
         else:
-            raise ConfigError(f"{where}: basis must be 'cited' or 'mock'")
+            raise ConfigError(f"{where}: basis must be 'cited', 'estimate' or 'mock'")
         if qty <= 0:
             raise ConfigError(f"{where}: qty_per must be > 0 (got {qty})")
         bom.append(BomLine(parent, comp, qty, str(expr), basis))

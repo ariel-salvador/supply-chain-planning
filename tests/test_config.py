@@ -100,7 +100,7 @@ def test_expr_names_excludes_functions():
 def test_blg_config_loads_and_labels():
     cfg = load_config(BLG)
     statuses = {a.status for a in cfg.assumptions.values()}
-    assert statuses == {"cited", "mock"}
+    assert statuses <= {"cited", "estimate", "mock"}   # estimates only via consumable/utility BOM lines (ADR 0021)
     assert cfg.demand.mock is True
 
 

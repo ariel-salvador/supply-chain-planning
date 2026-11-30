@@ -32,35 +32,35 @@ mock_demand_seasonal_amplitude,Seasonal amplitude (fraction of base),0.10,fracti
 mock_demand_peak_month,Seasonal peak month,11,month,,,mock demand,,,low,mock,blg_whey_protein
 mock_demand_noise_cv,Demand noise coefficient of variation,0.08,fraction,,,mock demand,,,low,mock,blg_whey_protein
 product_purity,rBLG purity of final product (dry basis),0.90,fraction,,,Behm et al. 2022 §2.1,https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,med,cited,
-product_dry_matter,Dry matter of spray-dried product,0.95,fraction,,,Behm et al. 2022 §2.4 and Online Resource 1 Data 1,https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,med,cited,
+product_dry_matter,Dry matter of spray-dried product,0.95,fraction,,,Behm et al. 2022 §2.4 and Online Resource 1 Data 1,https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,med,cited,blg_whey_protein
 mf_pore_size,Microfiltration pore size,0.2,um,,,Behm et al. 2022 Online Resource 1 Data 1,https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,med,cited,
-mf_electricity,Microfiltration electricity per m3 permeate,2,kWh/m3,,,Behm et al. 2022 Online Resource 1 Data 1 (citing Hermann and Patel 2007),https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,low,cited,
+mf_electricity,Microfiltration electricity per m3 permeate,2,kWh/m3,,,Behm et al. 2022 Online Resource 1 Data 1 (citing Hermann and Patel 2007),https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,low,cited,blg_whey_protein
 ufdf_mwco,UF/DF membrane molecular weight cut-off (PES),10,kDa,,,Behm et al. 2022 Online Resource 1 Data 1,https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,med,cited,
 ufdf_impurity_permeability,UF/DF permeability of water and impurities,0.85,fraction,,,Behm et al. 2022 Online Resource 1 Data 1,https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,low,cited,
-ufdf_diavolume,Diafiltration buffer volume per retentate volume,5,m3/m3,,,Behm et al. 2022 Online Resource 1 Data 1,https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,low,cited,
-ufdf_electricity,UF/DF electricity per m3,19.7,kWh/m3,,,Behm et al. 2022 Online Resource 1 Data 1 (citing Cheryan 1998),https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,low,cited,
-spray_dryer_heat,Spray dryer heat per tonne water evaporated,4.9,GJ/t,,,Behm et al. 2022 Online Resource 1 Data 1 (citing Baker and McKenzie 2005),https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,low,cited,
+ufdf_diavolume,Diafiltration buffer volume per retentate volume,5,m3/m3,,,Behm et al. 2022 Online Resource 1 Data 1,https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,low,cited,blg_whey_protein
+ufdf_electricity,UF/DF electricity per m3,19.7,kWh/m3,,,Behm et al. 2022 Online Resource 1 Data 1 (citing Cheryan 1998),https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,low,cited,blg_whey_protein
+spray_dryer_heat,Spray dryer heat per tonne water evaporated,4.9,GJ/t,,,Behm et al. 2022 Online Resource 1 Data 1 (citing Baker and McKenzie 2005),https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,low,cited,blg_whey_protein
 seed_inoculum_fraction,Culture fraction carried to next seed stage,0.10,fraction,,,Behm et al. 2022 §2.4,https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,med,cited,
 aeration_power_per_o2,Power to deliver O2 in stirred tanks,2,kWh/kg O2,,,Behm et al. 2022 §2.4 (citing Humbird et al. 2017),https://doi.org/10.1007/s11367-022-02087-0,2026-09-18,med,cited,
-max_working_volume_fraction,Final (maximum) working volume of fed-batch production vessel,0.80,fraction,,,"Humbird et al. 2011 NREL/TP-5100-47764 Tables 18-19 (pp. 37-39)",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,blg_whey_protein
-initial_working_volume_fraction,Initial working volume of fed-batch production vessel,0.50,fraction,,,"Humbird et al. 2011 NREL/TP-5100-47764 §3.4 p. 37",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,
-humbird_protein_per_batch,Protein per 300 m3 batch (cross-check for derived batch size),12000,kg,,,"Humbird et al. 2011 NREL/TP-5100-47764 §3.4 p. 37",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,
-seed_vessel_cycle_time,Seed fermentor cycle time incl. cleaning and sterilization,48,h,,,"Humbird et al. 2011 NREL/TP-5100-47764 §3.4 p. 39 (2 days)",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,
-humbird_seed_trains,Seed trains (3 vessels each) in reference design,4,count,,,"Humbird et al. 2011 NREL/TP-5100-47764 §3.4 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,
-humbird_production_reactors,Production reactors served by those seed trains,9,count,,,"Humbird et al. 2011 NREL/TP-5100-47764 §3.4 p. 37",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,
-plant_uptime,Plant uptime (8410 operating h/yr),0.96,fraction,,,"Humbird et al. 2011 NREL/TP-5100-47764 §2.1 p. 11 (ethanol biorefinery basis)",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,low,cited,blg_whey_protein
-humbird_protein_yield_on_glucose,Total enzyme protein yield on glucose (reference design),0.24,kg/kg,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 18 p. 37",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,
+max_working_volume_fraction,Final (maximum) working volume of fed-batch production vessel,0.80,fraction,,,Humbird et al. 2011 NREL/TP-5100-47764 Tables 18-19 (pp. 37-39),https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,blg_whey_protein
+initial_working_volume_fraction,Initial working volume of fed-batch production vessel,0.50,fraction,,,Humbird et al. 2011 NREL/TP-5100-47764 §3.4 p. 37,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,
+humbird_protein_per_batch,Protein per 300 m3 batch (cross-check for derived batch size),12000,kg,,,Humbird et al. 2011 NREL/TP-5100-47764 §3.4 p. 37,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,
+seed_vessel_cycle_time,Seed fermentor cycle time incl. cleaning and sterilization,48,h,,,Humbird et al. 2011 NREL/TP-5100-47764 §3.4 p. 39 (2 days),https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,
+humbird_seed_trains,Seed trains (3 vessels each) in reference design,4,count,,,Humbird et al. 2011 NREL/TP-5100-47764 §3.4 p. 39,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,
+humbird_production_reactors,Production reactors served by those seed trains,9,count,,,Humbird et al. 2011 NREL/TP-5100-47764 §3.4 p. 37,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,blg_whey_protein
+plant_uptime,Plant uptime (8410 operating h/yr),0.96,fraction,,,Humbird et al. 2011 NREL/TP-5100-47764 §2.1 p. 11 (ethanol biorefinery basis),https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,low,cited,blg_whey_protein
+humbird_protein_yield_on_glucose,Total enzyme protein yield on glucose (reference design),0.24,kg/kg,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 18 p. 37,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,
 mock_production_reactors,Number of 300 m3 production reactors in the mock plant,3,count,,,mock plant design choice,,,low,mock,blg_whey_protein
 mock_sop_target_cover_months,S&OP target ending inventory (months of next month's demand),0.5,month,,,mock planning policy,,,low,mock,blg_whey_protein
 mock_demand_time_fence,MPS demand time fence,1,week,,,mock planning policy,,,low,mock,blg_whey_protein
 mock_orders_booked_week0,Share of current-week forecast already booked as customer orders,0.95,fraction,,,mock order book,,,low,mock,blg_whey_protein
 mock_orders_decay,Booked share multiplier per week of lead time,0.70,fraction,,,mock order book,,,low,mock,blg_whey_protein
 bag_net_kg,Net product per multiwall paper bag (dairy powder),25,kg,,,"USDA Commodity Requirements DME1 (nonfat dry milk) §2.4, eff. 2006-01-23 (analog product)",https://www.fsa.usda.gov/Internet/FSA_File/dme1.pdf,2026-09-18,med,cited,blg_whey_protein
-nh3_conc,Ammonia in production medium (stoichiometric approx.),7,g/L,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,low,cited,blg_whey_protein
-ammonium_sulfate_conc,Ammonium sulfate in production medium,1.4,g/L,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,blg_whey_protein
-potassium_phosphate_conc,Potassium phosphate in production medium,2.0,g/L,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,blg_whey_protein
-magnesium_sulfate_conc,Magnesium sulfate in production medium,0.3,g/L,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,blg_whey_protein
-calcium_chloride_conc,Calcium chloride in production medium,0.4,g/L,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,blg_whey_protein
+nh3_conc,Ammonia in production medium (stoichiometric approx.),7,g/L,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,low,cited,blg_whey_protein
+ammonium_sulfate_conc,Ammonium sulfate in production medium,1.4,g/L,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,blg_whey_protein
+potassium_phosphate_conc,Potassium phosphate in production medium,2.0,g/L,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,blg_whey_protein
+magnesium_sulfate_conc,Magnesium sulfate in production medium,0.3,g/L,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,blg_whey_protein
+calcium_chloride_conc,Calcium chloride in production medium,0.4,g/L,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-09-18,med,cited,blg_whey_protein
 days_per_week,Days per week (used by scripts/odoo_seed.py),7,d/week,,,Definition,,2026-09-18,high,cited,
 mock_batches_per_membrane_set,Fermentation batches processed per UF/DF membrane set before replacement,100,batch,,,mock (no public source found 2026-09-18; ADR 0008),,,low,mock,blg_whey_protein
 mock_membrane_sets_on_hand,UF/DF membrane sets in stock at start,2,set,,,mock planning assumption,,,low,mock,blg_whey_protein
@@ -127,7 +127,7 @@ mock_sup_nutr_b_quality_ppm,Low-cost nutrient supplier defect rate (better than 
 mock_sup_nutr_b_lead_time_delta,Low-cost nutrient supplier lead time vs the item's planning lead time,1,week,,,mock RFQ quote (ADR 0013),,,low,mock,blg_whey_protein
 mock_sup_pack_b_quality_ppm,Low-cost packaging supplier defect rate (near the incumbent),1300,ppm,,,mock supplier quality record,,,low,mock,blg_whey_protein
 mock_sup_pack_b_lead_time_delta,Low-cost packaging supplier lead time vs the item's planning lead time,-1,week,,,mock RFQ quote (ADR 0013),,,low,mock,blg_whey_protein
-mock_conversion_usd_per_kg_powder,"Plant conversion cost per kg powder (utilities, labour, maintenance, depreciation)",7.50,USD/kg,,,mock standard cost (ADR 0018),,,low,mock,blg_whey_protein
+mock_conversion_usd_per_kg_powder,"Plant conversion cost per kg powder (labour, maintenance, depreciation, overhead; utilities are in the BOM since ADR 0021)",6.90,USD/kg,,,mock standard cost (ADR 0018),,,low,mock,blg_whey_protein
 mock_target_gross_margin,Target gross margin used to set the yearly selling price,0.30,fraction,,,mock pricing policy (ADR 0018),,,low,mock,blg_whey_protein
 mock_customer_order_lead_weeks,Weeks between a customer order and its requested delivery,2,week,,,mock order book (history),,,low,mock,blg_whey_protein
 mock_customer_payment_terms_days,Customer payment terms,30,day,,,mock credit policy (history),,,low,mock,blg_whey_protein
@@ -181,22 +181,22 @@ mock_crm_prob_early,Win probability of an early-stage new-business opportunity,0
 mock_crm_prob_commit,Win probability of a near-committed expansion,0.75,fraction,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
 mock_prospect_kg_xl,Annual volume of a very large prospect,300000,kg/year,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
 mock_expansion_kg,Annual extra volume of an existing customer's new product line,80000,kg/year,,,mock CRM pipeline (ADR 0020),,,low,mock,blg_whey_protein
-corn_steep_liquor_conc,Corn steep liquor in production medium,1,% w/w,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,
-corn_oil_antifoam_conc,Corn oil (antifoam) in production medium,0.1,% v/v,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,
-tween80_conc,Tween 80 (surfactant) in production medium,0.2,g/L,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,
-so2_conc,Sulfur dioxide (sulfur source) in production medium,0.6,g/L,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,low,cited,
-humbird_area400_compressor_kw,Enzyme-production area air compressor power (9 production reactors + seed),1408,kW,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 21 p. 40",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,
-humbird_area400_agitator_kw,Enzyme-production area agitator power,2326,kW,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 21 p. 40",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,
-humbird_area400_chiller_kw,Enzyme-production area share of chiller power,1587,kW,,,"Humbird et al. 2011 NREL/TP-5100-47764 Table 21 p. 40",https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,
-cip_naoh_conc,CIP caustic concentration after each batch,1,% NaOH,,,Behm et al. 2022 §2.4,https://doi.org/10.1007/s11367-022-02087-0,2026-11-30,med,cited,
-cip_volume_per_reactor_m3,CIP solution volume per m3 of reactor,100,L/m3,,,Behm et al. 2022 §2.4,https://doi.org/10.1007/s11367-022-02087-0,2026-11-30,med,cited,
-cip_acid_every_batches,Batches between 1% nitric acid CIP washes,3,batch,,,Behm et al. 2022 §2.4,https://doi.org/10.1007/s11367-022-02087-0,2026-11-30,med,cited,
+corn_steep_liquor_conc,Corn steep liquor in production medium,1,% w/w,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,blg_whey_protein
+corn_oil_antifoam_conc,Corn oil (antifoam) in production medium,0.1,% v/v,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,blg_whey_protein
+tween80_conc,Tween 80 (surfactant) in production medium,0.2,g/L,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,blg_whey_protein
+so2_conc,Sulfur dioxide (sulfur source) in production medium,0.6,g/L,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 20 p. 39,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,low,cited,blg_whey_protein
+humbird_area400_compressor_kw,Enzyme-production area air compressor power (9 production reactors + seed),1408,kW,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 21 p. 40,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,blg_whey_protein
+humbird_area400_agitator_kw,Enzyme-production area agitator power,2326,kW,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 21 p. 40,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,blg_whey_protein
+humbird_area400_chiller_kw,Enzyme-production area share of chiller power,1587,kW,,,Humbird et al. 2011 NREL/TP-5100-47764 Table 21 p. 40,https://www.nrel.gov/docs/fy11osti/47764.pdf,2026-11-30,med,cited,blg_whey_protein
+cip_naoh_conc,CIP caustic concentration after each batch,1,% NaOH,,,Behm et al. 2022 §2.4,https://doi.org/10.1007/s11367-022-02087-0,2026-11-30,med,cited,blg_whey_protein
+cip_volume_per_reactor_m3,CIP solution volume per m3 of reactor,100,L/m3,,,Behm et al. 2022 §2.4,https://doi.org/10.1007/s11367-022-02087-0,2026-11-30,med,cited,blg_whey_protein
+cip_acid_every_batches,Batches between 1% nitric acid CIP washes,3,batch,,,Behm et al. 2022 §2.4,https://doi.org/10.1007/s11367-022-02087-0,2026-11-30,med,cited,blg_whey_protein
 filter_press_to_mf_max_h,Maximum hold from filter press to microfiltration (preferably within 24 h),30,h,24,30,"US 11274122 (Trichoderma reesei enzyme separation by filter press and tangential filtration), description",https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11274122,2026-11-30,low,cited,
-seed_lab_stage_time,Lab inoculum stage (spore soak or shake flask) before the seed vessels,48,h,48,72,"estimate: T. reesei cellulase patent examples use 48-72 h per lab stage (search results 2026-11-30); not a standard",,2026-11-30,low,estimate,
-spray_feed_solids,Solids in UF/DF concentrate fed to the spray dryer,0.25,fraction,,,"estimate: protein isolates are typically dried from ~25% concentrate because viscosity limits higher solids (secondary, spray-drying reference)",,2026-11-30,low,estimate,
+seed_lab_stage_time,Lab inoculum stage (spore soak or shake flask) before the seed vessels,48,h,48,72,estimate: T. reesei cellulase patent examples use 48-72 h per lab stage (search results 2026-11-30); not a standard,,2026-11-30,low,estimate,
+spray_feed_solids,Solids in UF/DF concentrate fed to the spray dryer,0.25,fraction,,,"estimate: protein isolates are typically dried from ~25% concentrate because viscosity limits higher solids (secondary, spray-drying reference)",,2026-11-30,low,estimate,blg_whey_protein
 mock_dryer_evaporation_kg_h,Spray dryer water evaporation capacity,2000,kg/h,,,mock: large dairy-scale dryer (no rBLG plant figure published),,,low,mock,
 mock_qa_release_days,QA testing and release hold for a finished powder lot,7,day,,,mock: hold-and-test for pathogens is standard practice (FDA Salmonella guidance; dairy hygienic-separation framework) but no published duration,,,low,mock,
-mock_sip_steam_kg_per_m3,Steam per sterilisation (SIP) per m3 of fermenter,50,kg/m3,,,mock: no published figure found; batch SIP heats vessel and medium to ~121 C,,,low,mock,
+mock_sip_steam_kg_per_m3,Steam per sterilisation (SIP) per m3 of fermenter,50,kg/m3,,,mock: no published figure found; batch SIP heats vessel and medium to ~121 C,,,low,mock,blg_whey_protein
 mock_filter_press_cycles,Filter press cycles per fermentation batch (fill-filter-squeeze-discharge),6,cycle,,,mock equipment sizing (process guide),,,low,mock,
 mock_filter_press_cycle_h,Hours per filter press cycle,2.5,h,1,3,"estimate: EPA biosolids plate-and-frame press data give 1-3 h dewatering per cycle (sludge, not fermentation broth)",https://19january2021snapshot.epa.gov/sites/static/files/documents/BiosolidsTechSheetPlatePress.pdf,2026-11-30,low,estimate,
 mock_mf_flux_lmh,Microfiltration permeate flux,60,L/m2/h,,,mock: no published flux for T. reesei broth on 0.2 um membranes,,,low,mock,
@@ -205,3 +205,27 @@ mock_uf_flux_lmh,Ultrafiltration / diafiltration permeate flux,25,L/m2/h,,,mock:
 mock_uf_area_m2,Installed UF/DF membrane area,1200,m2,,,mock equipment sizing (process guide),,,low,mock,
 mock_bagging_bags_per_h,Bagging line rate,300,bag/h,,,mock equipment sizing (process guide),,,low,mock,
 mock_dsp_cip_h,Clean-in-place of the downstream train between batches,3,h,,,mock (process guide),,,low,mock,
+percent_per_unit,Percent per unit fraction,100,%,,,Definition,,2026-11-30,high,cited,blg_whey_protein
+litres_per_m3,Litres per cubic metre,1000,L/m3,,,NIST SP 811 (SI unit definitions),https://www.nist.gov/pml/special-publication-811,2026-11-30,high,cited,blg_whey_protein
+water_density_kg_per_l,Density of water (process approximation),1.0,kg/L,,,"Definition basis of the kilogram-litre approximation (0.997 kg/L at 25 C, NIST)",https://www.nist.gov/pml/special-publication-811,2026-11-30,high,cited,blg_whey_protein
+gj_per_mmbtu,Gigajoules per million British thermal units,1.055056,GJ/MMBtu,,,NIST SP 811 Appendix B (1 Btu = 1055.056 J),https://www.nist.gov/pml/special-publication-811,2026-11-30,high,cited,blg_whey_protein
+corn_oil_density_kg_per_l,Density of corn oil,0.92,kg/L,,,Engineering ToolBox: densities of oils (corn oil ~0.92 kg/L at 20 C),https://www.engineeringtoolbox.com/liquids-densities-d_743.html,2026-11-30,med,cited,blg_whey_protein
+cip_hno3_conc,CIP nitric acid concentration (every third batch),1,% HNO3,,,Behm et al. 2022 §2.4,https://doi.org/10.1007/s11367-022-02087-0,2026-11-30,med,cited,blg_whey_protein
+steam_heat_gj_per_t,Heat to raise process steam from 20 C feed water,2.7,GJ/t,,,estimate: saturated steam enthalpy ~2.78 GJ/t at 10 bar minus ~0.08 GJ/t feed water (Engineering ToolBox steam tables),https://www.engineeringtoolbox.com/saturated-steam-properties-d_101.html,2026-11-30,med,estimate,blg_whey_protein
+mock_boiler_efficiency,Natural gas boiler efficiency,0.85,fraction,,,mock utility assumption (ADR 0021),,,low,mock,blg_whey_protein
+mock_base_csl,Corn steep liquor material cost (moves with the corn index),0.15,USD/kg,,,mock should-cost base (ADR 0021),,,low,mock,blg_whey_protein
+mock_base_antifoam,Corn oil antifoam material cost (moves with the corn index),1.20,USD/kg,,,mock should-cost base (ADR 0021),,,low,mock,blg_whey_protein
+mock_base_tween80,Tween 80 material cost,3.50,USD/kg,,,mock should-cost base (ADR 0021),,,low,mock,blg_whey_protein
+mock_base_so2,Sulfur dioxide material cost,0.60,USD/kg,,,mock should-cost base (ADR 0021),,,low,mock,blg_whey_protein
+mock_base_naoh,Caustic soda (NaOH) material cost,0.55,USD/kg,,,mock should-cost base (ADR 0021),,,low,mock,blg_whey_protein
+mock_base_hno3,Nitric acid material cost,0.45,USD/kg,,,mock should-cost base (ADR 0021),,,low,mock,blg_whey_protein
+mock_base_mf_membrane_set,Microfiltration membrane set material cost,25000,USD/set,,,mock should-cost base (ADR 0021),,,low,mock,blg_whey_protein
+mock_base_filter_cloth_set,Filter press cloth set material cost,6000,USD/set,,,mock should-cost base (ADR 0021),,,low,mock,blg_whey_protein
+mock_base_electricity,Industrial electricity price at the index base month,0.08,USD/kWh,,,mock base moved by the BLS industrial electric power PPI (ADR 0021),,,low,mock,blg_whey_protein
+mock_base_natgas,Natural gas price fallback when Henry Hub is unavailable,3.50,USD/MMBtu,,,mock should-cost fallback base (ADR 0021),,,low,mock,blg_whey_protein
+mock_base_water,Industrial process water price,1.50,USD/m3,,,mock utility tariff (ADR 0021),,,low,mock,blg_whey_protein
+mock_batches_per_mf_set,Fermentation batches per microfiltration membrane set,50,batch,,,mock consumable life (ADR 0021),,,low,mock,blg_whey_protein
+mock_batches_per_filter_cloth_set,Fermentation batches per filter press cloth set,20,batch,,,mock consumable life (ADR 0021),,,low,mock,blg_whey_protein
+mock_mf_sets_on_hand,MF membrane sets in stock at start,1,set,,,mock planning assumption,,,low,mock,blg_whey_protein
+mock_filter_cloth_sets_on_hand,Filter cloth sets in stock at start,1,set,,,mock planning assumption,,,low,mock,blg_whey_protein
+mock_utility_lead_time,Lead time of a metered utility (delivered continuously),0,week,,,mock planning assumption (ADR 0021),,,low,mock,blg_whey_protein

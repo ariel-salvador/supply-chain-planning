@@ -50,6 +50,27 @@ derived:
   hydrolysis_mass_gain: glucose_molar_mass / anhydroglucose_molar_mass
   # theoretical minimum corn per kg glucose: 100% hydrolysis, no refining losses
   corn_kg_per_glucose_kg: (corn_per_bushel / starch_per_bushel) / hydrolysis_mass_gain
+  # --- media consumables, cleaning chemicals and utilities (ADR 0021) ---
+  working_volume_m3: main_bioreactor_volume * max_working_volume_fraction
+  csl_kg_per_kg_rblg: corn_steep_liquor_conc / percent_per_unit * water_density_kg_per_l * litres_per_m3 / final_titre_rblg
+  antifoam_kg_per_kg_rblg: corn_oil_antifoam_conc / percent_per_unit * corn_oil_density_kg_per_l * litres_per_m3 / final_titre_rblg
+  tween80_kg_per_kg_rblg: tween80_conc / final_titre_rblg
+  so2_kg_per_kg_rblg: so2_conc / final_titre_rblg
+  cip_solution_m3_per_batch: main_bioreactor_volume * cip_volume_per_reactor_m3 / litres_per_m3
+  naoh_kg_per_kg_rblg: cip_naoh_conc / percent_per_unit * cip_solution_m3_per_batch * water_density_kg_per_l * litres_per_m3 / batch_rblg_kg
+  hno3_kg_per_kg_rblg: cip_hno3_conc / percent_per_unit * cip_solution_m3_per_batch * water_density_kg_per_l * litres_per_m3 / cip_acid_every_batches / batch_rblg_kg
+  # Humbird's enzyme-area power (compressor + agitators + chiller) shared over its 9 reactors, for one 144 h cycle
+  ferm_kwh_per_kg_rblg: (humbird_area400_compressor_kw + humbird_area400_agitator_kw + humbird_area400_chiller_kw) / humbird_production_reactors * fermentation_cycle_h / batch_rblg_kg
+  ferm_water_m3_per_kg_rblg: (working_volume_m3 + cip_solution_m3_per_batch) / batch_rblg_kg
+  sip_mmbtu_per_kg_rblg: mock_sip_steam_kg_per_m3 * main_bioreactor_volume / kg_per_tonne * steam_heat_gj_per_t / mock_boiler_efficiency / gj_per_mmbtu / batch_rblg_kg
+  mf_kwh_per_kg_powder: mf_electricity * working_volume_m3 / powder_kg_per_batch
+  dryer_feed_kg_per_kg_powder: product_dry_matter / spray_feed_solids
+  retentate_m3_per_kg_powder: dryer_feed_kg_per_kg_powder / (water_density_kg_per_l * litres_per_m3)
+  dsp_kwh_per_kg_powder: mf_kwh_per_kg_powder + ufdf_electricity * (working_volume_m3 / powder_kg_per_batch + ufdf_diavolume * retentate_m3_per_kg_powder)
+  dryer_mmbtu_per_kg_powder: spray_dryer_heat * (dryer_feed_kg_per_kg_powder - 1) / kg_per_tonne / gj_per_mmbtu
+  dsp_water_m3_per_kg_powder: ufdf_diavolume * retentate_m3_per_kg_powder
+  mf_sets_per_kg_powder: 1 / (mock_batches_per_mf_set * powder_kg_per_batch)
+  cloth_sets_per_kg_powder: 1 / (mock_batches_per_filter_cloth_set * powder_kg_per_batch)
 
 items:
   - id: BLG-PWD
@@ -158,6 +179,102 @@ items:
       on_hand: mock_membrane_sets_on_hand
       lot_sizing: {rule: lot_for_lot, multiple: 1}
 
+  # --- media consumables and cleaning chemicals (ADR 0021) ---
+  - id: CSL
+    name: Corn steep liquor (nutrient)
+    type: purchased
+    uom: kg
+    planning:
+      <<: *nutrient_planning
+      on_hand: mock_start_cover_batches * batch_rblg_kg * csl_kg_per_kg_rblg
+
+  - id: ANTIFOAM
+    name: Corn oil antifoam
+    type: purchased
+    uom: kg
+    planning:
+      <<: *nutrient_planning
+      on_hand: mock_start_cover_batches * batch_rblg_kg * antifoam_kg_per_kg_rblg
+
+  - id: TWEEN80
+    name: Polysorbate 80 (Tween 80) surfactant
+    type: purchased
+    uom: kg
+    planning:
+      <<: *nutrient_planning
+      on_hand: mock_start_cover_batches * batch_rblg_kg * tween80_kg_per_kg_rblg
+
+  - id: SO2
+    name: Sulfur dioxide (sulfur source)
+    type: purchased
+    uom: kg
+    planning:
+      <<: *nutrient_planning
+      on_hand: mock_start_cover_batches * batch_rblg_kg * so2_kg_per_kg_rblg
+
+  - id: NAOH
+    name: Caustic soda (NaOH) for clean-in-place
+    type: purchased
+    uom: kg
+    planning:
+      <<: *nutrient_planning
+      on_hand: mock_start_cover_batches * batch_rblg_kg * naoh_kg_per_kg_rblg
+
+  - id: HNO3
+    name: Nitric acid for clean-in-place
+    type: purchased
+    uom: kg
+    planning:
+      <<: *nutrient_planning
+      on_hand: mock_start_cover_batches * batch_rblg_kg * hno3_kg_per_kg_rblg
+
+  - id: MF-MEMBRANE-SET
+    name: Microfiltration membrane set (0.2 um), consumable
+    type: purchased
+    category: consumable
+    uom: unit
+    planning:
+      lead_time: mock_membrane_lead_time
+      on_hand: mock_mf_sets_on_hand
+      lot_sizing: {rule: lot_for_lot, multiple: 1}
+
+  - id: FILTER-CLOTH-SET
+    name: Filter press cloth set, consumable
+    type: purchased
+    category: consumable
+    uom: unit
+    planning:
+      lead_time: mock_membrane_lead_time
+      on_hand: mock_filter_cloth_sets_on_hand
+      lot_sizing: {rule: lot_for_lot, multiple: 1}
+
+  # --- utilities: metered, billed monthly, not stocked (ADR 0021) ---
+  - id: ELECTRICITY
+    name: Electricity (kWh)
+    type: purchased
+    category: utility
+    uom: unit
+    planning: &utility_planning
+      lead_time: mock_utility_lead_time
+      lot_sizing: {rule: lot_for_lot}
+
+  - id: NATGAS
+    name: Natural gas (MMBtu), dryer and steam
+    type: purchased
+    category: utility
+    uom: unit
+    price:
+      series: MHHNGSP                                  # USD per MMBtu, Henry Hub (EIA)
+      usd_per_uom: MHHNGSP
+    planning: *utility_planning
+
+  - id: WATER
+    name: Process water (m3)
+    type: purchased
+    category: utility
+    uom: unit
+    planning: *utility_planning
+
 bom:
   - {parent: BLG-PWD, component: BLG-FERM, qty_per: rblg_kg_per_kg_product}
   - {parent: BLG-PWD, component: BAG-25KG, qty_per: bags_per_kg_powder}
@@ -168,6 +285,20 @@ bom:
   - {parent: BLG-FERM, component: KPHOS, qty_per: potassium_phosphate_kg_per_kg_rblg}
   - {parent: BLG-FERM, component: MGSULF, qty_per: magnesium_sulfate_kg_per_kg_rblg}
   - {parent: BLG-FERM, component: CACL2, qty_per: calcium_chloride_kg_per_kg_rblg}
+  - {parent: BLG-FERM, component: CSL, qty_per: csl_kg_per_kg_rblg}
+  - {parent: BLG-FERM, component: ANTIFOAM, qty_per: antifoam_kg_per_kg_rblg}
+  - {parent: BLG-FERM, component: TWEEN80, qty_per: tween80_kg_per_kg_rblg}
+  - {parent: BLG-FERM, component: SO2, qty_per: so2_kg_per_kg_rblg}
+  - {parent: BLG-FERM, component: NAOH, qty_per: naoh_kg_per_kg_rblg}
+  - {parent: BLG-FERM, component: HNO3, qty_per: hno3_kg_per_kg_rblg}
+  - {parent: BLG-FERM, component: ELECTRICITY, qty_per: ferm_kwh_per_kg_rblg}
+  - {parent: BLG-FERM, component: WATER, qty_per: ferm_water_m3_per_kg_rblg}
+  - {parent: BLG-FERM, component: NATGAS, qty_per: sip_mmbtu_per_kg_rblg, basis: mock}
+  - {parent: BLG-PWD, component: MF-MEMBRANE-SET, qty_per: mf_sets_per_kg_powder, basis: mock}
+  - {parent: BLG-PWD, component: FILTER-CLOTH-SET, qty_per: cloth_sets_per_kg_powder, basis: mock}
+  - {parent: BLG-PWD, component: ELECTRICITY, qty_per: dsp_kwh_per_kg_powder, basis: estimate}
+  - {parent: BLG-PWD, component: NATGAS, qty_per: dryer_mmbtu_per_kg_powder, basis: estimate}
+  - {parent: BLG-PWD, component: WATER, qty_per: dsp_water_m3_per_kg_powder, basis: estimate}
 
 vendors:                       # used by the Odoo demo; all FICTIONAL
   - id: v_sugar
@@ -263,7 +394,7 @@ suppliers:
     archetype: incumbent
     status: preferred
     tags: [Domestic]
-    supplies: [GLUCOSE, SUCROSE]
+    supplies: [GLUCOSE, SUCROSE, CSL, ANTIFOAM]          # a corn wet mill also sells steep liquor and corn oil
     lane: domestic
     incoterm: DAP
     risk_tier: low
@@ -282,7 +413,7 @@ suppliers:
     archetype: premium
     status: preferred
     tags: [Domestic, High quality]
-    supplies: [NH3, AMSULF, KPHOS, MGSULF, CACL2]
+    supplies: [NH3, AMSULF, KPHOS, MGSULF, CACL2, TWEEN80, SO2, NAOH, HNO3]
     lane: domestic
     incoterm: DAP
     risk_tier: low
@@ -320,7 +451,7 @@ suppliers:
     archetype: incumbent
     status: preferred
     tags: [Import, Original equipment]
-    supplies: [UFDF-MEMBRANE-SET]
+    supplies: [UFDF-MEMBRANE-SET, MF-MEMBRANE-SET, FILTER-CLOTH-SET]
     lane: import
     incoterm: DAP
     risk_tier: medium
@@ -332,7 +463,7 @@ suppliers:
     archetype: low-cost
     status: approved
     tags: [Import, Low cost]
-    supplies: [GLUCOSE, SUCROSE, NH3, AMSULF, KPHOS, MGSULF, CACL2]
+    supplies: [GLUCOSE, SUCROSE, NH3, AMSULF, KPHOS, MGSULF, CACL2, CSL, ANTIFOAM, TWEEN80, SO2, NAOH, HNO3]
     lane: import
     incoterm: FOB
     risk_tier: high
@@ -351,7 +482,7 @@ suppliers:
     archetype: express
     status: approved
     tags: [Domestic, Fast delivery]
-    supplies: [GLUCOSE, SUCROSE, NH3, AMSULF, KPHOS, MGSULF, CACL2, BAG-25KG]
+    supplies: [GLUCOSE, SUCROSE, NH3, AMSULF, KPHOS, MGSULF, CACL2, BAG-25KG, ANTIFOAM, TWEEN80, SO2, NAOH, HNO3]
     lane: domestic
     incoterm: DDP
     risk_tier: low
@@ -370,11 +501,48 @@ suppliers:
     archetype: low-cost
     status: approved
     tags: [Import, Low cost]
-    supplies: [UFDF-MEMBRANE-SET]
+    supplies: [UFDF-MEMBRANE-SET, MF-MEMBRANE-SET, FILTER-CLOTH-SET]
     lane: import
     incoterm: FOB
     risk_tier: high
     quote: *q_low_cost
+
+  # utilities: one regulated supplier each, so no competitive bid (ADR 0021)
+  - id: s_power
+    name: "Regional Power Utility"
+    fictional: true
+    archetype: incumbent
+    status: preferred
+    tags: [Utility, Domestic]
+    supplies: [ELECTRICITY]
+    lane: domestic
+    incoterm: DAP
+    risk_tier: low
+    quote: *q_incumbent
+
+  - id: s_gas
+    name: "Natural Gas Utility"
+    fictional: true
+    archetype: incumbent
+    status: preferred
+    tags: [Utility, Domestic]
+    supplies: [NATGAS]
+    lane: domestic
+    incoterm: DAP
+    risk_tier: low
+    quote: *q_incumbent
+
+  - id: s_water
+    name: "Municipal Water Utility"
+    fictional: true
+    archetype: incumbent
+    status: preferred
+    tags: [Utility, Domestic]
+    supplies: [WATER]
+    lane: domestic
+    incoterm: DAP
+    risk_tier: low
+    quote: *q_incumbent
 
 sourcing:
   weights:                     # RFQ award weights; must sum to 1 (ADR 0013)
@@ -402,6 +570,17 @@ sourcing:
       CACL2: mock_base_cacl2
       BAG-25KG: mock_base_bag25
       UFDF-MEMBRANE-SET: mock_base_membrane_set
+      CSL: mock_base_csl
+      ANTIFOAM: mock_base_antifoam
+      TWEEN80: mock_base_tween80
+      SO2: mock_base_so2
+      NAOH: mock_base_naoh
+      HNO3: mock_base_hno3
+      MF-MEMBRANE-SET: mock_base_mf_membrane_set
+      FILTER-CLOTH-SET: mock_base_filter_cloth_set
+      ELECTRICITY: mock_base_electricity
+      NATGAS: mock_base_natgas
+      WATER: mock_base_water
     # the mock bases move with a cited US producer price index (BLS, via FRED):
     # price(month) = mock base x index(month) / index(index_base). Level mock, movement real.
     index_base: "2026-01-01"
@@ -413,6 +592,15 @@ sourcing:
       CACL2: PCU325180325180
       BAG-25KG: PCU322220322220          # PPI: paper bag and coated/treated paper manufacturing
       UFDF-MEMBRANE-SET: PCU326199326199 # PPI: all other plastics products (proxy for PES membranes)
+      CSL: PMAIZMTUSDM                   # corn price (IMF): steep liquor and corn oil are corn by-products
+      ANTIFOAM: PMAIZMTUSDM
+      TWEEN80: WPU0614                   # PPI: basic organic chemicals
+      SO2: PCU325180325180
+      NAOH: PCU325180325180
+      HNO3: PCU325311325311
+      MF-MEMBRANE-SET: PCU326199326199
+      FILTER-CLOTH-SET: PCU326199326199
+      ELECTRICITY: PCU22112222112243     # PPI: industrial electric power
   order_lots:                  # minimums and kanban quantities round up to whole lots
     GLUCOSE: mock_lot_bulk_tanker_kg
     SUCROSE: mock_lot_bulk_tanker_kg

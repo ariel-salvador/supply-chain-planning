@@ -46,6 +46,8 @@ for _sid, _title in {
     "PCU325180325180": "PPI by Industry: Other Basic Inorganic Chemical Manufacturing",
     "PCU322220322220": "PPI by Industry: Paper Bag and Coated and Treated Paper Manufacturing",
     "PCU326199326199": "PPI by Industry: All Other Plastics Product Manufacturing",
+    "WPU0614": "PPI by Commodity: Basic Organic Chemicals",
+    "PCU22112222112243": "PPI by Industry: Electric Power Distribution: Industrial Electric Power",
 }.items():
     DATASETS[_sid] = {
         "title": _title,
@@ -56,6 +58,17 @@ for _sid, _title in {
         "license": "U.S. government work (public domain); FRED requests citation",
         "commit_ok": False,   # kept with the other downloads; fetched on demand
     }
+
+
+DATASETS["MHHNGSP"] = {
+    "title": "Henry Hub Natural Gas Spot Price",
+    "units": "U.S. dollars per million Btu, monthly, not seasonally adjusted",
+    "provider": "U.S. Energy Information Administration (via FRED)",
+    "url": fred.CSV_URL.format(series="MHHNGSP"),
+    "page": fred.SERIES_URL.format(series="MHHNGSP"),
+    "license": "U.S. government work (public domain); FRED requests citation",
+    "commit_ok": False,
+}
 
 
 def main() -> int:
