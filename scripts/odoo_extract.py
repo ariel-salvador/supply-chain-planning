@@ -21,9 +21,10 @@ Tables
 - ``fact_stock_moves``: every done stock move, signed for on-hand (+ into an internal
   location, - out of one) and typed (receipt, delivery, production, consumption,
   scrap/adjustment): weekly inventory, turns and days of supply are built from it
-- ``fact_forecast``, ``dim_standard_cost``, ``dim_price_list``: from the engine's history ledger
+- ``fact_forecast``, ``dim_standard_cost``, ``dim_price_list``, ``fact_capacity``: from the engine's history ledger
   (``outputs/history/``, written by ``scripts/odoo_history.py``) when present. Odoo
   Community holds neither a statistical forecast nor a cost history
+- ``dim_target``: dashboard KPI targets, the registry's ``mock_target_*`` rows
 - ``meta``: when, from which database, row counts
 
 Every document row says who made it: ``created_by`` = ``script`` (pps-bot or a
@@ -277,7 +278,7 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
 
     if not demo:
         for name, src in (("fact_forecast", "forecast.csv"), ("dim_standard_cost", "standards.csv"),
-                          ("dim_price_list", "price_list.csv")):
+                          ("dim_price_list", "price_list.csv"), ("fact_capacity", "capacity.csv")):
             path = LEDGER / src
             if path.exists():
                 df = pd.read_csv(path)
@@ -285,7 +286,16 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
                     if col in df:
                         df[col] = pd.to_datetime(df[col])
                 t[name] = df.assign(source="engine (mock)")
+        t["dim_target"] = kpi_targets(ROOT / "knowledge" / "assumptions.csv")
     return t
+
+
+def kpi_targets(registry: Path) -> pd.DataFrame:
+    """Dashboard KPI targets: the registry's ``mock_target_*`` rows (mock, labelled)."""
+    reg = pd.read_csv(registry)
+    rows = reg[reg["id"].str.startswith("mock_target_")]
+    return pd.DataFrame({"kpi": rows["id"].str.replace("mock_target_", "", regex=False), "target": rows["value"],
+                         "unit": rows["unit"], "description": rows["name"], "status": rows["status"]})
 
 
 def write(tables: Dict[str, pd.DataFrame], db: str, outdir: Path) -> Path:

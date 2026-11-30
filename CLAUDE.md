@@ -10,6 +10,9 @@ process parameters are cited, and demand is mock. This repo will be **public**.
 1. `docs/status.md`: handoff. Current milestone, next steps, open questions. **Always first.**
 2. `INDEX.md`: map of every doc and note.
 3. `knowledge/topics/*`, then `knowledge/notes/*`, then original sources.
+4. **Dashboard work:** read `knowledge/topics/supply-chain-kpis-and-dashboards.md` and
+   `docs/dashboard/kpi-catalog.md` first; label each element's analytics type, show KPI
+   definitions, and update the catalog's status column when you build something.
 
 ## House rules
 

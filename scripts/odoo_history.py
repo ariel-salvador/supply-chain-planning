@@ -382,6 +382,9 @@ def write_ledger(hist, outdir: Path) -> None:
     k.to_csv(outdir / "kpis.csv", index=False)
     hist.flows.to_csv(outdir / "flows.csv", index=False)
     hist.events.to_csv(outdir / "events.csv", index=False)
+    batch_kg = float(hist.production.loc[hist.production["product"] != "BLG-FERM", "qty"].iloc[0])
+    k[["week", "batch_capacity"]].assign(powder_capacity_kg=k["batch_capacity"] * batch_kg) \
+        .to_csv(outdir / "capacity.csv", index=False)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -390,10 +393,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--target", choices=("live", "rehearsal"), required=True)
     ap.add_argument("--until", help="last date to write (YYYY-MM-DD); later steps wait for the next run")
     ap.add_argument("--plan-only", action="store_true")
+    ap.add_argument("--ledger-only", action="store_true", help="write outputs/history/*.csv and stop (no Odoo)")
     args = ap.parse_args(argv)
 
     cfg, hist = build(args.config)
     write_ledger(hist, LEDGER)
+    if args.ledger_only:
+        print(f"ledger written to {LEDGER.relative_to(ROOT)}")
+        return 0
     acts = actions(hist)
     if args.until:
         acts = [a for a in acts if a.when <= pd.Timestamp(args.until) + pd.Timedelta(days=1)]

@@ -1,96 +1,146 @@
 ---
-title: Supply chain fundamentals
+title: S&OP summary
 ---
 
 <!--
-MVP (iteration 1). Reads the read-only marts of the live ERP (pps_live), built by
-`make dashboard-extract`. Data dictionary: docs/dashboard/marts.md.
+Section 1 of 6 (Overview). Design: docs/dashboard/kpi-catalog.md, knowledge/topics/supply-chain-kpis-and-dashboards.md.
+Each visual carries its analytics type: Descriptive (what happened), Diagnostic (why),
+Predictive (what will happen), Prescriptive (what to do).
 -->
 
-```sql kpis
-select * from pps.kpis
+```sql m
+select * from pps.sop_monthly
 ```
 
-```sql fg
-select * from pps.fg_weekly
+```sql targets
+select kpi, target from pps.targets
 ```
 
-```sql demand
-select * from pps.demand_monthly
+```sql tiles
+with last12 as (select * from ${m} order by month desc limit 12),
+     latest as (select * from ${m} order by month desc limit 1),
+     t as (select * from ${targets})
+select
+    (select otif_ttm from pps.kpis)                                          as otif,
+    (select target from t where kpi = 'otif')                                as otif_target,
+    1 - (select sum(abs_error_kg) / sum(ordered_kg) from last12)             as forecast_accuracy,
+    (select target from t where kpi = 'forecast_accuracy')                   as forecast_accuracy_target,
+    1 - (select sum(cogs_usd) / sum(revenue_usd) from last12)                as gross_margin,
+    (select target from t where kpi = 'gross_margin')                        as gross_margin_target,
+    (select dio from latest)                                                 as dio,
+    (select target from t where kpi = 'dio_days')                            as dio_target,
+    (select cash_to_cash from latest)                                        as cash_to_cash,
+    (select target from t where kpi = 'cash_to_cash_days')                   as cash_to_cash_target,
+    (select month from latest)                                               as latest_month
 ```
 
-```sql accuracy
-select avg(abs(forecast_error_pct)) as mape,
-       avg(forecast_error_pct)      as bias
-from ${demand}
+```sql tiles_gap
+select *,
+       otif - otif_target                           as otif_gap,
+       forecast_accuracy - forecast_accuracy_target as forecast_accuracy_gap,
+       gross_margin - gross_margin_target           as gross_margin_gap,
+       dio - dio_target                             as dio_gap,
+       cash_to_cash - cash_to_cash_target           as cash_to_cash_gap
+from ${tiles}
 ```
 
-```sql wos
-select week, weeks_of_supply from ${fg} where weeks_of_supply is not null order by week
+```sql trend
+select month, otif, gross_margin_pct, dio, cash_to_cash, forecast_accuracy,
+       (select target from ${targets} where kpi = 'otif')              as otif_target,
+       (select target from ${targets} where kpi = 'gross_margin')      as gm_target,
+       (select target from ${targets} where kpi = 'dio_days')          as dio_target
+from ${m} order by month
 ```
 
-```sql turns
--- finished-goods turns, trailing 52 weeks: kg shipped / average kg on hand
-select sum(shipped_kg) / avg(on_hand_kg) as fg_turns,
-       avg(weeks_of_supply)              as avg_weeks_of_supply
-from (select * from ${fg} order by week desc limit 52)
+```sql volume
+select month, ordered_kg as customer_orders, produced_kg as powder_produced, capacity_kg as plant_capacity
+from ${m} order by month
 ```
 
-A **mock** precision-fermentation plant making whey protein powder. Three years of
-weekly operations recorded in an Odoo ERP. Data as of
-**<Value data={kpis} column=data_as_of fmt=longdate />** (ERP database <Value data={kpis} column=source_database />).
-
-<BigValue data={kpis} value=revenue_ttm_usd title="Revenue, last 12 months" fmt=usd1m />
-<BigValue data={kpis} value=otif_ttm title="Customer OTIF, last 12 months" fmt=pct1 />
-<BigValue data={accuracy} value=mape title="Forecast error (monthly MAPE)" fmt=pct1 />
-<BigValue data={turns} value=fg_turns title="Finished-goods turns, last 52 weeks" fmt=num1 />
-<BigValue data={wos} value=weeks_of_supply sparkline=week title="Weeks of supply (latest)" fmt=num1 />
-
-**Explore:** [Customer service](/service) · [Purchasing](/purchasing) ·
-[Inventory](/inventory) · [Finance](/finance)
-
-## Is supply keeping up with demand?
-
-Customer orders by month against the statistical forecast the plant planned on.
-About one order in 25 ships a week late: rush orders placed inside the lead time, and
-shipments held for a carrier or quality release. Forecast bias: **<Value data={accuracy} column=bias fmt=pct1 />**
-(positive = demand above forecast).
-
-```sql demand_chart
-select month, ordered_kg as customer_orders, forecast_kg as forecast from ${demand}
+```sql exceptions
+select * from pps.exceptions
 ```
+
+```sql late_orders
+select outcome, count(*) as orders from pps.service_monthly where not on_time group by 1 order by 2 desc
+```
+
+A **mock** precision-fermentation plant run in an Odoo ERP · data to the end of <Value data={tiles} column=latest_month fmt='mmmm yyyy' />
+
+## Are we serving customers profitably without tying up too much cash?
+
+<small>Descriptive · last 12 months, or the latest month for inventory and cash · gap to target: green = better, red = worse</small>
+
+<BigValue data={tiles_gap} value=otif title="Customer on time in full" fmt=pct1 comparison=otif_gap comparisonTitle="vs target" comparisonFmt=pct1 />
+<BigValue data={tiles_gap} value=forecast_accuracy title="Forecast accuracy" fmt=pct1 comparison=forecast_accuracy_gap comparisonTitle="vs target" comparisonFmt=pct1 />
+<BigValue data={tiles_gap} value=gross_margin title="Gross margin" fmt=pct1 comparison=gross_margin_gap comparisonTitle="vs target" comparisonFmt=pct1 />
+<BigValue data={tiles_gap} value=dio title="Days of inventory" fmt=num1 comparison=dio_gap comparisonTitle="vs target" comparisonFmt=num1 downIsGood=true />
+<BigValue data={tiles_gap} value=cash_to_cash title="Cash-to-cash days" fmt=num1 comparison=cash_to_cash_gap comparisonTitle="vs target" comparisonFmt=num1 downIsGood=true />
+
+## Service, inventory and margin: are we trading one for another?
+
+<small>Descriptive · Diagnostic · monthly, dashed line = target</small>
+
+<Grid cols=3>
+    <LineChart data={trend} x=month y=otif yFmt=pct0 yMin=0.6 title="On time in full" colorPalette={['#236aa4']}>
+        <ReferenceLine data={trend.slice(0, 1)} y=otif_target color=warning lineType=dashed />
+    </LineChart>
+    <LineChart data={trend} x=month y=dio yFmt=num0 yMin=0 title="Days of inventory" colorPalette={['#45a1bf']}>
+        <ReferenceLine data={trend.slice(0, 1)} y=dio_target color=warning lineType=dashed />
+    </LineChart>
+    <LineChart data={trend} x=month y=gross_margin_pct yFmt=pct0 yMin=0.2 title="Gross margin" colorPalette={['#e8590c']}>
+        <ReferenceLine data={trend.slice(0, 1)} y=gm_target color=warning lineType=dashed />
+    </LineChart>
+</Grid>
+
+## Do demand, production and capacity line up?
+
+<small>Descriptive · history; the forward 24-month plan (Predictive) is the next iteration</small>
 
 <LineChart
-    data={demand_chart}
+    data={volume}
     x=month
-    y={['customer_orders', 'forecast']}
-    colorPalette={['#236aa4', '#e8590c']}
+    y={['customer_orders', 'powder_produced', 'plant_capacity']}
     yFmt=num0
-    yAxisTitle="kg of powder"
-    title="Monthly customer orders vs forecast"
->
-    <ReferenceArea xMin='2026-05-01' xMax='2026-06-30' label="Unforecast launch volume" color=warning/>
-</LineChart>
+    yAxisTitle="kg of powder per month"
+    colorPalette={['#236aa4', '#45a1bf', '#8dacbf']}
+    title="Monthly demand, production and capacity"
+/>
 
-## Is inventory where it should be?
+## What needs a decision now?
 
-Finished-goods powder on hand at each week's end, against the safety stock set in the
-ERP's reorder rule. The weekly saw-tooth is batch production: whole batches of about 13.6 tonnes of powder
-arrive, then ship out over the week. Forward weeks of supply (on hand ÷ the next four
-weeks' forecast) averaged **<Value data={turns} column=avg_weeks_of_supply fmt=num1 /> weeks**
-over the last 52 weeks.
+<small>Prescriptive · open exceptions at the end of the history, by value at stake; each owned by a section</small>
 
-<AreaChart
-    data={fg}
-    x=week
-    y=on_hand_kg
-    yFmt=num0
-    yAxisTitle="kg on hand"
-    title="Finished-goods inventory vs safety stock"
->
-    <ReferenceLine data={fg.slice(0, 1)} y=safety_stock_kg label="Safety stock (reorder rule)" color=negative/>
-    <ReferenceArea xMin='2025-03-10' xMax='2025-03-23' label="Contaminated batch" color=negative/>
-</AreaChart>
+<DataTable data={exceptions}>
+    <Column id=section title="Owner" />
+    <Column id=exception title="Exception" />
+    <Column id=action title="Recommended action" />
+    <Column id=value_usd title="Value at stake" fmt=usd0k />
+</DataTable>
+
+<Details title="Definitions and targets">
+
+- **On time in full:** share of customer orders delivered in or before the promised week.
+  Every order ships whole, so "in full" always holds. Over three years the late orders were:
+  <Value data={late_orders} column=outcome row=0 /> (<Value data={late_orders} column=orders row=0 />),
+  <Value data={late_orders} column=outcome row=1 /> (<Value data={late_orders} column=orders row=1 />).
+- **Forecast accuracy:** 1 − weighted absolute error, i.e. 1 − Σ|orders − forecast| ÷ Σ orders,
+  by month.
+- **Gross margin:** revenue minus cost of goods sold at standard cost (materials plus plant
+  conversion), over revenue.
+- **Days of inventory:** month-end inventory at standard cost ÷ cost of goods sold per day
+  (trailing 3 months).
+- **Cash-to-cash:** days of inventory + days of receivables − days of payables. Payables
+  hold only material bills (plant conversion costs are not billed in the ERP), so days
+  payable uses material purchases per day. For context, the 1,000 largest US public
+  non-financial companies averaged 37 days in fiscal 2024
+  ([Hackett Group 2025 survey](https://www.thehackettgroup.com/2025-working-capital-survey-payables-rebound-receivables-inventory-lag/)) [source].
+- **Targets** are set from the plant's own capability, as recommended practice, and are
+  mock assumptions in the project's registry (`mock_target_*`).
+- **Exceptions** come from Odoo's replenishment view (projected below the reorder point),
+  overdue purchase and sales orders, and a forecast tracking signal outside ±4.
+
+</Details>
 
 ---
 

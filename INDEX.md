@@ -47,6 +47,9 @@ One line per doc: what it is, and when to read it. Start with `docs/status.md`.
 - `knowledge/notes/odoo-19-community-scope.md`: Odoo 19 Community vs Enterprise modules, JSON-2 API, image pins. Read before Odoo work.
 - `knowledge/notes/usda-dme1-dairy-powder-packaging.md`: 25 kg multiwall bag spec (analog dairy powder).
 - `knowledge/notes/epa-ap42-corn-wet-milling.md`: corn → starch yield.
+- `knowledge/topics/supply-chain-kpis-and-dashboards.md`: end-to-end planning KPIs, SCOR/Gartner/APQC, analytics types, dashboard design rules. **Read before changing the dashboard.**
+- `knowledge/research/`: deep-research notes and the full cited report behind it (Supply chain planning dashboards and KPIs).
+- `docs/dashboard/kpi-catalog.md`: every recommended KPI by dashboard page, analytics type, and build status (live / data ready / needs work).
 - `knowledge/notes/fred-imf-commodity-prices.md`: series, units, license, fetch quirks.
 - `knowledge/notes/bls-ppi-input-price-indices.md`: BLS producer price indices (via FRED) that move the non-commodity input prices; fit of each proxy.
 - `knowledge/notes/unit-constants.md`: lb/kg, molar masses.

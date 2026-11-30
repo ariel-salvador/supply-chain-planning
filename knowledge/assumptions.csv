@@ -163,3 +163,7 @@ mock_sup_exp_short_ship_rate,Express distributor share of deliveries short-shipp
 mock_rush_order_share,Share of customer orders placed only one week before delivery (inside the lead time),0.10,fraction,,,mock order book (history),,,low,mock,blg_whey_protein
 mock_ship_hold_rate,Share of shipments held one week (carrier no-show or quality release),0.03,fraction,,,mock outbound performance (history),,,low,mock,blg_whey_protein
 mock_event_contamination_down_weeks,Weeks a fermenter is offline for the sterility investigation after a contamination,2,week,,,mock event (history),,,low,mock,blg_whey_protein
+mock_target_otif,Dashboard target: customer on-time in-full,0.95,fraction,,,mock KPI target set from the plant's own capability (topics/supply-chain-kpis-and-dashboards),,,low,mock,blg_whey_protein
+mock_target_forecast_accuracy,Dashboard target: monthly forecast accuracy (1 - WMAPE),0.85,fraction,,,mock KPI target set from the plant's own capability,,,low,mock,blg_whey_protein
+mock_target_dio_days,Dashboard target: days of inventory on hand (maximum),25,day,,,mock KPI target set from the plant's own capability,,,low,mock,blg_whey_protein
+mock_target_cash_to_cash_days,Dashboard target: cash-to-cash cycle time (maximum),30,day,,,mock KPI target set from the plant's own capability,,,low,mock,blg_whey_protein

@@ -1,7 +1,21 @@
 ---
-sidebar_position: 2
-title: Purchasing
+sidebar_position: 4
+title: Materials planning & suppliers
 ---
+
+```sql weekly
+select * from pps.inventory_weekly
+```
+
+```sql materials
+select distinct product_code from ${weekly}
+where kanban_max > 0 and product_code not in ('BLG-PWD') order by 1
+```
+
+```sql kanban
+select week, on_hand, kanban_min, kanban_max, uom
+from ${weekly} where product_code = '${inputs.material.value}' order by week
+```
 
 ```sql lines
 select * from pps.purchase_lines
@@ -54,9 +68,39 @@ order by em.date_order
 select sum(premium_usd) as premium_usd, sum(qty_received) as kg from ${outage}
 ```
 
-What the plant buys, from whom, and how prices and suppliers performed. Seven
-suppliers: four **preferred** partners that win the business by default, and three
-**approved** backups.
+**Will we have the materials we need, and are suppliers performing?**
+
+<Details title="Planned for this section">
+
+| KPI / visual | Analytics type | Data |
+|---|---|---|
+| Material availability (clear-to-build) and items below reorder point | Predictive | partial |
+| Projected stock vs reorder point per material, first shortage date | Predictive | needs engine export |
+| Action queue: order now, expedite, push out | Prescriptive | needs engine export |
+| Supplier scorecard: on time, in full, lead-time variability, price variance | Diagnostic | live (lead-time variability next) |
+| Price variance by quarter | Diagnostic | live |
+
+</Details>
+
+## Do the kanban reorder levels fit?
+
+<small>Diagnostic · Prescriptive (the levels are the recommendation)</small>
+
+<Dropdown name=material data={materials} value=product_code defaultValue="NH3" title="Material" />
+
+<LineChart
+    data={kanban}
+    x=week
+    y=on_hand
+    yFmt=num0
+    title="On hand vs kanban levels"
+    colorPalette={['#236aa4']}
+>
+    <ReferenceLine data={kanban.slice(-1)} y=kanban_min label="Reorder at (min)" color=negative/>
+    <ReferenceLine data={kanban.slice(-1)} y=kanban_max label="Order up to (max)" color=positive/>
+</LineChart>
+
+## Suppliers
 
 <BigValue data={totals} value=spend_usd title="Spend, Jan 2024 to Nov 2026" fmt=usd1m />
 <BigValue data={totals} value=preferred_share title="Spend with preferred partners" fmt=pct1 />
@@ -64,6 +108,8 @@ suppliers: four **preferred** partners that win the business by default, and thr
 <BigValue data={totals} value=otif_pct title="Supplier on time and in full" fmt=pct1 />
 
 ## Who do we buy from, and do they deliver?
+
+<small>Diagnostic · Jan 2024 to Nov 2026</small>
 
 <DataTable data={by_supplier} rows=10>
     <Column id=supplier title="Supplier" />
@@ -75,17 +121,9 @@ suppliers: four **preferred** partners that win the business by default, and thr
     <Column id=ppv_usd title="Price variance" fmt=usd0k />
 </DataTable>
 
-The glucose mill carries most of the spend and misses about one delivery in ten. The
-packaging converter is the cheapest bag supplier but the least reliable (about four in
-five on time, some short shipments). The chemicals distributor costs more and is never
-late. That trade-off is why it is the preferred partner rather than the cheaper broadline
-distributor.
-
 ## Are we paying more or less than planned?
 
-Purchase price variance = (price paid − standard cost) × quantity received. Standard costs
-are set each January from December's market prices, so variance shows how markets moved
-during the year. Above zero = paid more than planned.
+<small>Diagnostic · by quarter</small>
 
 <BarChart
     data={ppv_quarter}
@@ -98,14 +136,9 @@ during the year. Above zero = paid more than planned.
     colorPalette={['#236aa4', '#e8590c', '#8dacbf']}
 />
 
-In 2024 corn fell after the standard was set, so glucose came in under plan. In 2026
-nitrogen chemicals rose all year with the fertilizer market (US producer price index),
-and variance turned unfavorable.
-
 ## What did the August 2025 glucose outage cost?
 
-The preferred mill could not deliver for four weeks. Production never stopped: the buyer
-placed emergency orders with the backup supplier, who delivered in a week at a premium.
+<small>Diagnostic</small>
 
 <BigValue data={outage_total} value=premium_usd title="Premium paid to the backup" fmt=usd0k />
 <BigValue data={outage_total} value=kg title="Glucose bought in the outage (kg)" fmt=num0 />
@@ -120,6 +153,9 @@ placed emergency orders with the backup supplier, who delivered in a week at a p
     <Column id=premium_usd title="Premium" fmt=usd0 />
 </DataTable>
 
-Against the yearly standard these orders even look favorable, because corn had fallen
-below the January standard. The real cost of the outage is the premium over what the
-preferred mill was charging at the time.
+<Details title="Definitions">
+
+- **Kanban reorder levels:** In November 2026 every purchased material got a two-bin **kanban**: reorder at the **min** (usage over the supplier's lead time plus safety stock at a 95% service level), order up to the **max** (min + one order lot). Odoo's Replenishment screen flags an item when stock reaches its min. The history below predates the levels, so it shows how past stock compares with them.
+- **Purchase price variance:** Purchase price variance = (price paid − standard cost) × quantity received. Standard costs are set each January from December's market prices, so variance shows how markets moved during the year. Above zero = paid more than planned.
+
+</Details>
