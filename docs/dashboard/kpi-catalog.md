@@ -17,7 +17,7 @@ Six sections in planning-chain order; the research's nine pages fold into them:
 
 | Section (page) | Catalog parts below |
 |---|---|
-| 1. S&OP summary (`index.md`) | 1, plus the customer-service outcome (7) as a tile and the exception list (9) |
+| 1. S&OP summary (`sop.md`; the landing page is `index.md`) | 1, plus the customer-service outcome (7) as a tile and the exception list (9) |
 | 2. Demand planning (`demand/`) | 2 |
 | 3. Supply planning (`supply/`) | 3: capacity, master schedule, ATP, scenarios |
 | 4. Production planning (`production/`) | 3: schedule attainment, batch outcomes, utilisation |
@@ -34,7 +34,8 @@ each drilling to the detail behind it.
 
 | Level | Page | Holds |
 |---|---|---|
-| 1 | Home: S&OP summary | ~5 outcome tiles, each linking to its section; trade-offs; exceptions |
+| 0 | Landing (`index.md`) | the case study: what this is, where each role starts, what I built, findings, how honest the data is |
+| 1 | S&OP summary (`sop.md`) | outcome tiles and one tile per section, each linking to it; trade-offs; the decision queue |
 | 2 | Section page (`<section>/index.md`) | the section template below |
 | 3 | Drill-down (`<section>/<topic>.md`) | diagnostics too detailed for the section page |
 | – | Reference | How the plant works, Analysis notes, later a case-study landing page |
