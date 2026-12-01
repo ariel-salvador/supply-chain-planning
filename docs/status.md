@@ -1,6 +1,6 @@
 # Status (handoff)
 
-_Last updated: 2026-12-01 · branch **`production-planning`** (PRs #12–#15 merged) · repo
+_Last updated: 2026-12-01 · branch **`materials-inventory`** (PRs #12–#17 merged) · repo
 **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
@@ -33,14 +33,15 @@ _Last updated: 2026-12-01 · branch **`production-planning`** (PRs #12–#15 mer
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- Production planning built on `production-planning` (ADR 0025: shop-floor variation;
-  `pps_live` rebuilt, all checks pass). Not yet published or merged.
+- Materials and Inventory reworked to the section template on `materials-inventory`
+  (buyer action queue from the forward plan; drill-downs). Not yet published or merged.
+- Visibility (2026-12-01): README opens with the dashboard link (PR #17); repo homepage
+  field set to the dashboard.
 
 ## Next 3 steps
-1. Publish Production and merge (user's OK).
-2. Rework Materials and Inventory to the section template (drill-downs: Supplier
-   scorecard, Price variance; Receivables & payables), then link the Home tiles.
-3. To-do #5 Google Sheets, #7 case-study landing page; #8 Tableau waits for the account.
+1. Publish Materials and Inventory and merge (user's OK).
+2. Home (S&OP summary) tiles linked to the sections; then to-do #7 case-study landing page.
+3. To-do #5 Google Sheets; #8 Tableau waits for the account.
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).

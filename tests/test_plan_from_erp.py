@@ -102,3 +102,26 @@ def test_pipeline_adds_volume_from_the_week_after_expected_close():
     assert full.tolist() == [2_000.0, 2_000.0, 3_000.0, 3_000.0]   # overdue deal from week 0; Dec-1 close from week 2
     assert pe.pipeline_weekly(pipe, START, 4, weighted=True).tolist() == [1_000.0, 1_000.0, 1_500.0, 1_500.0]
     assert pe.pipeline_weekly(None, START, 3, True).tolist() == [0.0, 0.0, 0.0]
+
+
+def test_material_actions_follow_the_kanban_and_the_lead_time():
+    weeks = list(pd.date_range("2026-11-23", periods=6, freq="7D"))
+    gross = {"A": np.array([10.0] * 6), "B": np.array([0, 0, 60.0, 0, 0, 0]), "C": np.array([30.0] * 6),
+             "D": np.array([1.0] * 6)}
+    rcpt = {"A": np.array([0, 0, 0, 0, 0, 0.0])}
+    on_hand = {"A": 45.0, "B": 50.0, "C": 20.0, "D": 100.0}
+    levels = {"A": (25.0, 60.0), "B": (20.0, 80.0), "C": (40.0, 90.0), "D": (5.0, 120.0)}
+    proj, acts = pe.material_actions(weeks, gross, rcpt, on_hand, levels, {"A": 1, "B": 1, "C": 2, "D": 1},
+                                     {"A": "s1"}, lot=lambda i, q: float(np.ceil(q / 5) * 5))
+    a = acts.set_index("item")
+    # A: 35, 25, 15 ... falls below min 25 in week index 2 -> order then, up to max 60 (+45 -> lot of 5)
+    assert a.loc["A", "status"] == "Order soon" and a.loc["A", "order_by"] == weeks[2]
+    assert a.loc["A", "suggested_qty"] == 45.0 and a.loc["A", "supplier"] == "s1"
+    # B: one batch takes it from 50 to -10 in week 2; above the min until then, so order by
+    # the lead time before the shortage (week 1), not when it crosses the min (week 2)
+    assert a.loc["B", "order_by"] == weeks[1] and a.loc["B", "first_shortage"] == weeks[2]
+    # C: below its min already, and short in week 0, inside its 2-week lead time -> expedite
+    assert a.loc["C", "status"] == "Expedite"
+    assert a.loc["D", "status"] == "Covered" and pd.isna(a.loc["D", "first_shortage"])
+    assert list(acts["status"]) == sorted(acts["status"], key=["Expedite", "Order now", "Order soon", "Covered"].index)
+    assert len(proj) == 4 * 6 and proj[proj["item"] == "A"]["projected_on_hand"].iloc[0] == 35.0

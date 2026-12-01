@@ -108,10 +108,10 @@ pages: `demand/accuracy` and `demand/pipeline`.
 
 | KPI / element | Type | Status | Data / note |
 |---|---|---|---|
-| Projected on hand vs safety stock / kanban min, first shortage date | P | 🟡 | Odoo forecast in `fact_reorder`; engine MRP projected balance for horizon |
-| Clear-to-build % next N weeks | P | 🟡 | engine MRP gross requirements vs projected stock |
-| MRP exception queue (reschedule in / out, cancel, release now) | Rx | 🟡 | engine MRP has planned orders; action messages to derive |
-| Kanban min / max vs actual | Dg | ✅ | Inventory page |
+| Projected on hand vs kanban min, first shortage date, cover vs lead time | P | ✅ | `plan_material_projection` / `plan_material_actions` (ADR 0024), Materials page |
+| Covered by open orders, next 4 weeks (clear-to-build proxy) | P | ✅ | `plan_material_actions`, Materials page |
+| Buyer action queue (expedite, order now, order soon; order-by date, suggested qty) | Rx | ✅ | `plan_material_actions`, Materials page; reschedule in/out later |
+| Kanban min / max vs actual | Dg | ✅ | Materials › Supplier scorecard |
 | Inventory record / BOM accuracy | D | 🔴 | no cycle counts in the mock |
 
 ## 5. Inventory (inventory planner, weekly)
@@ -120,7 +120,7 @@ pages: `demand/accuracy` and `demand/pipeline`.
 |---|---|---|---|
 | Value and mix (raw / WIP / FG) | D | ✅ | Inventory page |
 | Turns and weeks of supply by material | D | ✅ | Inventory page |
-| Health stratification (below SS, healthy, excess) | Dg | 🟢 | weekly on hand vs kanban min / max |
+| Health stratification (below SS, healthy, excess) | Dg | ✅ | latest on hand vs kanban levels, Inventory page |
 | Carrying cost at a stated rate | D | 🟢 | `mock_carrying_cost_rate` (20%) × value |
 | Recommended safety stock and order quantity | Rx | ✅ | kanban levels from `supplier_perf.reorder_levels` |
 | Aging / E&O | Dg | 🔴 | no lots or expiry modelled |
@@ -129,11 +129,11 @@ pages: `demand/accuracy` and `demand/pipeline`.
 
 | KPI / element | Type | Status | Data / note |
 |---|---|---|---|
-| Supplier on time / in full | D | ✅ | Purchasing page |
-| Spend by supplier, preferred share | D | ✅ | Purchasing page |
-| PPV vs standard by quarter and material | Dg | ✅ | Purchasing page |
-| Outage premium | Dg | ✅ | Purchasing page |
-| Lead time actual vs quoted, variability | Dg | 🟢 | `purchase_lines` dates |
+| Supplier on time / in full | D | ✅ | Materials page + Supplier scorecard |
+| Spend by supplier, preferred share | D | ✅ | Materials › Supplier scorecard |
+| PPV vs standard by quarter and material | Dg | ✅ | Materials page + Price variance |
+| Outage premium | Dg | ✅ | Materials › Price variance |
+| Lead time actual vs quoted (days late when late) | Dg | ✅ | Materials › Supplier scorecard; variability later |
 | Weighted supplier score, segmentation, single-source flag | Dg | 🟡 | engine scorecard / strategy outputs; tags in `dim_partner` |
 | Open PO exceptions (late, at risk) | P, Rx | 🟢 | open POs past their promised date |
 | Supplier risk and dual-source recommendation | Rx | 🟡 | engine `strategy` output; needs export |
@@ -155,8 +155,8 @@ pages: `demand/accuracy` and `demand/pipeline`.
 | KPI / element | Type | Status | Data / note |
 |---|---|---|---|
 | Gross margin by quarter, list vs paid vs standard | D | ✅ | Finance page |
-| Receivables by age | Dg | ✅ | Finance page |
-| Cash-to-cash bridge (DIO, DSO, DPO) | Dg | 🟢 | see page 1 |
+| Receivables and payables by age | Dg | ✅ | Inventory › Receivables & payables |
+| Cash-to-cash and its parts (DIO, DSO, DPO) | Dg | ✅ | Inventory page + Receivables & payables |
 | Margin bridge from standard (PPV, yield / scrap, volume) | Dg | 🟡 | PPV ✅, scrap cost 🟢, volume variance needs a budget volume |
 | Projected working capital from the plan | P | 🟡 | engine plan; needs export |
 | Cost to serve by customer | Dg | 🔴 | no freight / service costs modelled |

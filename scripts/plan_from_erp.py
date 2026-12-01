@@ -18,7 +18,9 @@ DuckDB tables), so the dashboard reads ERP actuals and the forward plan side by 
 Tables written: ``plan_sop`` (monthly), ``plan_mps`` (weekly, with zone and ATP),
 ``plan_rccp`` (weekly load vs capacity, before and after leveling), ``plan_mrp`` (item x
 week x row), ``plan_messages`` (planner exceptions), ``plan_scenarios`` (monthly S&OP per
-scenario) and ``plan_meta``.
+scenario), ``plan_material_projection`` and ``plan_material_actions`` (the buyer's view:
+each purchased material projected from stock and open orders against its kanban reorder
+level, with an order-by date) and ``plan_meta``.
 
 Scenarios (same position, one change each): the ERP plan; plus the open new-business
 pipeline weighted by stage; plus every open deal; one more fermenter. An open deal adds its
@@ -126,6 +128,59 @@ def scenarios(cfg, state: PlanState, pipeline: Optional[pd.DataFrame]) -> pd.Dat
     return pd.concat(frames, ignore_index=True)
 
 
+def material_actions(weeks: Sequence[pd.Timestamp], gross: Dict[str, np.ndarray], receipts: Dict[str, np.ndarray],
+                     on_hand: Dict[str, float], levels: Dict[str, tuple], lead: Dict[str, int],
+                     supplier: Dict[str, str], lot=None) -> tuple:
+    """Kanban view of each purchased material over the plan (ADR 0024). Pure (tested).
+
+    Projected stock with no new orders = on hand + open receipts - planned requirements.
+    The kanban says order when stock reaches its min (the min already covers lead-time
+    usage plus safety stock), up to its max; and no later than the supplier's lead time
+    before stock would run out (batch usage can take stock from above the min to empty in
+    one week). If it runs out before an order placed now could arrive, expedite.
+    Returns (weekly projection rows, one action row per material).
+    """
+    rows, acts = [], []
+    for item in sorted(gross):
+        mn, mx = levels.get(item, (0.0, 0.0))
+        proj = on_hand.get(item, 0.0) + np.cumsum(receipts.get(item, np.zeros(len(weeks))) - gross[item])
+        rows += [{"item": item, "week": w, "projected_on_hand": float(v), "kanban_min": mn, "kanban_max": mx}
+                 for w, v in zip(weeks, proj)]
+        below = [t for t, v in enumerate(proj) if v < mn - 1e-9]
+        short = [t for t, v in enumerate(proj) if v < -1e-9]
+        L = int(lead.get(item, 1))
+        t_order = below[0] if below else None
+        t_short = short[0] if short else None
+        if t_short is not None:                     # an order must also land before stock runs out
+            latest = max(t_short - L, 0)
+            t_order = latest if t_order is None else min(t_order, latest)
+        if on_hand.get(item, 0.0) < mn - 1e-9:
+            t_order = 0
+        qty = 0.0
+        if t_order is not None:
+            qty = max(mx - float(proj[t_order]), 0.0)
+            qty = lot(item, qty) if lot else qty
+        if t_short is not None and t_short < L:
+            status, action = "Expedite", f"Runs out in week {t_short + 1}, inside the {L}-week lead time: expedite or buy from the runner-up"
+        elif t_order is not None and t_order == 0:
+            status, action = "Order now", "At or below its reorder level: place the order this week"
+        elif t_order is not None and t_order < 4:
+            status, action = "Order soon", f"Reaches its reorder level in {t_order} week(s)"
+        else:
+            status, action = "Covered", "Stock and open orders cover the next four weeks"
+        weekly_use = float(np.mean(gross[item][:13])) if len(gross[item]) else 0.0
+        acts.append({"item": item, "status": status, "action": action, "supplier": supplier.get(item, ""),
+                     "lead_time_weeks": L, "on_hand": on_hand.get(item, 0.0), "kanban_min": mn, "kanban_max": mx,
+                     "order_by": weeks[t_order] if t_order is not None else pd.NaT,
+                     "first_shortage": weeks[t_short] if t_short is not None else pd.NaT,
+                     "suggested_qty": qty, "weeks_of_cover": on_hand.get(item, 0.0) / weekly_use if weekly_use else None})
+    order = {"Expedite": 0, "Order now": 1, "Order soon": 2, "Covered": 3}
+    actions = pd.DataFrame(acts)
+    if not actions.empty:
+        actions = actions.sort_values(by=["status", "item"], key=lambda c: c.map(order) if c.name == "status" else c)
+    return pd.DataFrame(rows), actions.reset_index(drop=True)
+
+
 def monday(label: str) -> pd.Timestamp:
     return pd.Timestamp(str(label).split("/")[0])
 
@@ -179,7 +234,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     db = folder / "pps.duckdb"
     if not db.exists():
         raise SystemExit(f"{db} not found: run `make dashboard-extract` first")
-    names = ["fact_forecast", "fact_forecast_plan", "fact_sales", "fact_stock", "fact_purchases", "fact_pipeline"]
+    names = ["fact_forecast", "fact_forecast_plan", "fact_sales", "fact_stock", "fact_purchases", "fact_pipeline",
+             "fact_reorder"]
     with duckdb.connect(str(db), read_only=True) as con:
         have = set(con.execute("select table_name from information_schema.tables").df()["table_name"])
         missing = [n for n in names if n not in have]
@@ -192,6 +248,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     res = run(cfg, state=state, offline=True)
     out = plan_tables(res, state)
     out["plan_scenarios"] = scenarios(cfg, state, tables.get("fact_pipeline"))
+
+    # the buyer's view: purchased, stocked materials against their ERP kanban levels
+    from ppsim import sourcing as src
+    labels = list(res.mrp[cfg.demand.item].table.columns)
+    weeks = [monday(c) for c in labels]
+    bought = [i for i in res.mrp if cfg.items[i].type == "purchased" and cfg.items[i].category != "utility"]
+    gross = {i: res.mrp[i].table.loc["gross_requirements"].to_numpy(dtype=float) for i in bought}
+    rcpt = {i: res.mrp[i].table.loc["scheduled_receipts"].to_numpy(dtype=float) for i in bought}
+    reo = tables["fact_reorder"].set_index("product_code")
+    levels = {i: (float(reo.loc[i, "product_min_qty"]), float(reo.loc[i, "product_max_qty"])) for i in bought if i in reo.index}
+    aw = res.awards if res.awards is not None else pd.DataFrame()
+    proj, acts = material_actions(weeks, gross, rcpt, state.on_hand, levels,
+                                  {i: aw.loc[i, "awarded_lead_time_weeks"] for i in bought if i in aw.index},
+                                  {i: aw.loc[i, "awarded_name"] for i in bought if i in aw.index},
+                                  lot=lambda i, q: src.buyable(cfg, i, q))
+    acts["uom"] = [cfg.items[i].uom for i in acts["item"]]
+    out["plan_material_projection"], out["plan_material_actions"] = proj, acts
     with duckdb.connect(str(db)) as con:
         for name, df in out.items():
             df.to_csv(folder / f"{name}.csv", index=False)

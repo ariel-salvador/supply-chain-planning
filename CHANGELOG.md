@@ -4,6 +4,14 @@ How the project grew, one entry per merged milestone. Work before 2026-11-24 hap
 a private repository; its commits carried over unchanged (same dates and messages), and
 these entries summarise the pull requests that merged them.
 
+## 2026-12-01: Materials and Inventory sections on the section template; README link
+- Materials: buyer's action queue from the forward plan against the ERP kanban levels
+  (order-by dates, suggested quantities, expedite), weeks of cover vs lead time, supplier
+  on time in full, price variance; drill-downs Supplier scorecard and Price variance.
+- Inventory: value by category, finished stock vs safety stock, stock health by material,
+  cash-to-cash; drill-down Receivables & payables (with payables aging).
+- README opens with the live dashboard link; the repo's homepage field points to it.
+
 ## 2026-12-01: Production planning section; shop-floor variation
 - The history now has batch yield spread, short batches with causes, variable cycle
   times, late starts with reasons and a yearly August shutdown with stock built ahead;
