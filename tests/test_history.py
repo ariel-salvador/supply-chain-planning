@@ -57,7 +57,7 @@ def test_whole_batches_within_fermenter_capacity(case):
     assert cap == 3 and math.isclose(rate, 3 * 168 * 0.96 / 144)     # 3 reactors, 96% uptime, 144 h cycle
     assert hist.kpis["batches_started"].max() <= cap
     ferm = hist.production[hist.production["product"] == "BLG-FERM"]
-    assert (ferm["qty"] == 12000.0).all()
+    assert (ferm["standard_qty"] == 12000.0).all()                      # whole batches, actual yield varies
 
 
 def test_demand_grows_into_the_plan_base(case):
@@ -243,3 +243,56 @@ def test_funnel_config_is_validated(tmp_path):
         p.write_text(yaml.safe_dump(raw, sort_keys=False))
         with pytest.raises(ConfigError, match=msg):
             load_config(p)
+
+
+def test_shop_floor_yields_and_short_batches(case):
+    cfg, _, _, hist = case
+    pv = cfg.history.production
+    ferm = hist.production[hist.production["product"] == "BLG-FERM"]
+    y = ferm["qty"] / ferm["standard_qty"]
+    short = ferm["issue"].isin(pv.short_causes)
+    assert short.any() and y[short].between(pv.short_yield_low - 1e-6, pv.short_yield_high + 1e-6).all()
+    normal = ~short & (ferm["issue"] == "")
+    assert y[normal].between(0.9, 1.1).all() and abs(y[normal].mean() - 1) < 0.02
+    assert (ferm.loc[ferm["scrapped"], "issue"] == "Contamination").all()
+    hours = (ferm["date_finished"] - ferm["date_start"]).dt.total_seconds() / 3600
+    assert hours.between(0.85 * pv.ferm_hours - 0.1, 1.15 * pv.ferm_hours + 0.1).all() and hours.std() > 1
+
+
+def test_downstream_converts_what_each_batch_yielded(case):
+    _, _, _, hist = case
+    p = hist.production
+    ferm = p[p["product"] == "BLG-FERM"].set_index("batch")
+    pwd = p[p["product"] == "BLG-PWD"].set_index("batch")
+    both = pwd.index.intersection(ferm.index)
+    ratio = pwd.loc[both, "qty"] / ferm.loc[both, "qty"]
+    assert np.allclose(ratio, 13636.3636 / 12000.0, rtol=1e-4)          # cited yield of powder per kg broth
+    assert all(abs(pwd.loc[b, "consumes"]["BLG-FERM"] - ferm.loc[b, "qty"]) < 1e-6 for b in both)
+
+
+def test_late_starts_slip_a_week_with_a_reason(case):
+    cfg, _, _, hist = case
+    ferm = hist.production[hist.production["product"] == "BLG-FERM"]
+    late = ferm[ferm["late_reason"] != ""]
+    assert len(late) > 0 and late["late_reason"].isin(cfg.history.production.late_causes + ("Raw material short",)).all()
+    assert ((late["date_start"] - late["planned_start"]).dt.days >= 7).all()
+    on_time = ferm[ferm["late_reason"] == ""]
+    assert (on_time["date_start"] == on_time["planned_start"]).all()
+    k = hist.kpis
+    assert 0.9 < k["batches_on_plan"].sum() / k["batches_new_plan"].sum() < 1.0
+
+
+def test_maintenance_shutdown_stops_the_plant_and_stock_is_built_ahead(case):
+    cfg, _, _, hist = case
+    k = hist.kpis.set_index("week")
+    down = k[k["shutdown"]]
+    assert len(down) == len({w.year for w in hist.weeks}) * cfg.history.production.shutdown_weeks
+    assert (down.index.month == cfg.history.production.shutdown_month).all()
+    assert (down["batches_started"] == 0).all() and (down["batch_capacity"] == 0).all()
+    p = hist.production
+    assert not p[p["product"] == "BLG-PWD"]["date_start"].dt.normalize().isin(down.index).any()
+    # powder stock going into each shutdown is above the yearly average (built ahead)
+    stock = k["stock_BLG-PWD"]
+    for w in down.index:
+        before = stock[(stock.index < w) & (stock.index >= w - pd.Timedelta(weeks=1))]
+        assert before.iloc[0] > stock.mean()

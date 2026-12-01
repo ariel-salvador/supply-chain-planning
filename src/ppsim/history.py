@@ -10,7 +10,11 @@ every document the ERP should hold, plus the stock flows and KPIs that check it:
   due first, when powder is on hand. Late orders ship as soon as stock allows;
 - **production**: whole fermentation batches, at most what the fermenters can run in a
   week (from the bill of resources), sized to keep powder above safety stock after the
-  booked orders. Each batch is turned into powder the following week;
+  booked orders. Each batch is turned into powder the following week. With
+  ``history.production`` (ADR 0025) the shop floor varies: batch yields spread around
+  standard and a few run short (with a cause), durations vary, some planned starts slip a
+  week (with a reason), and a yearly maintenance shutdown stops the plant, with stock built
+  ahead of it;
 - **purchasing**: a reorder-point rule per purchased item from the awarded supplier,
   with its quoted lead time and minimum order (in weeks of usage). Deliveries are late
   or short at the supplier's quoted rates. An outage event makes the planner buy from
@@ -252,6 +256,24 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
         ev_rows.append({"kind": e.kind, "start": weeks[s] if s < T else pd.NaT, "weeks": e.weeks,
                         "size": e.size, "target": e.target, "item": e.item, "note": e.note})
 
+    # yearly maintenance shutdown (ADR 0025): the whole plant stops; stock is built ahead
+    pv = h.production
+    shutdown = np.zeros(T + extra, dtype=bool)
+    prebuild = np.zeros(T + extra)                      # extra powder stock to hold, kg
+    if pv is not None:
+        for t0, w in enumerate(weeks):
+            if w.month == pv.shutdown_month and w.day <= 7:
+                shutdown[t0:t0 + pv.shutdown_weeks] = True
+                dsp_down[t0:t0 + pv.shutdown_weeks] = True
+                gap = fc[t0:t0 + pv.shutdown_weeks + 1].sum()     # no new powder for shutdown + 1 week
+                P = pv.shutdown_prebuild_weeks
+                for k in range(P):
+                    if t0 - P + k >= 0:
+                        prebuild[t0 - P + k] = gap * (k + 1) / P
+                ev_rows.append({"kind": "maintenance_shutdown", "start": w, "weeks": pv.shutdown_weeks, "size": None,
+                                "target": None, "item": None,
+                                "note": "Planned maintenance shutdown, whole plant; stock built ahead [mock]"})
+
     # ---- the order book: every order placed by the end of the history ----
     bag = None
     for c in root_comps:
@@ -297,6 +319,8 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
     rng_po = np.random.default_rng([h.seed, 2])
     rng_pay = np.random.default_rng([h.seed, 3])
     rng_drift = np.random.default_rng([h.seed, 4])
+    rng_prod = np.random.default_rng([h.seed, 6])       # shop-floor variation (ADR 0025)
+    slipped: List[dict] = []                            # planned starts waiting for next week
     quote = {(q.item, q.supplier): q for q in quotes.itertuples()}
     runner_up = {i: quotes[(quotes["item"] == i) & (quotes["rank"] == 2)]["supplier"].iloc[0]
                  for i in purchased if len(quotes[quotes["item"] == i]) > 1}
@@ -326,15 +350,22 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
         root_out = 0.0
         still = []
         for b in waiting_mid:
-            if not dsp_down[t] and all(stock[c] + 1e-9 >= q for c, q in root_stock.items()):
-                for c, q in root_stock.items():
+            scale = b["qty"] / mid_batch                 # downstream converts whatever the batch yielded
+            need_c = {c: (b["qty"] if c == mid else _round(q * scale)) for c, q in root_stock.items()}
+            if not dsp_down[t] and all(stock[c] + 1e-9 >= q for c, q in need_c.items()):
+                for c, q in need_c.items():
                     stock[c] -= q
                     f[c]["consumed"] += q
-                meter(monday, root_comps)
-                root_out += root_batch
+                used = {c: (need_c[c] if c in need_c else _round(q * scale)) for c, q in root_comps.items()}
+                meter(monday, used)
+                out = _round(root_batch * scale)
+                root_out += out
+                hours = PWD_DONE_DAY * 24.0 * (float(np.clip(rng_prod.normal(1, pv.dsp_time_cv), 0.8, 1.25)) if pv else 1.0)
                 batches.append({"key": f"hist:mo:{root}:{b['batch']}", "product": root, "batch": b["batch"],
-                                "qty": root_batch, "date_start": at(monday, 0), "date_finished": at(monday, PWD_DONE_DAY),
-                                "week": t, "scrapped": False, "consumes": dict(root_comps)})
+                                "qty": out, "standard_qty": root_batch, "date_start": at(monday, 0),
+                                "date_finished": at(monday, 0) + pd.Timedelta(hours=round(hours, 1)),
+                                "planned_start": at(monday, 0), "late_reason": "", "week": t, "scrapped": False, "issue": "",
+                                "consumes": used})
             else:
                 still.append(b)
         waiting_mid = still
@@ -361,14 +392,35 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
         # only orders already placed: a rush order is a surprise until it arrives
         booked = sum(o["qty"] for o in unshipped if o["due_week"] <= t + 2 and o["placed_week"] <= t)
         ss = cfg.items[root].planning.safety_stock
-        need = ss + booked - (stock[root] + root_out)
+        need = ss + booked + prebuild[t] - (stock[root] + root_out)
         cap_t, rate_t = (cap_down, rate_down) if downtime[t] else (cap, cap_rate)
-        n = max(0, min(cap_t, math.ceil(need / root_batch - 1e-9)))
+        if shutdown[t]:
+            cap_t, rate_t = 0, 0.0
+        # starts that slipped last week go first; then this week's new plan
+        carry, slipped = slipped, []
+        plan_new = max(0, min(cap_t, math.ceil(need / root_batch - 1e-9)) - len(carry))
+        starts: List[dict] = []
+        for d in carry:
+            (starts if len(starts) < cap_t else slipped).append(d)
+        late_now = 0
+        for _ in range(plan_new):
+            if pv is not None and rng_prod.random() < pv.late_start_rate:
+                slipped.append({"planned": at(monday, 0), "late": pv.late_causes[int(rng_prod.integers(len(pv.late_causes)))]})
+                late_now += 1
+            else:
+                starts.append({"planned": at(monday, 0), "late": ""})
         for c, q in mid_stock.items():
-            n = min(n, int((stock[c] + 1e-9) // q))
+            fit = int((stock[c] + 1e-9) // q)
+            if len(starts) > fit:                       # material short: the rest wait a week
+                for d in starts[fit:]:
+                    d["late"] = d["late"] or "Raw material short"
+                slipped = starts[fit:] + slipped
+                starts = starts[:fit]
+        n = len(starts)
         scrapped = 0
+        scrapped_qty = 0.0
         mid_out = 0.0
-        for j in range(n):
+        for j, st in enumerate(starts):
             for c, q in mid_stock.items():
                 stock[c] -= q
                 f[c]["consumed"] += q
@@ -378,16 +430,31 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
             lost = any(w <= t for w in contamination_weeks)
             if lost:
                 contamination_weeks.remove(min(contamination_weeks))
-            batches.append({"key": f"hist:mo:{mid}:{bid}", "product": mid, "batch": bid, "qty": mid_batch,
-                            "date_start": at(monday, 0), "date_finished": at(monday, FERM_DONE_DAY), "week": t,
+            qty, issue, hours = mid_batch, "", 24.0 * FERM_DONE_DAY
+            if pv is not None:
+                hours = pv.ferm_hours * float(np.clip(rng_prod.normal(1, pv.ferm_time_cv), 0.85, 1.15))
+                if lost:
+                    issue = "Contamination"
+                elif rng_prod.random() < pv.short_batch_rate:
+                    qty = _round(mid_batch * rng_prod.uniform(pv.short_yield_low, pv.short_yield_high))
+                    issue = pv.short_causes[int(rng_prod.integers(len(pv.short_causes)))]
+                else:
+                    qty = _round(mid_batch * float(np.clip(rng_prod.normal(1, pv.yield_cv), 0.9, 1.1)))
+            elif lost:
+                issue = "Contamination"
+            batches.append({"key": f"hist:mo:{mid}:{bid}", "product": mid, "batch": bid, "qty": qty,
+                            "standard_qty": mid_batch, "date_start": at(monday, 0),
+                            "date_finished": at(monday, 0) + pd.Timedelta(hours=round(hours, 1)), "week": t,
+                            "planned_start": st["planned"], "late_reason": st["late"], "issue": issue,
                             "scrapped": lost, "consumes": dict(mid_comps)})
-            f[mid]["produced"] += mid_batch
-            mid_out += mid_batch
+            f[mid]["produced"] += qty
+            mid_out += qty
             if lost:
-                f[mid]["scrapped"] += mid_batch
+                f[mid]["scrapped"] += qty
                 scrapped += 1
+                scrapped_qty += qty
             else:
-                waiting_mid.append({"batch": bid})
+                waiting_mid.append({"batch": bid, "qty": qty})
 
         # 5. purchasing: reorder point per item, one PO per supplier and week
         horizon = fc[t + 1:t + 5]
@@ -446,7 +513,7 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
         # 6. end of week: this week's output becomes available next week
         stock[root] += root_out
         f[root]["produced"] += root_out
-        stock[mid] += mid_out - scrapped * mid_batch     # a lost batch is made, then scrapped
+        stock[mid] += mid_out - scrapped_qty              # a lost batch is made, then scrapped
         for i in stock:
             f[i]["closing"] = stock[i]
             if stock[i] < -1e-6:
@@ -460,7 +527,9 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
             "orders_due": len(due_now),
             "orders_on_time": sum(1 for o in due_now if o.get("ship_week") == t),
             "batches_started": n, "batches_scrapped": scrapped, "batch_capacity": rate_t,
-            "utilisation": n / rate_t,
+            "batches_planned": plan_new + len(carry), "batches_on_plan": plan_new - late_now,
+            "batches_new_plan": plan_new, "shutdown": bool(shutdown[t]),
+            "utilisation": n / rate_t if rate_t else 0.0,
             "revenue": sum(o["qty"] * o["price_unit"] for o in orders if o.get("ship_week") == t),
             "cogs_std": shipped * stdv[(y, root)],
             "inventory_value_std": sum(stock[i] * stdv[(y, i)] for i in stock),

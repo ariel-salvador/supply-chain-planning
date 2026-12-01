@@ -188,12 +188,13 @@ def plan(cfg, res, days_per_week: float, trigger: str = "manual",
             "product_tmpl_id": Ref("product.template", f"product:{parent}"),
             "product_qty": base, "product_uom_id": XRef(UOM_XMLID[it.uom]), "type": "normal",
             "produce_delay": int(it.planning.lead_time * days_per_week),
+            "consumption": "flexible",       # yields vary around standard (ADR 0025)
             "bom_line_ids": [[0, 0, {
                 "product_id": Variant(f"product:{b.component}"),
                 "product_qty": round(b.qty_per * base, 4),
                 "product_uom_id": XRef(UOM_XMLID[cfg.items[b.component].uom]),
             }] for b in comps],
-        }, compare=("product_qty", "produce_delay", "bom_line_ids"),
+        }, compare=("product_qty", "produce_delay", "consumption", "bom_line_ids"),
             note="component lines are diffed as a set of (product, quantity) and replaced on --apply-diffs"))
 
     # reorder rules: kanban min/max for purchased items when given, else min = max = safety stock
