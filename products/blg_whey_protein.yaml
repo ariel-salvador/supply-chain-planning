@@ -645,6 +645,20 @@ history:
     c_nutrition:   {share: mock_cust_share_nutrition,   every_weeks: mock_order_every_weeks_regular, pay_days: mock_pay_days_standard}
     c_distributor: {share: mock_cust_share_distributor, every_weeks: mock_order_every_weeks_monthly, pay_days: mock_pay_days_slow, discount: mock_discount_distributor}
     c_copacker:    {share: mock_cust_share_copacker,    every_weeks: mock_order_every_weeks_regular, pay_days: mock_pay_days_prompt}
+  production:                  # MOCK shop-floor variation (ADR 0025)
+    yield_cv: mock_batch_yield_cv
+    short_batch_rate: mock_short_batch_rate
+    short_yield_low: mock_short_batch_yield_low
+    short_yield_high: mock_short_batch_yield_high
+    short_causes: ["Foaming", "Low dissolved oxygen", "pH excursion", "Slow growth"]
+    ferm_hours: production_time              # cited mean; varies by ferm_time_cv
+    ferm_time_cv: mock_ferm_time_cv
+    dsp_time_cv: mock_dsp_time_cv
+    late_start_rate: mock_late_start_rate
+    late_causes: ["Cleaning or sterilisation overran", "Raw material not released", "Fermenter repair", "Seed train not ready"]
+    shutdown_month: mock_shutdown_month
+    shutdown_weeks: mock_shutdown_weeks
+    shutdown_prebuild_weeks: mock_shutdown_prebuild_weeks
   crm:                         # MOCK sales pipeline in the ERP's CRM app (ADR 0020)
     renewal_open_months: mock_crm_renewal_open_months
     renewal_close_months: mock_crm_renewal_close_months

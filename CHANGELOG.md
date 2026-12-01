@@ -4,6 +4,15 @@ How the project grew, one entry per merged milestone. Work before 2026-11-24 hap
 a private repository; its commits carried over unchanged (same dates and messages), and
 these entries summarise the pull requests that merged them.
 
+## 2026-12-01: Production planning section; shop-floor variation
+- The history now has batch yield spread, short batches with causes, variable cycle
+  times, late starts with reasons and a yearly August shutdown with stock built ahead;
+  the ERP records actual output, full inputs, planned start and issue on every
+  manufacturing order (ADR 0025). `pps_live` rebuilt; all checks pass.
+- Production planning page (attainment, yield, lost output, utilisation; fermenter use,
+  attainment by quarter, losses by cause, late starts by reason) with a Batch log
+  drill-down.
+
 ## 2026-11-30: Supply planning section; re-planning from the ERP
 - The engine re-plans from the ERP's position (stock, open orders, demand plan) and writes
   the forward plan and four scenarios to the marts (ADR 0024).

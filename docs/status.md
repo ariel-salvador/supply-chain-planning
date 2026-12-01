@@ -1,6 +1,6 @@
 # Status (handoff)
 
-_Last updated: 2026-11-30 · branch **`supply-planning`** (PRs #12–#14 merged) · repo
+_Last updated: 2026-12-01 · branch **`production-planning`** (PRs #12–#15 merged) · repo
 **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
@@ -9,8 +9,8 @@ _Last updated: 2026-11-30 · branch **`supply-planning`** (PRs #12–#14 merged)
   [`CHANGELOG.md`](../CHANGELOG.md).
 - **ERP** (ADR 0017): `pps_live` is the system of record (append-only `pps-bot`, guarded
   restore/install, backups); `pps_demo` is disposable and used for rehearsals.
-- **`pps_live` today** (rebuilt 2026-11-30 with ADR 0021): history 2023-01-02 → 2026-11-22:
-  667 sales orders, 294 POs, 680 MOs, 138 monthly utility bills, invoices, payments, 36
+- **`pps_live` today** (rebuilt 2026-12-01 with ADR 0025): history 2023-01-02 → 2026-11-22:
+  667 sales orders, 304 POs, 686 MOs, 138 monthly utility bills, invoices, payments, 247
   CRM opportunities; 10 suppliers (7 + 3 utilities); 21 products. All
   `check_history.py` checks pass (stock per item, revenue, spend, dates, CRM, plans).
 - **Demand plan in the ERP** (ADR 0022): Manufacturing › Planning › Demand forecast;
@@ -33,13 +33,13 @@ _Last updated: 2026-11-30 · branch **`supply-planning`** (PRs #12–#14 merged)
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- Supply planning built on `supply-planning` (ADR 0024): engine re-plans from the ERP
-  position; Supply page + Master schedule + Scenarios. Not yet published or merged.
+- Production planning built on `production-planning` (ADR 0025: shop-floor variation;
+  `pps_live` rebuilt, all checks pass). Not yet published or merged.
 
 ## Next 3 steps
-1. Publish Supply and merge (user's OK).
-2. Production planning section (batch log drill-down), then Materials and Inventory
-   reworked to the section template, then Home tiles linked (to-do #6).
+1. Publish Production and merge (user's OK).
+2. Rework Materials and Inventory to the section template (drill-downs: Supplier
+   scorecard, Price variance; Receivables & payables), then link the Home tiles.
 3. To-do #5 Google Sheets, #7 case-study landing page; #8 Tableau waits for the account.
 
 ## Open questions

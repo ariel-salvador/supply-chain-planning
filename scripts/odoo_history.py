@@ -117,8 +117,13 @@ def actions(hist, pipeline: Optional[pd.DataFrame] = None, plans: Optional[pd.Da
                 out.append(Action(r.date_paid, "ubill_pay", key, {}))
 
     for b in hist.production.itertuples():
-        out.append(Action(b.date_start, "mo", b.key, {"product": b.product, "qty": b.qty,
-                                                      "date_finished": b.date_finished, "batch": b.batch}))
+        data = {"product": b.product, "qty": b.qty, "date_finished": b.date_finished, "batch": b.batch,
+                "consumes": dict(b.consumes)}
+        for col in ("planned_start", "issue", "late_reason"):             # shop floor (ADR 0025)
+            v = getattr(b, col, None)
+            if v is not None and not (isinstance(v, float) and pd.isna(v)):
+                data[col] = v
+        out.append(Action(b.date_start, "mo", b.key, data))
         if b.scrapped:
             out.append(Action(b.date_finished, "scrap", b.key, {"product": b.product, "qty": b.qty}))
 
@@ -422,17 +427,33 @@ class Writer:
 
     def do_mo(self, a: Action) -> None:
         mid = self.ids["mrp.production"].get(a.key)
+        d = a.data
         if mid is None:
-            mid = self.create("mrp.production", {
-                "product_id": self.prod[a.data["product"]], "product_qty": a.data["qty"],
-                "bom_id": self.bom[a.data["product"]], "date_start": dt(a.when),
-                "origin": f"Batch {a.data['batch']} {MOCK}", PPS_KEY: a.key,
-            })
+            vals = {"product_id": self.prod[d["product"]], "product_qty": d["qty"],
+                    "bom_id": self.bom[d["product"]], "date_start": dt(a.when),
+                    "origin": f"Batch {d['batch']} {MOCK}", PPS_KEY: a.key}
+            if pd.notna(d.get("planned_start", pd.NaT)):                  # shop floor (ADR 0025)
+                vals["x_pps_planned_start"] = dt(d["planned_start"])
+            for k in ("issue", "late_reason"):
+                if d.get(k):
+                    vals[f"x_pps_{k}"] = d[k]
+            mid = self.create("mrp.production", vals)
             self.ids["mrp.production"][a.key] = mid
         state = self.read("mrp.production", mid, ["state"])["state"]
         if state == "draft":
             self.c("mrp.production", "action_confirm", [mid])
             state = "confirmed"
+        if state not in ("done", "cancel") and d.get("consumes"):
+            # a batch uses its full inputs whatever it yields: set the produced quantity first
+            # (marking done with it unset re-derives the inputs from the output), then the inputs
+            self.c("mrp.production", "write", [mid], vals={"qty_producing": d["qty"]})
+            code = {v: k for k, v in self.prod.items()}
+            raws = self.c("stock.move", "search_read", domain=[["raw_material_production_id", "=", mid]],
+                          fields=["product_id", "quantity"])
+            for m in raws:                              # write and pick every input: once some moves are
+                q = d["consumes"].get(code.get(m["product_id"][0]))     # picked, Odoo cancels unpicked ones
+                if q is not None:
+                    self.c("stock.move", "write", [m["id"]], vals={"quantity": round(q, 4), "picked": True})
         if state not in ("done", "cancel"):
             res = self.c("mrp.production", "button_mark_done", [mid])
             if self.read("mrp.production", mid, ["state"])["state"] != "done":

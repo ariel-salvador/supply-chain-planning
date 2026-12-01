@@ -35,6 +35,7 @@ One line per doc: what it is, and when to read it. Start with `docs/status.md`.
 - `docs/decisions/0022-demand-plan-in-the-erp.md`: Demand forecast model in Odoo; yearly plan versions by customer (FY2023–FY2027).
 - `docs/decisions/0023-crm-funnel.md`: CRM funnel stages (Sampling, Negotiation) and generated leads; lost deals keep their stage.
 - `docs/decisions/0024-plan-from-the-erp-position.md`: re-plan from the ERP's stock, open orders and demand plan; forward plan and scenarios in the marts.
+- `docs/decisions/0025-shop-floor-variation.md`: batch yields, short batches, durations, late starts and a yearly shutdown in the history and the ERP.
 - `docs/process/production-process-guide.md`: the production process for planners: flowchart, phases and times, BOM by phase and per kg, utilities, batch timeline, planning implications.
 - `docs/odoo/README.md`: Odoo demo: run it, config→Odoo mapping, screens, lessons.
 - `docs/odoo/comparison.md`: generated Odoo vs engine plan comparison.

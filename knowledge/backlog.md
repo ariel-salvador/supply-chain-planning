@@ -22,7 +22,7 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
 5. [ ] **Google Sheets companion** (forecast-error, safety stock / reorder point, MRP table,
    PPV tabs); the user will set up the sheet.
 6. [ ] **Remaining dashboard sections** (layout: three levels, KPI catalog): Supply ✅
-   (2026-11-30, ADR 0024); next Production (batch log drill-down), then Materials and
+   (2026-11-30, ADR 0024); Production ✅ (2026-12-01, ADR 0025); next Materials and
    Inventory reworked to the section template, then Home tiles linked to the sections.
    Later: keep plan versions to measure frozen-zone changes; sucrose-feed scenario.
 7. [ ] **Case-study landing page** in the user's voice, then share the link.

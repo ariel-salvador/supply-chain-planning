@@ -30,6 +30,11 @@
   23 November against about 3.4 possible; leveling can't move a batch earlier than the
   current week, so it goes to the planner. The weighted pipeline takes the peak to 97%;
   every open deal needs more than a fourth fermenter (still 3 months short). All [mock].
+- **Amendment (2026-12-01):** after the shop-floor rebuild (ADR 0025) the ERP position
+  changed (45.6 t of powder on hand instead of 60.6 t), and the re-plan is tighter: 76%
+  load over 13 weeks, projected stock about 11 t in the week of 30 November (below the
+  20 t safety stock), fermenters over capacity in two of the first three weeks. The
+  dashboard always shows the latest run.
 - **Dashboard:** Supply planning (tiles, S&OP chart, fermenter load, projected stock with
   time fences, planner actions), drill-downs Master schedule and Scenarios.
 - **Consequences:** the Materials section can use `plan_mrp` for projected shortages and

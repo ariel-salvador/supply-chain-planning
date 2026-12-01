@@ -96,9 +96,9 @@ pages: `demand/accuracy` and `demand/pipeline`.
 
 | KPI / element | Type | Status | Data / note |
 |---|---|---|---|
-| Fermenter utilisation and load vs capacity (RCCP) | P, Dg | ✅ | forward: `plan_rccp` (ADR 0024), Supply page; history: Production (to build) |
-| Batch success rate (scrapped batches) | D | 🟢 | production + scrap moves |
-| Schedule attainment (planned vs completed batches) | D | 🟡 | needs the weekly plan snapshot exported from the ledger |
+| Fermenter utilisation and load vs capacity (RCCP) | D, P, Dg | ✅ | forward: `plan_rccp` (ADR 0024), Supply page; history: `production_monthly`, Production page |
+| Batch yield, short and lost batches, lost output by cause | D, Dg | ✅ | `production_batches` (ADR 0025), Production page + Batch log |
+| Schedule attainment (batches started in their planned week) and late-start reasons | D, Dg | ✅ | MO planned vs actual start (ADR 0025), Production page |
 | MPS grid with demand / planning time fences | D | ✅ | `plan_mps`, Supply › Master schedule |
 | ATP by week | P | ✅ | `plan_mps`, Supply › Master schedule |
 | Capacity what-if (pipeline, add a fermenter) | P, Rx | ✅ | `plan_scenarios`, Supply › Scenarios |

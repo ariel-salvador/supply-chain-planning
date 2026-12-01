@@ -245,3 +245,14 @@ mock_crm_weeks_proposition,Average weeks in Proposition,6,weeks,,,mock CRM funne
 mock_crm_weeks_negotiation,Average weeks in Negotiation,6,weeks,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
 mock_crm_prob_sampling,Win probability of an opportunity in sampling,0.35,fraction,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
 mock_crm_prob_negotiation,Win probability of an opportunity in negotiation,0.70,fraction,,,mock CRM funnel (ADR 0023),,,low,mock,blg_whey_protein
+mock_batch_yield_cv,Batch-to-batch variation of fermentation yield (coefficient of variation),0.04,fraction,,,mock shop-floor variation (ADR 0025),,,low,mock,blg_whey_protein
+mock_short_batch_rate,Share of fermentation batches that run short (process upset),0.04,fraction,,,mock shop-floor variation (ADR 0025),,,low,mock,blg_whey_protein
+mock_short_batch_yield_low,Lowest yield of a short batch (share of standard),0.6,fraction,,,mock shop-floor variation (ADR 0025),,,low,mock,blg_whey_protein
+mock_short_batch_yield_high,Highest yield of a short batch (share of standard),0.85,fraction,,,mock shop-floor variation (ADR 0025),,,low,mock,blg_whey_protein
+mock_ferm_time_cv,Variation of the main fermentation's duration (coefficient of variation),0.05,fraction,,,mock shop-floor variation (ADR 0025),,,low,mock,blg_whey_protein
+mock_dsp_time_cv,Variation of the downstream run's duration (coefficient of variation),0.08,fraction,,,mock shop-floor variation (ADR 0025),,,low,mock,blg_whey_protein
+mock_late_start_rate,Share of planned fermentation starts that slip a week,0.05,fraction,,,mock shop-floor variation (ADR 0025),,,low,mock,blg_whey_protein
+mock_shutdown_month,Month of the yearly planned maintenance shutdown,8,month,,,mock plant calendar (ADR 0025),,,low,mock,blg_whey_protein
+mock_shutdown_weeks,Weeks of the yearly planned maintenance shutdown (whole plant),1,week,,,mock plant calendar (ADR 0025),,,low,mock,blg_whey_protein
+mock_shutdown_prebuild_weeks,Weeks before a shutdown over which stock is built ahead,4,week,,,mock planning policy (ADR 0025),,,low,mock,blg_whey_protein
+mock_target_schedule_attainment,Dashboard target: fermentation batches started in their planned week,0.95,fraction,,,mock KPI target; practitioner bar of 95% schedule attainment (topics/supply-chain-kpis-and-dashboards),,,low,mock,blg_whey_protein

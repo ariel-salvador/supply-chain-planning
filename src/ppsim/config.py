@@ -327,6 +327,24 @@ class Prospect:
 
 
 @dataclass(frozen=True)
+class ProductionVariation:
+    """MOCK shop-floor variation in the history (ADR 0025)."""
+    yield_cv: float
+    short_batch_rate: float
+    short_yield_low: float
+    short_yield_high: float
+    short_causes: Tuple[str, ...]
+    ferm_hours: float
+    ferm_time_cv: float
+    dsp_time_cv: float
+    late_start_rate: float
+    late_causes: Tuple[str, ...]
+    shutdown_month: int
+    shutdown_weeks: int
+    shutdown_prebuild_weeks: int
+
+
+@dataclass(frozen=True)
 class FunnelStage:
     """One open stage of the sales funnel (ADR 0023)."""
     name: str
@@ -382,6 +400,7 @@ class HistorySpec:
     rush_order_share: float = 0.0     # orders placed one week before due
     ship_hold_rate: float = 0.0       # shipments held one week
     events: Tuple[HistoryEvent, ...] = ()
+    production: Optional[ProductionVariation] = None
 
 
 @dataclass(frozen=True)
@@ -946,6 +965,7 @@ def _load_history(h: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, 
                                      f"{where}.reprice_every_months") or 12) if h.get("reprice_every_months") else 12,
         events=tuple(events),
         crm=_load_crm(h["crm"], r, profiles, start, end) if h.get("crm") else None,
+        production=_load_production(h["production"], r) if h.get("production") else None,
         rush_order_share=r.planning(h.get("rush_order_share"), f"{where}.rush_order_share"),
         ship_hold_rate=r.planning(h.get("ship_hold_rate"), f"{where}.ship_hold_rate"),
     )
@@ -987,6 +1007,25 @@ def _load_crm(c: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, Any]
         forward_weeks=w("forward_weeks"), prospects=tuple(prospects),
         funnel=_load_funnel(c["funnel"], r, customers) if c.get("funnel") else None,
     )
+
+
+def _load_production(p: Mapping[str, Any], r: "_Resolver") -> ProductionVariation:
+    where = "history.production"
+    num = lambda k: r.planning(_req(p, k, where), f"{where}.{k}")
+    whole = lambda k: _whole(num(k), f"{where}.{k}")
+    causes = lambda k: tuple(str(x) for x in _req(p, k, where))
+    pv = ProductionVariation(
+        yield_cv=num("yield_cv"), short_batch_rate=num("short_batch_rate"), short_yield_low=num("short_yield_low"),
+        short_yield_high=num("short_yield_high"), short_causes=causes("short_causes"), ferm_hours=num("ferm_hours"),
+        ferm_time_cv=num("ferm_time_cv"), dsp_time_cv=num("dsp_time_cv"), late_start_rate=num("late_start_rate"),
+        late_causes=causes("late_causes"), shutdown_month=whole("shutdown_month"), shutdown_weeks=whole("shutdown_weeks"),
+        shutdown_prebuild_weeks=whole("shutdown_prebuild_weeks"),
+    )
+    if not (0 < pv.short_yield_low <= pv.short_yield_high < 1) or not (1 <= pv.shutdown_month <= 12):
+        raise ConfigError(f"{where}: need 0 < short_yield_low <= short_yield_high < 1 and a month 1-12")
+    if not pv.short_causes or not pv.late_causes:
+        raise ConfigError(f"{where}: list at least one short-batch and one late-start cause")
+    return pv
 
 
 def _load_funnel(f: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, Any]) -> FunnelSpec:

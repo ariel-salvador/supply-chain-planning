@@ -224,14 +224,22 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
          "origin": "origin"},
         script_uids, demo), ["date_order", "date_planned", "date_received"], ["product", "vendor"], "date_planned")
 
+    shop = [f for f in ("x_pps_planned_start", "x_pps_issue", "x_pps_late_reason")      # ADR 0025
+            if f in o.call("mrp.production", "fields_get", attributes=["type"])]
     mos = o.search_read("mrp.production", [], ["name", "product_id", "product_qty", "qty_produced", "date_start",
-                                               "date_finished", "state", "origin", "create_uid", *key])
+                                               "date_finished", "state", "origin", "bom_id", "create_uid", *key, *shop])
     mo = pd.DataFrame(mos)
     if not mo.empty:
+        bom_qty = {b["id"]: b["product_qty"] for b in o.search_read("mrp.bom", [], ["product_qty"])}
+        mo["standard_qty"] = [bom_qty.get(m2o_id(b)) for b in mo["bom_id"]]       # the BOM's batch size
         mo["created_by"] = [created_by(r, script_uids, demo) for r in mos]
-        mo = mo.drop(columns=[c for c in ("create_uid", PPS_KEY) if c in mo]).rename(
-            columns={"id": "mo_id", "name": "mo_ref", "product_id": "product"})
-    t["fact_production"] = finish(mo, ["date_start", "date_finished"], ["product"], "date_start")
+        for f in shop:
+            mo[f] = mo[f].where(mo[f] != False, None)                            # Odoo sends False for empty
+        mo = mo.drop(columns=[c for c in ("create_uid", PPS_KEY, "bom_id") if c in mo]).rename(
+            columns={"id": "mo_id", "name": "mo_ref", "product_id": "product", "x_pps_planned_start": "planned_start",
+                     "x_pps_issue": "issue", "x_pps_late_reason": "late_reason"})
+    t["fact_production"] = finish(mo, ["date_start", "date_finished"] + (["planned_start"] if "planned_start" in mo else []),
+                                  ["product"], "date_start")
 
     quants = o.search_read("stock.quant", [["location_id.usage", "=", "internal"]],
                            ["product_id", "location_id", "quantity", "reserved_quantity"])

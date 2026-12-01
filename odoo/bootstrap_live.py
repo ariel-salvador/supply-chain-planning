@@ -68,6 +68,15 @@ if "crm.lead" in env:
             "help": "Annual or total volume of the opportunity, in kg of powder (planning input).",
         })
 
+# --- Shop floor (ADR 0025): planned start, issue and late-start reason on each batch ----
+mo_model = env["ir.model"]._get("mrp.production")
+for name, label, ttype in (("x_pps_planned_start", "Planned start", "datetime"),
+                           ("x_pps_issue", "Batch issue", "char"),
+                           ("x_pps_late_reason", "Late-start reason", "char")):
+    if not env["ir.model.fields"].search([("model_id", "=", mo_model.id), ("name", "=", name)]):
+        env["ir.model.fields"].create({"model_id": mo_model.id, "name": name, "field_description": label,
+                                       "ttype": ttype, "copied": False})
+
 # --- Demand forecast (ADR 0022): yearly plan versions, weekly by customer -----------
 # Community has no forecast model (the MPS is Enterprise), so a manual x_ model holds it,
 # with a menu under Manufacturing > Planning (or Sales) so it can be browsed in the UI.
