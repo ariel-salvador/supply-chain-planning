@@ -444,13 +444,15 @@ class Writer:
             self.c("mrp.production", "action_confirm", [mid])
             state = "confirmed"
         if state not in ("done", "cancel") and d.get("consumes"):
-            # a batch uses its full inputs whatever it yields: set the component moves explicitly
+            # a batch uses its full inputs whatever it yields: set the produced quantity first
+            # (marking done with it unset re-derives the inputs from the output), then the inputs
+            self.c("mrp.production", "write", [mid], vals={"qty_producing": d["qty"]})
             code = {v: k for k, v in self.prod.items()}
             raws = self.c("stock.move", "search_read", domain=[["raw_material_production_id", "=", mid]],
                           fields=["product_id", "quantity"])
-            for m in raws:
-                q = d["consumes"].get(code.get(m["product_id"][0]))
-                if q is not None and abs(m["quantity"] - q) > 1e-6:
+            for m in raws:                              # write and pick every input: once some moves are
+                q = d["consumes"].get(code.get(m["product_id"][0]))     # picked, Odoo cancels unpicked ones
+                if q is not None:
                     self.c("stock.move", "write", [m["id"]], vals={"quantity": round(q, 4), "picked": True})
         if state not in ("done", "cancel"):
             res = self.c("mrp.production", "button_mark_done", [mid])

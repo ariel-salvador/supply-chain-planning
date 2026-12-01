@@ -255,3 +255,4 @@ mock_late_start_rate,Share of planned fermentation starts that slip a week,0.05,
 mock_shutdown_month,Month of the yearly planned maintenance shutdown,8,month,,,mock plant calendar (ADR 0025),,,low,mock,blg_whey_protein
 mock_shutdown_weeks,Weeks of the yearly planned maintenance shutdown (whole plant),1,week,,,mock plant calendar (ADR 0025),,,low,mock,blg_whey_protein
 mock_shutdown_prebuild_weeks,Weeks before a shutdown over which stock is built ahead,4,week,,,mock planning policy (ADR 0025),,,low,mock,blg_whey_protein
+mock_target_schedule_attainment,Dashboard target: fermentation batches started in their planned week,0.95,fraction,,,mock KPI target; practitioner bar of 95% schedule attainment (topics/supply-chain-kpis-and-dashboards),,,low,mock,blg_whey_protein
