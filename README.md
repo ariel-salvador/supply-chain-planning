@@ -1,5 +1,7 @@
 # Supply Chain Planning
 
+**[▶ Live dashboard](https://ariel-salvador.github.io/supply-chain-planning/)**: demand, supply, production, materials and inventory planning for a mock precision-fermentation plant, built on its ERP data.
+
 **The problem:** a manufacturer has to turn a demand forecast into a plan it can actually
 run: how much to make each week, which materials to buy and from whom, and whether the
 plant has the capacity. Then it has to execute that plan in an ERP and measure how it went.
