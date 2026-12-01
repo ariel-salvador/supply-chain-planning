@@ -25,6 +25,9 @@ data, these notes do not until they are rewritten.</small>
 ## Supply planning
 
 - The supply plan turns the S&OP demand into a master schedule within the fermenters' capacity, with time fences that protect the near-term schedule.
+- Re-planned from the ERP on 23 November 2026, the FY2027 demand plan fits: the fermenters run at about 73% over the next 13 weeks and peak at 81% in November and December 2027, and projected powder stock never falls below its 20-tonne safety stock (lowest about 26 t, after the two weeks of booked orders).
+- One decision is needed now: rebuilding stock cover calls for four fermentation starts in the week of 23 November, about 0.6 batch more than three fermenters can start. Leveling can only move batches earlier, so the planner either moves one start a week later, after checking stock holds above safety stock, or adds a shift.
+- The pipeline is the capacity question for late 2027: weighted by stage, it takes the peak month to 97%. If every open deal were won, three fermenters fall short for six months and stock runs out in three; even a fourth fermenter leaves three months short. Capacity decisions should track the deals in Proposition and Negotiation.
 
 ## Production planning
 

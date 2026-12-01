@@ -28,6 +28,7 @@ from . import fred
 from .config import ProductConfig, apply_variant, load_config
 from .feedstock import indexed_prices, item_prices, material_cost_per_unit
 from .mrp import MrpRecord, run_mrp, to_long
+from .state import PlanState, apply_state, orders_array
 
 
 @dataclass
@@ -96,9 +97,14 @@ def run(
     fetch_prices: bool = True,
     offline: bool = False,
     cache_dir: Union[str, Path] = fred.DEFAULT_CACHE,
+    state: Optional["PlanState"] = None,
 ) -> RunResult:
+    """Run the plan. With ``state`` (ADR 0024) it starts from that position: the ERP's
+    stock, open orders and demand plan, instead of the config's mock demand and stock."""
     cfg = config if isinstance(config, ProductConfig) else load_config(config)
     cfg = apply_variant(cfg, variant)
+    if state is not None:
+        cfg = apply_state(cfg, state)
 
     root = cfg.demand.item
     planned = bom_mod.reachable(root, cfg.bom)
@@ -113,7 +119,7 @@ def run(
         records = run_mrp(plan_items, bom_lines, {root: dem["qty"].to_numpy()}, labels)
         sop_df, mps_res, extra = None, None, []
     else:
-        dem, labels, sop_df, mps_res, extra = _sop_mps(cfg, root)
+        dem, labels, sop_df, mps_res, extra = _sop_mps(cfg, root, state)
         records = run_mrp(
             plan_items,
             bom_lines,
@@ -261,11 +267,17 @@ def sop_weeks(start: str, months: int, freq: str) -> pd.PeriodIndex:
     return weeks[weeks.end_time <= last_day]
 
 
-def _sop_mps(cfg: ProductConfig, root: str):
+def _sop_mps(cfg: ProductConfig, root: str, state: Optional["PlanState"] = None):
     weeks = sop_weeks(cfg.start, cfg.sop_months, cfg.freq)
     if len(weeks) < cfg.horizon:
         raise ValueError(f"S&OP span ({len(weeks)} weeks) is shorter than the MPS/MRP horizon ({cfg.horizon})")
-    dem = demand_mod.generate(cfg.demand, weeks)
+    if state is not None:                              # the ERP's demand plan (ADR 0024)
+        if len(state.forecast) < len(weeks):
+            raise ValueError(f"plan state forecast covers {len(state.forecast)} weeks; the S&OP span needs {len(weeks)}")
+        qty = np.asarray(state.forecast[:len(weeks)], dtype=float)
+        dem = pd.DataFrame({"period": weeks, "item": root, "qty": qty, "trend": qty, "mock": cfg.demand.mock})
+    else:
+        dem = demand_mod.generate(cfg.demand, weeks)
     forecast = dem["qty"].to_numpy()
 
     weights = sop_mod.week_month_weights(weeks)
@@ -284,11 +296,12 @@ def _sop_mps(cfg: ProductConfig, root: str):
     labels = list(weeks[:h].astype(str))
     candidate = sop_mod.disaggregate(sop_df["production"].set_axis(weights.columns), forecast, weights)[:h]
     d = cfg.demand
-    orders = (
-        mps_mod.mock_orders(forecast[:h], d.orders_booked_first, d.orders_decay, d.seed)
-        if d.orders_booked_first is not None
-        else np.zeros(h)
-    )
+    if state is not None:
+        orders = orders_array(state, h)                # open customer orders in the ERP
+    elif d.orders_booked_first is not None:
+        orders = mps_mod.mock_orders(forecast[:h], d.orders_booked_first, d.orders_decay, d.seed)
+    else:
+        orders = np.zeros(h)
     firm = np.zeros(h)
     for t, q in fg.scheduled_receipts.items():
         if 0 <= t < h:

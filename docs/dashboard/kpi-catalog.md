@@ -68,8 +68,8 @@ Home tiles linked to the sections.
 | Gross margin % | D | ✅ | S&OP tile and trend vs target |
 | Total SCM cost % of revenue | D | 🔴 | no logistics / overhead costs modelled |
 | Demand vs production vs capacity | D | ✅ | S&OP, history (`fact_capacity` from the ledger) |
-| 24-month forward plan (forecast, S&OP plan, capacity) | P | 🟡 | engine outputs not yet exported to marts |
-| Scenario comparison (e.g. glucose vs sucrose feed, +1 fermenter) | P, Rx | 🟡 | engine variants and capacity parameter exist; needs a scenario export |
+| Forward plan through next year (forecast, S&OP plan, capacity) | P | ✅ | `plan_sop` re-planned from the ERP (ADR 0024), Supply page |
+| Scenario comparison (pipeline, +1 fermenter; sucrose feed later) | P, Rx | ✅ | `plan_scenarios`, Supply › Scenarios |
 
 ## 2. Demand planning (demand planner, weekly)
 
@@ -96,12 +96,12 @@ pages: `demand/accuracy` and `demand/pipeline`.
 
 | KPI / element | Type | Status | Data / note |
 |---|---|---|---|
-| Fermenter utilisation and load vs capacity (RCCP) | D, Dg | 🟢 | `fact_production` + history `kpis.csv` capacity; engine RCCP for forward |
+| Fermenter utilisation and load vs capacity (RCCP) | P, Dg | ✅ | forward: `plan_rccp` (ADR 0024), Supply page; history: Production (to build) |
 | Batch success rate (scrapped batches) | D | 🟢 | production + scrap moves |
 | Schedule attainment (planned vs completed batches) | D | 🟡 | needs the weekly plan snapshot exported from the ledger |
-| MPS grid with demand / planning time fences | D | 🟡 | engine MPS table; needs export |
-| ATP by week | P | 🟡 | engine MPS; needs export |
-| Capacity what-if (add a fermenter) | P, Rx | 🟡 | engine parameter; needs a scenario run + export |
+| MPS grid with demand / planning time fences | D | ✅ | `plan_mps`, Supply › Master schedule |
+| ATP by week | P | ✅ | `plan_mps`, Supply › Master schedule |
+| Capacity what-if (pipeline, add a fermenter) | P, Rx | ✅ | `plan_scenarios`, Supply › Scenarios |
 | Frozen-zone changes | Dg | 🔴 | no plan versions recorded |
 
 ## 4. Materials / MRP (MRP planner, weekly)
