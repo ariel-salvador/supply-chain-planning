@@ -1,6 +1,6 @@
 # Status (handoff)
 
-_Last updated: 2026-11-30 · branch **`dashboard-sections`** (PR #12 and #13 merged) · repo
+_Last updated: 2026-11-30 · branch **`supply-planning`** (PRs #12–#14 merged) · repo
 **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
@@ -33,14 +33,14 @@ _Last updated: 2026-11-30 · branch **`dashboard-sections`** (PR #12 and #13 mer
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- Nothing open. Demand planning section published and merged (PR #13), 2026-11-30.
+- Supply planning built on `supply-planning` (ADR 0024): engine re-plans from the ERP
+  position; Supply page + Master schedule + Scenarios. Not yet published or merged.
 
 ## Next 3 steps
-1. To-do #6: remaining dashboard sections; Supply planning needs the engine's forward plan
-   (S&OP, MPS, RCCP) exported to the marts.
-2. To-do #5 and #7: Google Sheets companion; case-study landing page.
-3. Tableau (#8) waits for the user's account. Tabled: demo database (#9), operations
-   agent (#10).
+1. Publish Supply and merge (user's OK).
+2. Production planning section (batch log drill-down), then Materials and Inventory
+   reworked to the section template, then Home tiles linked (to-do #6).
+3. To-do #5 Google Sheets, #7 case-study landing page; #8 Tableau waits for the account.
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).

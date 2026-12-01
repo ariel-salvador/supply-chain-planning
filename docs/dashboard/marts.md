@@ -24,6 +24,12 @@ bucket). `created_by` on every document: `script` (pps-bot or a stable `x_pps_ke
 | `fact_stock_moves` | done stock move | `move_id`, `product_id`, `kind` (receipt, delivery, production, consumption, scrap/adjustment, internal), `reference`, `origin` | `quantity`, `on_hand_change` (+ in, − out of the warehouse) | `date` → `week` |
 | `fact_forecast` | week | `week`, `horizon` (`history` / `forward`: through next year's plan) | `forecast` (weekly plan total from the ERP, ADR 0022), `demand`, `orders_qty` (history only, engine) | `week` |
 | `fact_forecast_plan` | version × week × customer (ERP) | `version` (`FY2027 plan`), `made_on`, `week`, `customer_id/_name`, `product_id/_name/_code` | `qty_kg` | `week` |
+| `plan_sop` | month (engine, ADR 0024) | `month` | `demand`, `production`, `ending_inventory`, `capacity`, `utilization`, flags | `month` |
+| `plan_mps` | week | `week`, `zone` | `forecast`, `customer_orders`, `projected_demand`, `firm_mps`, `planned_mps`, `projected_available_balance`, `atp`, `safety_stock` | `week` |
+| `plan_rccp` | week × resource × version | `week`, `resource`, `version` (plan / before leveling) | `load_h`, `capacity_h`, `utilization`, `overloaded` | `week` |
+| `plan_mrp` | item × week × row | `item`, `row` (MRP record rows), `week` | `qty` | `week` |
+| `plan_scenarios` | scenario × month | `scenario`, `scenario_no`, `month` | as `plan_sop` | `month` |
+| `plan_messages`, `plan_meta` | message / one row | `kind`; plan start, fences | `message`; `plan_start`, `planned_at_utc` | – |
 | `dim_standard_cost` | year × item (engine) | `year`, `item` (product code; `BLG-PWD:material` = its material share) | `std_usd_per_uom` | rolled each January |
 | `fact_pipeline` | CRM opportunity (open, won, lost) | `opportunity_id`, `opportunity`, `kind` (Renewal / New business), `status`, `partner_id`, `stage_name`, `lost_reason_name` | `expected_kg`, `expected_revenue`, `probability`, `weighted_kg`, `weighted_revenue` (open only) | `date_open` → `week`; `date_deadline` (expected close), `date_closed` |
 | `fact_capacity` | week (engine) | `week` | `batch_capacity` (batches/week, one fermenter fewer during downtime), `powder_capacity_kg` | `week` |

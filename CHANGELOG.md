@@ -4,6 +4,13 @@ How the project grew, one entry per merged milestone. Work before 2026-11-24 hap
 a private repository; its commits carried over unchanged (same dates and messages), and
 these entries summarise the pull requests that merged them.
 
+## 2026-11-30: Supply planning section; re-planning from the ERP
+- The engine re-plans from the ERP's position (stock, open orders, demand plan) and writes
+  the forward plan and four scenarios to the marts (ADR 0024).
+- Supply planning page (S&OP, fermenter load, projected stock with time fences, planner
+  actions) with Master schedule and Scenarios drill-downs; leaner Demand page with
+  drill-downs; site layout recorded in the KPI catalog.
+
 ## 2026-11-30: Demand planning section
 - Forecast accuracy and bias vs target, tracking signal with ±4 limits, forecast value
   added against two naive forecasts, accuracy by customer (XYZ), the 2026 launch against

@@ -19,15 +19,19 @@ export
 DB ?= $(ODOO_DB_NAME)
 APPS := stock,mrp,purchase,sale_management
 
-.PHONY: report dashboard-extract evidence-dev evidence-build evidence-publish odoo-env odoo-up odoo-init odoo-seed odoo-run odoo-compare odoo-rfq odoo-demo odoo-demo-reset odoo-down odoo-logs \
+.PHONY: report dashboard-extract dashboard-plan evidence-dev evidence-build evidence-publish odoo-env odoo-up odoo-init odoo-seed odoo-run odoo-compare odoo-rfq odoo-demo odoo-demo-reset odoo-down odoo-logs \
         odoo-live-init odoo-live-bootstrap odoo-live-master odoo-backup odoo-restore-test odoo-nuke \
         odoo-history odoo-history-rehearse
 
 report:              ## build outputs/report/index.html (static charts, local only)
 	$(PY) reports/build_report.py products/blg_whey_protein.yaml
 
-dashboard-extract:   ## Odoo -> marts (CSV + DuckDB) in outputs/marts/<db>/, read-only. SOURCE=demo for the demo
+dashboard-extract:   ## Odoo -> marts (CSV + DuckDB) in outputs/marts/<db>/, read-only, then the forward plan. SOURCE=demo for the demo
 	$(PY) scripts/odoo_extract.py --source $(or $(SOURCE),live)
+	$(if $(filter demo,$(SOURCE)),,$(PY) scripts/plan_from_erp.py)
+
+dashboard-plan:      ## re-plan from the extracted ERP position -> plan_* tables in the live marts (ADR 0024)
+	$(PY) scripts/plan_from_erp.py
 
 evidence-dev:        ## Evidence dashboard on localhost:3000 from the live marts (run dashboard-extract first)
 	cd dashboard/evidence && ([ -d node_modules ] || npm ci --no-audit --no-fund) && npm run sources && npm run dev

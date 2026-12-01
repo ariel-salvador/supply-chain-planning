@@ -1,0 +1,104 @@
+"""Re-planning from the ERP position (ADR 0024): hand-checkable state and scenario rules."""
+import importlib.util
+import sys
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from conftest import BLG, ROOT
+from ppsim.config import load_config
+from ppsim.pipeline import run
+from ppsim.state import PlanState, apply_state, months_through_next_year, orders_array
+
+spec = importlib.util.spec_from_file_location("plan_from_erp", ROOT / "scripts" / "plan_from_erp.py")
+pe = importlib.util.module_from_spec(spec)
+sys.modules["plan_from_erp"] = pe
+spec.loader.exec_module(pe)
+
+START = pd.Timestamp("2026-11-23")
+
+
+@pytest.fixture(scope="module")
+def cfg():
+    return load_config(BLG)
+
+
+def tables():
+    weeks = pd.date_range("2026-11-09", periods=70, freq="7D")
+    plan = pd.DataFrame({"week": list(weeks) * 2, "qty_kg": [10_000.0] * 70 + [20_000.0] * 70})
+    return {
+        "fact_forecast": pd.DataFrame({"week": pd.to_datetime(["2026-11-09", "2026-11-16", "2026-11-23"]),
+                                       "horizon": ["history", "history", "forward"]}),
+        "fact_forecast_plan": plan,
+        "fact_sales": pd.DataFrame({"date_promised": pd.to_datetime(["2026-11-25", "2026-12-02", "2026-11-18"]),
+                                    "date_delivered": [pd.NaT, pd.NaT, pd.Timestamp("2026-11-18")],
+                                    "qty_ordered": [5_000.0, 7_000.0, 9_000.0]}),
+        "fact_stock": pd.DataFrame({"product_code": ["BLG-PWD", "BLG-FERM", "GLUCOSE", "GLUCOSE"],
+                                    "location_name": ["WH/Stock", "WH/Stock", "WH/Stock", "Partners/Vendors"],
+                                    "quantity": [60_000.0, 36_000.0, 500_000.0, 1.0]}),
+        "fact_purchases": pd.DataFrame({"product_code": ["GLUCOSE", "GLUCOSE", "NH3"],
+                                        "date_planned": pd.to_datetime(["2026-12-03", "2026-11-10", "2026-11-12"]),
+                                        "qty_ordered": [250_000.0, 250_000.0, 1_000.0],
+                                        "qty_received": [0.0, 100_000.0, 1_000.0]}),
+    }
+
+
+def test_state_starts_the_week_after_the_actuals(cfg):
+    st = pe.build_state(tables(), cfg)
+    assert st.start == "2026-11-23"
+    assert st.forecast[0] == 30_000.0 and len(st.forecast) == 68          # weekly totals from the start
+    assert st.orders == {0: 5_000.0, 1: 7_000.0}                          # open orders only, by promised week
+    assert st.on_hand == {"BLG-PWD": 60_000.0, "GLUCOSE": 500_000.0}      # internal stock; broth is WIP
+    # open PO lines by promised week; an overdue line lands in week 0; received lines drop out
+    assert st.receipts["GLUCOSE"] == {1: 250_000.0, 0: 150_000.0}
+    assert "NH3" not in st.receipts
+    # fermented broth becomes a firm powder receipt at the cited yield
+    per = next(b.qty_per for b in cfg.bom if b.parent == "BLG-PWD" and b.component == "BLG-FERM")
+    assert st.receipts["BLG-PWD"][0] == pytest.approx(36_000.0 / per)
+    assert st.sop_months == 14                                            # Nov 2026 through Dec 2027
+
+
+def test_months_through_next_year():
+    assert months_through_next_year("2026-11-23") == 14
+    assert months_through_next_year("2027-01-04") == 24
+
+
+def test_apply_state_replaces_stock_and_receipts(cfg):
+    st = PlanState(start="2026-11-23", forecast=np.full(60, 1.0), on_hand={"GLUCOSE": 5.0},
+                   receipts={"NH3": {2: 7.0}}, sop_months=14)
+    c = apply_state(cfg, st)
+    assert c.start == "2026-11-23" and c.sop_months == 14
+    assert c.items["GLUCOSE"].planning.on_hand == 5.0 and c.items["BLG-PWD"].planning.on_hand == 0.0
+    assert c.items["NH3"].planning.scheduled_receipts == {2: 7.0}
+    assert c.items["GLUCOSE"].planning.scheduled_receipts == {}
+    assert orders_array(PlanState("2026-11-23", np.zeros(1), orders={0: 3.0, 5: 4.0}), 3).tolist() == [3.0, 0.0, 0.0]
+    with pytest.raises(ValueError, match="Monday"):
+        apply_state(cfg, PlanState(start="2026-11-24", forecast=np.zeros(1)))
+
+
+def test_engine_plans_from_the_state(cfg):
+    st = pe.build_state(tables(), cfg)
+    res = run(cfg, state=st, fetch_prices=False)
+    assert str(res.sop.index[0]) == "2026-11" and len(res.sop) == 14
+    t = res.mps.table
+    assert t.loc["forecast"].iloc[0] == 30_000.0
+    assert t.loc["customer_orders"].iloc[:2].tolist() == [5_000.0, 7_000.0]
+    assert t.loc["firm_mps"].iloc[0] == pytest.approx(st.receipts["BLG-PWD"][0])
+    # inside the demand time fence only booked orders count; after it, the greater of forecast and orders
+    assert t.loc["projected_demand"].iloc[0] == 5_000.0 and t.loc["projected_demand"].iloc[1] == 30_000.0
+    assert t.loc["projected_available_balance"].iloc[0] == pytest.approx(60_000.0 + st.receipts["BLG-PWD"][0] - 5_000.0)
+    with pytest.raises(ValueError, match="forecast covers"):
+        run(cfg, state=PlanState(start="2026-11-23", forecast=np.zeros(10), sop_months=14), fetch_prices=False)
+
+
+def test_pipeline_adds_volume_from_the_week_after_expected_close():
+    pipe = pd.DataFrame({"status": ["open", "open", "won", "open"],
+                         "kind": ["New business", "New business, Via distributor", "New business", "Renewal"],
+                         "date_deadline": pd.to_datetime(["2026-12-01", "2026-11-01", "2026-12-01", "2026-12-01"]),
+                         "expected_kg": [52_000.0, 104_000.0, 52_000.0, 52_000.0],
+                         "weighted_kg": [26_000.0, 52_000.0, 0.0, 46_800.0]})
+    full = pe.pipeline_weekly(pipe, START, 4, weighted=False)
+    assert full.tolist() == [2_000.0, 2_000.0, 3_000.0, 3_000.0]   # overdue deal from week 0; Dec-1 close from week 2
+    assert pe.pipeline_weekly(pipe, START, 4, weighted=True).tolist() == [1_000.0, 1_000.0, 1_500.0, 1_500.0]
+    assert pe.pipeline_weekly(None, START, 3, True).tolist() == [0.0, 0.0, 0.0]
