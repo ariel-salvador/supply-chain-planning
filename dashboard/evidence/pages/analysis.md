@@ -39,6 +39,7 @@ data, these notes do not until they are rewritten.</small>
 ## Materials planning & suppliers
 
 - Reorder levels and projected shortages tell the materials planner what to order; the supplier scorecard tells the buyer who to order from.
+- Going into the week of 23 November 2026, two orders are due now: one microfiltration and one UF/DF membrane set, both below their one-spare minimum. The weekly chemicals and the next glucose tanker must be ordered the following week: with only open orders, stock covers about two weeks against one- and two-week lead times. Nothing needs expediting.
 - What the plant buys, from whom, and how prices and suppliers performed. Seven suppliers: four **preferred** partners that win the business by default, and three **approved** backups.
 - The glucose mill carries about 80% of material spend and about one delivery in ten arrives late or short. The packaging converter is the cheapest bag supplier, but about one delivery in six is short. The chemicals distributor costs more and is on time and in full about 98% of the time. That trade-off is why it is the preferred partner rather than the cheaper broadline distributor.
 - In 2023 and 2024 corn fell after each January standard was set, so glucose came in under plan (favorable variance). From 2025 corn and nitrogen chemicals rose during the year with their markets (US producer price indices), and variance turned unfavorable.
@@ -50,6 +51,7 @@ data, these notes do not until they are rewritten.</small>
 
 - How much stock and cash the plant ties up, how fast it turns, and how quickly customers pay.
 - How much stock the plant carries, how fast it turns, and whether the new reorder levels fit. Values at the year's standard cost.
+- At the end of the history the plant holds about $0.9M of stock, 21 days of inventory and a 24-day cash-to-cash cycle, both inside their targets (25 and 30 days). Every purchased material sits within its kanban levels except the two membrane sets.
 - The weekly saw-tooth is batch production: whole batches of about 13.6 tonnes of powder arrive, then ship over the following weeks. The contamination in March 2025 drew stock down from about 41 to 15 tonnes, below the 20-tonne safety stock, and April service fell to about 82% while stock recovered.
 - Fermentation broth and finished powder turn fastest: each batch moves on within a week or two. Finished powder still holds the most cash, about two weeks of demand at full cost. Glucose is next: it's bought in full 250-tonne lots with a 150-tonne safety stock. Membrane sets turn slowest: one set lasts about 100 batches, so a single spare covers about six months.
 - Receivables are healthy: one invoice is two days past due, and the rest are not yet due.
