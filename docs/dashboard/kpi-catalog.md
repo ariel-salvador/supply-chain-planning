@@ -44,6 +44,12 @@ sustainability.
 
 ## 2. Demand planning (demand planner, weekly)
 
+Layout (2026-11-30, user feedback "fewer visuals"): the Demand page holds a four-tile KPI
+strip (accuracy, bias, tracking signal, value added; each links to its detail) and four
+visuals: demand trend, last quarter's forecast vs orders by customer, event impact (the
+launch vs plan with CRM dates), and FY2027 plan + pipeline. Diagnostics move to drill-down
+pages: `demand/accuracy` and `demand/pipeline`.
+
 | KPI / element | Type | Status | Data / note |
 |---|---|---|---|
 | WMAPE / accuracy (monthly and rolling 12 months) vs target | D | ✅ | yearly plan versions in the ERP (ADR 0022); accuracy at the plan's lag, Demand page |

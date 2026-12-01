@@ -38,6 +38,13 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
     vs. on demand); guardrails (append-only `pps-bot`, backup before each run, per-week
     run log and a human review step); how it handles exceptions (late supplier, short
     stock, demand spike).
+11. [ ] *(tabled, 2026-11-30)* **More SKUs, channels and regions**: today one finished
+    product (25 kg bags of rBLG powder) and five customers, so demand KPIs are by customer
+    only. Candidates: pack sizes (25 kg bags vs 500 kg totes), grades (isolate vs
+    concentrate, or a heat-stable variant), and a region or channel split (direct vs
+    distributor; domestic vs export). Unlocks SKU-level accuracy, ABC×XYZ by SKU, and a
+    "declining core vs growing niche" demand-trend view. Promotions don't apply to a B2B
+    ingredient; the equivalent is customer launch events, already shown as lift vs plan.
 
 ## P1
 - [x] ~~Bioreactor working volume~~: 80 % final / 50 % initial (Humbird 2011). Batch = 12,000 kg rBLG.
