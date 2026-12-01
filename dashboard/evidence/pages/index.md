@@ -57,6 +57,17 @@ select month, ordered_kg as customer_orders, produced_kg as powder_produced, cap
 from ${m} order by month
 ```
 
+```sql sections
+select
+    (select max(utilization) from pps.plan_sop where year(month) = (select max(year(month)) from pps.plan_sop)) as peak_load,
+    (select count(*) filter (where on_plan) / count(*) from pps.production_batches
+      where step = 'Fermentation'
+        and date_start > (select max(date_start) from pps.production_batches) - interval 12 month) as attainment,
+    (select count(*) from pps.plan_material_actions where status in ('Expedite', 'Order now')) as orders_now,
+    (select count(*) from pps.plan_material_actions where status = 'Order soon') as orders_soon,
+    (select count(*) from pps.plan_messages) as supply_actions
+```
+
 ```sql exceptions
 select * from pps.exceptions
 ```
@@ -72,10 +83,17 @@ A **mock** precision-fermentation plant run in an Odoo ERP · data to the end of
 <small>Descriptive · last 12 months, or the latest month for inventory and cash · gap to target: green = better, red = worse</small>
 
 <BigValue data={tiles_gap} value=otif title="Customer on time in full" fmt=pct1 comparison=otif_gap comparisonTitle="vs target" comparisonFmt=pct1 />
-<BigValue data={tiles_gap} value=forecast_accuracy title="Forecast accuracy" fmt=pct1 comparison=forecast_accuracy_gap comparisonTitle="vs target" comparisonFmt=pct1 />
-<BigValue data={tiles_gap} value=gross_margin title="Gross margin" fmt=pct1 comparison=gross_margin_gap comparisonTitle="vs target" comparisonFmt=pct1 />
-<BigValue data={tiles_gap} value=dio title="Days of inventory" fmt=num1 comparison=dio_gap comparisonTitle="vs target" comparisonFmt=num1 downIsGood=true />
-<BigValue data={tiles_gap} value=cash_to_cash title="Cash-to-cash days" fmt=num1 comparison=cash_to_cash_gap comparisonTitle="vs target" comparisonFmt=num1 downIsGood=true />
+<BigValue data={tiles_gap} value=forecast_accuracy title="Forecast accuracy" fmt=pct1 comparison=forecast_accuracy_gap comparisonTitle="vs target" comparisonFmt=pct1 link="/demand" />
+<BigValue data={tiles_gap} value=gross_margin title="Gross margin" fmt=pct1 comparison=gross_margin_gap comparisonTitle="vs target" comparisonFmt=pct1 link="/materials/price-variance" />
+<BigValue data={tiles_gap} value=dio title="Days of inventory" fmt=num1 comparison=dio_gap comparisonTitle="vs target" comparisonFmt=num1 downIsGood=true link="/inventory" />
+<BigValue data={tiles_gap} value=cash_to_cash title="Cash-to-cash days" fmt=num1 comparison=cash_to_cash_gap comparisonTitle="vs target" comparisonFmt=num1 downIsGood=true link="/inventory/receivables-payables" />
+
+<div><small>Planning sections · each tile opens its section</small></div>
+
+<BigValue data={sections} value=peak_load title="Supply · peak load" fmt=pct0 link="/supply" />
+<BigValue data={sections} value=supply_actions title="Supply · plan exceptions" fmt=num0 link="/supply" />
+<BigValue data={sections} value=attainment title="Production · on plan" fmt=pct1 link="/production" />
+<BigValue data={sections} value=orders_now title="Materials · order now" fmt=num0 link="/materials" />
 
 ## Service, inventory and margin: are we trading one for another?
 
@@ -95,7 +113,7 @@ A **mock** precision-fermentation plant run in an Odoo ERP · data to the end of
 
 ## Do demand, production and capacity line up?
 
-<small>Descriptive · history; the forward 24-month plan (Predictive) is the next iteration</small>
+<small>Descriptive · history · the forward plan through next year (Predictive) is on Supply planning</small>
 
 <LineChart
     data={volume}
@@ -106,6 +124,8 @@ A **mock** precision-fermentation plant run in an Odoo ERP · data to the end of
     colorPalette={['#236aa4', '#45a1bf', '#8dacbf']}
     title="Monthly demand, production and capacity"
 />
+
+<LinkButton url='/supply'>Forward plan and capacity: Supply planning</LinkButton>
 
 ## What needs a decision now?
 
@@ -121,7 +141,7 @@ A **mock** precision-fermentation plant run in an Odoo ERP · data to the end of
 <Details title="Definitions and targets">
 
 - **On time in full:** share of customer orders delivered in or before the promised week.
-  Every order ships whole, so "in full" always holds. Over three years the late orders were:
+  Every order ships whole, so "in full" always holds. Since January 2023 the late orders were:
   <Value data={late_orders} column=outcome row=0 /> (<Value data={late_orders} column=orders row=0 />),
   <Value data={late_orders} column=outcome row=1 /> (<Value data={late_orders} column=orders row=1 />).
 - **Forecast accuracy:** 1 − weighted absolute error, i.e. 1 − Σ|orders − forecast| ÷ Σ orders,
@@ -135,10 +155,14 @@ A **mock** precision-fermentation plant run in an Odoo ERP · data to the end of
   payable uses material purchases per day. For context, the 1,000 largest US public
   non-financial companies averaged 37 days in fiscal 2024
   ([Hackett Group 2025 survey](https://www.thehackettgroup.com/2025-working-capital-survey-payables-rebound-receivables-inventory-lag/)) [source].
+- **Section tiles:** peak fermenter load in next year's plan; exceptions in the forward
+  plan; fermentation batches started in their planned week (last 12 months); materials to
+  order or expedite this week.
 - **Targets** are set from the plant's own capability, as recommended practice, and are
   mock assumptions in the project's registry (`mock_target_*`).
-- **Exceptions** come from Odoo's replenishment view (projected below the reorder point),
-  overdue purchase and sales orders, and a forecast tracking signal outside ±4.
+- **Exceptions** come from the forward plan re-run from the ERP (materials to order or
+  expedite, fermenters over capacity, powder projected below safety stock), overdue
+  purchase and sales orders, and a forecast tracking signal outside ±4.
 
 </Details>
 
