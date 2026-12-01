@@ -1,5 +1,5 @@
 ---
-title: Supply chain planning, end to end
+title: End-to-end supply chain planning
 ---
 
 ```sql facts
@@ -26,7 +26,7 @@ and this dashboard is how a planning team would see it.
 <BigValue data={facts} value=batches title="Fermentation batches in the ERP" fmt=num0 />
 <BigValue data={facts} value=opportunities title="CRM opportunities" fmt=num0 />
 
-## One plan, end to end
+## The planning chain
 
 Each step feeds the next, the way a planning cycle runs. I built every one of them, from
 the model to the ERP data to the page.
