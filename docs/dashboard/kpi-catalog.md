@@ -18,14 +18,43 @@ Six sections in planning-chain order; the research's nine pages fold into them:
 | Section (page) | Catalog parts below |
 |---|---|
 | 1. S&OP summary (`index.md`) | 1, plus the customer-service outcome (7) as a tile and the exception list (9) |
-| 2. Demand planning (`demand.md`) | 2 |
-| 3. Supply planning (`supply.md`) | 3: capacity, master schedule, ATP, scenarios |
-| 4. Production planning (`production.md`) | 3: schedule attainment, batch outcomes, utilisation |
-| 5. Materials planning & suppliers (`materials.md`) | 4 and 6 |
-| 6. Inventory & working capital (`inventory.md`) | 5 and 8 |
+| 2. Demand planning (`demand/`) | 2 |
+| 3. Supply planning (`supply/`) | 3: capacity, master schedule, ATP, scenarios |
+| 4. Production planning (`production/`) | 3: schedule attainment, batch outcomes, utilisation |
+| 5. Materials planning & suppliers (`materials/`) | 4 and 6 |
+| 6. Inventory & working capital (`inventory/`) | 5 and 8 |
 
 Deferred (possible 7th and 8th): control tower as its own page, risk and resilience,
 sustainability.
+
+### Site layout: three levels (decided 2026-11-30 with the user)
+
+Mirrors the research's metric hierarchy (assess → diagnose → correct): outcomes on top,
+each drilling to the detail behind it.
+
+| Level | Page | Holds |
+|---|---|---|
+| 1 | Home: S&OP summary | ~5 outcome tiles, each linking to its section; trade-offs; exceptions |
+| 2 | Section page (`<section>/index.md`) | the section template below |
+| 3 | Drill-down (`<section>/<topic>.md`) | diagnostics too detailed for the section page |
+| – | Reference | How the plant works, Analysis notes, later a case-study landing page |
+
+**Section template:** a question as the title → four KPI tiles (each links to its
+drill-down) → three or four visuals labelled D / Dg / P / Rx, read from "what happened"
+to "what's next" → definitions collapsed, plus buttons to the drill-downs.
+
+**Drill-downs only where there is real depth**, never for symmetry. Planned:
+
+| Section | Drill-downs |
+|---|---|
+| Demand planning | Forecast accuracy · Sales pipeline (built) |
+| Supply planning | Master schedule (MPS, time fences, ATP) · Scenarios |
+| Production planning | Batch log |
+| Materials & suppliers | Supplier scorecard · Price variance (incl. the glucose outage) |
+| Inventory & working capital | Receivables & payables |
+
+Build order: Supply → Production → Materials and Inventory reworked to the template →
+Home tiles linked to the sections.
 
 ## 1. Executive / S&OP summary (leadership, monthly)
 
@@ -43,6 +72,12 @@ sustainability.
 | Scenario comparison (e.g. glucose vs sucrose feed, +1 fermenter) | P, Rx | 🟡 | engine variants and capacity parameter exist; needs a scenario export |
 
 ## 2. Demand planning (demand planner, weekly)
+
+Layout (2026-11-30, user feedback "fewer visuals"): the Demand page holds a four-tile KPI
+strip (accuracy, bias, tracking signal, value added; each links to its detail) and four
+visuals: demand trend, last quarter's forecast vs orders by customer, event impact (the
+launch vs plan with CRM dates), and FY2027 plan + pipeline. Diagnostics move to drill-down
+pages: `demand/accuracy` and `demand/pipeline`.
 
 | KPI / element | Type | Status | Data / note |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # Status (handoff)
 
-_Last updated: 2026-11-30 · branch **`demand-planning`** (`crm-pipeline` merged as PR #12) · repo
+_Last updated: 2026-11-30 · branch **`dashboard-sections`** (PR #12 and #13 merged) · repo
 **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
@@ -33,15 +33,14 @@ _Last updated: 2026-11-30 · branch **`demand-planning`** (`crm-pipeline` merged
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- Demand planning section built on branch `demand-planning` (to-do #4): accuracy, bias,
-  tracking signal, FVA, accuracy by customer, the launch vs CRM, FY2027 plan + pipeline.
-  Not yet published or merged.
+- Nothing open. Demand planning section published and merged (PR #13), 2026-11-30.
 
 ## Next 3 steps
-1. Publish the Demand page and merge `demand-planning` (with the user's OK).
-2. To-do #5–#8: Google Sheets companion, remaining dashboard sections (Supply needs the
-   forward-plan export), case-study landing page, Tableau (needs the user's account).
-3. Tabled: demo database (#9), operations agent (#10).
+1. To-do #6: remaining dashboard sections; Supply planning needs the engine's forward plan
+   (S&OP, MPS, RCCP) exported to the marts.
+2. To-do #5 and #7: Google Sheets companion; case-study landing page.
+3. Tableau (#8) waits for the user's account. Tabled: demo database (#9), operations
+   agent (#10).
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).
