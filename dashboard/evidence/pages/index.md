@@ -26,20 +26,23 @@ and this dashboard is how a planning team would see it.
 <BigValue data={facts} value=batches title="Fermentation batches in the ERP" fmt=num0 />
 <BigValue data={facts} value=opportunities title="CRM opportunities" fmt=num0 />
 
-## Start where your role starts
+## One plan, end to end
 
-| If you plan... | Start here | What it answers |
+Each step feeds the next, the way a planning cycle runs. I built every one of them, from
+the model to the ERP data to the page.
+
+| Step | What I built | The question it answers |
 |---|---|---|
-| The business (S&OP) | [S&OP summary](/sop) | Are we serving customers profitably without tying up too much cash? |
-| Demand | [Demand planning](/demand) | How good is the forecast, who drives the misses, and what is coming? |
-| Supply and capacity | [Supply planning](/supply) | Can we make next year's plan, and where is the constraint? |
-| Production | [Production planning](/production) | Are we executing the schedule, and what goes wrong on the floor? |
-| Materials and suppliers | [Materials planning](/materials) | What must we order this week, and are suppliers delivering? |
-| Inventory and cash | [Inventory & working capital](/inventory) | How much cash is in stock, and is the stock healthy? |
+| 1. [Demand planning](/demand) | Yearly demand plans in the ERP, a CRM funnel, forecast accuracy, bias and value added | How good is the forecast, and what is coming? |
+| 2. [Supply planning](/supply) | A re-plan from the ERP's stock and orders: S&OP, master schedule, capacity check, scenarios | Can we make next year's plan, and where is the constraint? |
+| 3. [Production planning](/production) | Manufacturing orders with realistic yields, delays and downtime; schedule attainment | Are we executing the schedule, and what goes wrong? |
+| 4. [Materials & suppliers](/materials) | Reorder levels, a buyer's order queue, supplier scorecards, price variance | What must we order this week, and are suppliers delivering? |
+| 5. [Inventory & working capital](/inventory) | Stock health, days of inventory, receivables and payables, cash-to-cash | How much cash is tied up, and is the stock healthy? |
+| 6. [S&OP summary](/sop) | The outcomes and the decisions waiting, one tile per step above | Are we serving customers profitably without tying up too much cash? |
 
 New to fermentation? [How the plant works](/process) walks through one batch, from vial to bagged powder.
 
-## What I built
+## Under the hood
 
 - **A planning engine (Python):** S&OP → master schedule → MRP → rough-cut capacity →
   purchasing → supplier sourcing. It re-plans from the ERP's current position: stock on
