@@ -88,7 +88,7 @@ from pps.plan_2027
     comparison=accuracy_gap comparisonTitle="vs 85% target" comparisonFmt=pct1 link="/demand/accuracy" />
 <BigValue data={tiles} value=bias_12m title="Bias (+ = over-forecast)" fmt=pct1 link="/demand/accuracy" />
 <BigValue data={tiles} value=tracking_signal title="Tracking signal (±4)" fmt=num1 link="/demand/accuracy" />
-<BigValue data={tiles} value=fva_latest title="Value added vs naive, 2026" fmt=pct1 link="/demand/accuracy" />
+<BigValue data={tiles} value=fva_latest title="Value added vs naive forecast, 2026" fmt=pct1 link="/demand/accuracy" />
 
 ## Demand trend
 

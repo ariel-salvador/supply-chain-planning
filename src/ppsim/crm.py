@@ -169,7 +169,7 @@ def annual_plans(cfg: ProductConfig, hist: History, through_year: int) -> pd.Dat
         made = plan_made_on(year)
         for cid, p in cfg.history.customers.items():
             rows.append({"key": f"hist:fc:FY{year}:{cid}:{r.week.date()}", "version": f"FY{year} plan",
-                         "made_on": made, "week": r.week, "customer": cid, "item": item,
+                         "made_on": made, "week": r.week, "customer": cid, "item": p.sku or item,
                          "qty_kg": round(float(r.forecast) * p.share, 1)})
     return pd.DataFrame(rows)
 

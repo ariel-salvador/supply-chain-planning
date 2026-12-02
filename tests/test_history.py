@@ -260,14 +260,42 @@ def test_shop_floor_yields_and_short_batches(case):
 
 
 def test_downstream_converts_what_each_batch_yielded(case):
-    _, _, _, hist = case
+    cfg, _, _, hist = case
     p = hist.production
     ferm = p[p["product"] == "BLG-FERM"].set_index("batch")
-    pwd = p[p["product"] == "BLG-PWD"].set_index("batch")
-    both = pwd.index.intersection(ferm.index)
-    ratio = pwd.loc[both, "qty"] / ferm.loc[both, "qty"]
-    assert np.allclose(ratio, 13636.3636 / 12000.0, rtol=1e-4)          # cited yield of powder per kg broth
-    assert all(abs(pwd.loc[b, "consumes"]["BLG-FERM"] - ferm.loc[b, "qty"]) < 1e-6 for b in both)
+    packed = p[p["product"].isin(list(cfg.demand.skus()))]           # both SKUs (ADR 0026)
+    out = packed.groupby("batch")["qty"].sum()
+    broth = packed.groupby("batch")["consumes"].apply(lambda c: sum(x["BLG-FERM"] for x in c))
+    both = out.index.intersection(ferm.index)
+    assert np.allclose(out.loc[both] / ferm.loc[both, "qty"], 13636.3636 / 12000.0, rtol=1e-4)   # cited yield
+    assert np.allclose(broth.loc[both], ferm.loc[both, "qty"], atol=1e-3)                          # all broth used
+
+
+def test_each_batch_is_packed_into_skus_in_whole_packs(case):
+    cfg, _, _, hist = case
+    p = hist.production
+    bulk = p[p["product"] == "BLG-PWD-BULK"]
+    assert len(bulk) > 0 and (bulk["qty"] % 1000 == 0).all()                   # whole 1,000 kg bulk bags
+    assert all(set(c) >= {"BULK-BAG-1000"} and "BAG-25KG" not in c for c in bulk["consumes"])
+    s = hist.sales
+    assert set(s["sku"]) == set(cfg.demand.skus())
+    assert set(s.loc[s["sku"] == "BLG-PWD-BULK", "customer"]) == {"c_beverage", "c_copacker"}
+    assert (s.loc[s["sku"] == "BLG-PWD-BULK", "qty"] % 1000 == 0).all() and (s.loc[s["sku"] == "BLG-PWD", "qty"] % 25 == 0).all()
+    # bulk lists 5% under the 25 kg bag (before customer discounts)
+    d = cfg.history.sku_discount["BLG-PWD-BULK"]
+    jan = s[(s["date_order"].dt.year == 2025) & (s["date_order"].dt.month == 2)]
+    bag = jan.loc[jan["sku"] == "BLG-PWD", "list_price"].iloc[0]
+    blk = jan.loc[jan["sku"] == "BLG-PWD-BULK", "list_price"].iloc[0]
+    assert abs(blk - round(bag * (1 - d), 2)) <= 0.011
+
+
+def test_pack_split_covers_needs_and_shares_when_short():
+    split = H._pack_split
+    pk = {"BAG": 25.0, "BULK": 1000.0}
+    assert split(13636.4, ["BAG", "BULK"], "BAG", pk, {"BAG": 2000, "BULK": 4200}) == {"BULK": 5000.0, "BAG": 8636.4}
+    assert split(13636.4, ["BAG", "BULK"], "BAG", pk, {"BAG": -5, "BULK": -1}) == {"BAG": 13636.4}
+    short = split(10000.0, ["BAG", "BULK"], "BAG", pk, {"BAG": 15000, "BULK": 5000})   # short: 25% to bulk
+    assert short == {"BULK": 2000.0, "BAG": 8000.0}
 
 
 def test_late_starts_slip_a_week_with_a_reason(case):

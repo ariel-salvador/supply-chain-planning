@@ -1,6 +1,6 @@
 # Status (handoff)
 
-_Last updated: 2026-12-01 · branch **`home-and-landing`** (PRs #12–#18 merged) · repo
+_Last updated: 2026-12-01 · branch **`sku-bulk-bag`** (PRs #12–#19 merged) · repo
 **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
@@ -33,14 +33,18 @@ _Last updated: 2026-12-01 · branch **`home-and-landing`** (PRs #12–#18 merged
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- On `home-and-landing`: S&OP summary moved to `/sop` with tiles linking every section and
-  the forward plan's exceptions in its decision queue; a case-study landing page drafted as
-  the site home. Waiting for the user's review of the landing copy; then publish and merge.
+- Bulk-bag SKU (ADR 0026) done on `sku-bulk-bag`: `pps_live` rebuilt (all checks pass),
+  dashboard SKU views built, Analysis notes and landing refreshed. Waiting for the user's
+  review, then publish and merge.
 
-## Next 3 steps
-1. User reviews the landing page wording; publish and merge.
-2. Price variance split into market vs buying variance (offered 2026-12-01).
-3. To-do #5 Google Sheets; #8 Tableau waits for the account; tabled #9–#11.
+## Next 3 steps (milestone: MVP live, 2026-12-02)
+
+Goal: a version the user can link in cover letters and short messages to hiring managers.
+1. Bulk-bag SKU: built and checked; user review, then publish and merge.
+2. MVP quality pass: every page at phone width, every link and tile, numbers consistent
+   across landing / Analysis notes / pages, no leftover placeholders, final wording.
+3. The user's own line on the landing page if wanted (application material is written
+   elsewhere by the user). Then share.
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).

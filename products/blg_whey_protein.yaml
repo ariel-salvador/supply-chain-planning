@@ -44,6 +44,9 @@ derived:
   magnesium_sulfate_kg_per_kg_rblg: magnesium_sulfate_conc / final_titre_rblg
   calcium_chloride_kg_per_kg_rblg: calcium_chloride_conc / final_titre_rblg
   bags_per_kg_powder: 1 / bag_net_kg
+  # bulk-bag SKU (ADR 0026): the share of demand packed in bulk bags = its customers' shares
+  bulk_bags_per_kg_powder: 1 / bulk_bag_net_kg
+  bulk_mix: mock_cust_share_beverage + mock_cust_share_copacker
   # MOCK (ADR 0008): one UF/DF membrane set per N batches
   membrane_sets_per_kg_powder: 1 / (mock_batches_per_membrane_set * powder_kg_per_batch)
   # starch -> glucose mass gain on hydrolysis
@@ -74,15 +77,27 @@ derived:
 
 items:
   - id: BLG-PWD
-    name: rBLG protein powder (85.8% rBLG)
+    name: rBLG protein powder (85.8% rBLG), 25 kg bag
     type: finished
     uom: kg
     batch_size: powder_kg_per_batch                     # ERP BOM base: powder from one batch
+    planning:                                           # the family's figures x this SKU's mix share (ADR 0026)
+      lead_time: mock_pwd_lead_time
+      on_hand: mock_pwd_on_hand * (1 - bulk_mix)
+      safety_stock: mock_pwd_safety_stock * sku_pooling_ss_factor * (1 - bulk_mix)
+      scheduled_receipts: {0: mock_pwd_open_order * (1 - bulk_mix)}
+      lot_sizing: {rule: lot_for_lot}
+
+  - id: BLG-PWD-BULK
+    name: rBLG protein powder (85.8% rBLG), 1,000 kg bulk bag
+    type: finished
+    uom: kg
+    batch_size: powder_kg_per_batch
     planning:
       lead_time: mock_pwd_lead_time
-      on_hand: mock_pwd_on_hand
-      safety_stock: mock_pwd_safety_stock
-      scheduled_receipts: {0: mock_pwd_open_order}
+      on_hand: mock_pwd_on_hand * bulk_mix
+      safety_stock: mock_pwd_safety_stock * sku_pooling_ss_factor * bulk_mix
+      scheduled_receipts: {0: mock_pwd_open_order * bulk_mix}
       lot_sizing: {rule: lot_for_lot}
 
   - id: BLG-FERM
@@ -167,6 +182,16 @@ items:
     planning:
       lead_time: mock_packaging_lead_time
       on_hand: mock_start_cover_batches * powder_kg_per_batch * bags_per_kg_powder
+      lot_sizing: {rule: lot_for_lot}
+
+  - id: BULK-BAG-1000
+    name: Bulk bag, 1,000 kg, woven PP with food-grade liner
+    type: purchased
+    category: packaging
+    uom: unit
+    planning:
+      lead_time: mock_packaging_lead_time
+      on_hand: mock_start_cover_batches * powder_kg_per_batch * bulk_bags_per_kg_powder
       lot_sizing: {rule: lot_for_lot}
 
   - id: UFDF-MEMBRANE-SET
@@ -299,6 +324,15 @@ bom:
   - {parent: BLG-PWD, component: ELECTRICITY, qty_per: dsp_kwh_per_kg_powder, basis: estimate}
   - {parent: BLG-PWD, component: NATGAS, qty_per: dryer_mmbtu_per_kg_powder, basis: estimate}
   - {parent: BLG-PWD, component: WATER, qty_per: dsp_water_m3_per_kg_powder, basis: estimate}
+  # the bulk-bag SKU: the same powder and downstream run, packed in a bulk bag (ADR 0026)
+  - {parent: BLG-PWD-BULK, component: BLG-FERM, qty_per: rblg_kg_per_kg_product}
+  - {parent: BLG-PWD-BULK, component: BULK-BAG-1000, qty_per: bulk_bags_per_kg_powder}
+  - {parent: BLG-PWD-BULK, component: UFDF-MEMBRANE-SET, qty_per: membrane_sets_per_kg_powder, basis: mock}
+  - {parent: BLG-PWD-BULK, component: MF-MEMBRANE-SET, qty_per: mf_sets_per_kg_powder, basis: mock}
+  - {parent: BLG-PWD-BULK, component: FILTER-CLOTH-SET, qty_per: cloth_sets_per_kg_powder, basis: mock}
+  - {parent: BLG-PWD-BULK, component: ELECTRICITY, qty_per: dsp_kwh_per_kg_powder, basis: estimate}
+  - {parent: BLG-PWD-BULK, component: NATGAS, qty_per: dryer_mmbtu_per_kg_powder, basis: estimate}
+  - {parent: BLG-PWD-BULK, component: WATER, qty_per: dsp_water_m3_per_kg_powder, basis: estimate}
 
 vendors:                       # used by the Odoo demo; all FICTIONAL
   - id: v_sugar
@@ -432,7 +466,7 @@ suppliers:
     archetype: low-cost
     status: preferred
     tags: [Import, Low cost]
-    supplies: [BAG-25KG]
+    supplies: [BAG-25KG, BULK-BAG-1000]
     lane: import
     incoterm: FOB
     risk_tier: medium
@@ -482,7 +516,7 @@ suppliers:
     archetype: express
     status: approved
     tags: [Domestic, Fast delivery]
-    supplies: [GLUCOSE, SUCROSE, NH3, AMSULF, KPHOS, MGSULF, CACL2, BAG-25KG, ANTIFOAM, TWEEN80, SO2, NAOH, HNO3]
+    supplies: [GLUCOSE, SUCROSE, NH3, AMSULF, KPHOS, MGSULF, CACL2, BAG-25KG, BULK-BAG-1000, ANTIFOAM, TWEEN80, SO2, NAOH, HNO3]
     lane: domestic
     incoterm: DDP
     risk_tier: low
@@ -569,6 +603,7 @@ sourcing:
       MGSULF: mock_base_mgsulf
       CACL2: mock_base_cacl2
       BAG-25KG: mock_base_bag25
+      BULK-BAG-1000: mock_base_bulk_bag
       UFDF-MEMBRANE-SET: mock_base_membrane_set
       CSL: mock_base_csl
       ANTIFOAM: mock_base_antifoam
@@ -592,6 +627,7 @@ sourcing:
       CACL2: PCU325180325180
       BAG-25KG: PCU322220322220          # PPI: paper bag and coated/treated paper manufacturing
       UFDF-MEMBRANE-SET: PCU326199326199 # PPI: all other plastics products (proxy for PES membranes)
+      BULK-BAG-1000: PCU326199326199     # woven polypropylene: plastics products PPI
       CSL: PMAIZMTUSDM                   # corn price (IMF): steep liquor and corn oil are corn by-products
       ANTIFOAM: PMAIZMTUSDM
       TWEEN80: WPU0614                   # PPI: basic organic chemicals
@@ -605,6 +641,7 @@ sourcing:
     GLUCOSE: mock_lot_bulk_tanker_kg
     SUCROSE: mock_lot_bulk_tanker_kg
     BAG-25KG: mock_lot_bags_per_pallet
+    BULK-BAG-1000: mock_lot_bulk_bags
   carrying_cost_rate: mock_carrying_cost_rate
   quality_cost_multiple: mock_quality_cost_multiple
   scorecard_periods: mock_scorecard_periods
@@ -639,12 +676,14 @@ history:
   safety_cover_weeks: mock_hist_safety_cover_weeks
   rush_order_share: mock_rush_order_share       # ordered inside the lead time: production can't see them in time
   ship_hold_rate: mock_ship_hold_rate           # carrier no-show / quality release: ships a week late
+  sku_discount:                                 # list price by pack (ADR 0026)
+    BLG-PWD-BULK: bulk_price_discount
   customers:
     c_brands:      {share: mock_cust_share_brands,      every_weeks: 1, pay_days: mock_pay_days_prompt, discount: mock_discount_key_account}
-    c_beverage:    {share: mock_cust_share_beverage,    every_weeks: 1, pay_days: mock_pay_days_standard, discount: mock_discount_key_account}
+    c_beverage:    {share: mock_cust_share_beverage,    every_weeks: 1, pay_days: mock_pay_days_standard, discount: mock_discount_key_account, sku: BLG-PWD-BULK}
     c_nutrition:   {share: mock_cust_share_nutrition,   every_weeks: mock_order_every_weeks_regular, pay_days: mock_pay_days_standard}
     c_distributor: {share: mock_cust_share_distributor, every_weeks: mock_order_every_weeks_monthly, pay_days: mock_pay_days_slow, discount: mock_discount_distributor}
-    c_copacker:    {share: mock_cust_share_copacker,    every_weeks: mock_order_every_weeks_regular, pay_days: mock_pay_days_prompt}
+    c_copacker:    {share: mock_cust_share_copacker,    every_weeks: mock_order_every_weeks_regular, pay_days: mock_pay_days_prompt, sku: BLG-PWD-BULK}
   production:                  # MOCK shop-floor variation (ADR 0025)
     yield_cv: mock_batch_yield_cv
     short_batch_rate: mock_short_batch_rate

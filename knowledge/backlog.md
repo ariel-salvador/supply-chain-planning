@@ -4,12 +4,14 @@ P1 blocks the next milestone, P2 improves fidelity, P3 is nice to have.
 
 ## To-do list (the user's priorities; reorder here)
 
+**Milestone: MVP live** (set 2026-12-02): finish the bulk-bag SKU (#11) and a quality pass of the dashboard, then share (application material is the user's, written elsewhere).
+
 Working list agreed with the user. Top = next. Items below it in P1–P3 are engineering detail.
 
 1. [x] ~~**Production process guide**~~ (done 2026-11-30: `docs/process/`, dashboard page): flowchart, phases with inputs, outputs and
    times, BOM by phase and rolled up, batch timeline, planning implications; repo doc plus
    a "How the plant works" page on the dashboard. Research downstream and QA timing.
-2. [~] **Utilities and process consumables into the model**: engine, tests and ADR 0021
+2. [x] ~~**Utilities and process consumables into the model**~~ (in `pps_live` since 2026-11-30, ADR 0021): engine, tests and ADR 0021
    done 2026-11-30 (BOM, purchasing, kanban, monthly utility bills, standard cost/COGS).
    Left: rebuild `pps_live` (needs Odoo up and a restore OK), extract, republish.
 3. [x] ~~**CRM funnel**~~ (done 2026-11-30, ADR 0023): Sampling and Negotiation stages, generated
@@ -21,11 +23,11 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
    (needs monthly re-forecast versions), a forecast fan chart.
 5. [ ] **Google Sheets companion** (forecast-error, safety stock / reorder point, MRP table,
    PPV tabs); the user will set up the sheet.
-6. [ ] **Remaining dashboard sections** (layout: three levels, KPI catalog): Supply ✅
+6. [x] ~~**Remaining dashboard sections**~~ (all six on the section template, 2026-12-01) (layout: three levels, KPI catalog): Supply ✅
    (2026-11-30, ADR 0024); Production ✅ (2026-12-01, ADR 0025); Materials and Inventory ✅
    (2026-12-01); Home tiles linked ✅ (2026-12-01).
    Later: keep plan versions to measure frozen-zone changes; sucrose-feed scenario.
-7. [~] **Case-study landing page**: drafted 2026-12-01 (`pages/index.md`); waiting for the user's review of the wording.
+7. [x] ~~**Case-study landing page**~~ (published 2026-12-01, PR #19): site home, plain industry terms.
 8. [ ] **Tableau Public** once the account exists.
 9. [ ] *(tabled by the user, 2026-11-30)* **Demo database (`pps_demo`)**: work happens in `pps_live` only for now; rehearsals and `make odoo-demo` are optional.
 10. [ ] *(tabled, 2026-11-30)* **Operations agent**: an AI agent that runs the plant's
@@ -40,7 +42,7 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
     vs. on demand); guardrails (append-only `pps-bot`, backup before each run, per-week
     run log and a human review step); how it handles exceptions (late supplier, short
     stock, demand spike).
-11. [ ] *(tabled, 2026-11-30)* **More SKUs, channels and regions**: today one finished
+11. [x] ~~**Bulk-bag SKU**~~ (done 2026-12-02, ADR 0026): second SKU, same powder in 1,000 kg bulk bags; export-label SKU dropped by the user. Earlier note: **More SKUs, channels and regions**: today one finished
     product (25 kg bags of rBLG powder) and five customers, so demand KPIs are by customer
     only. Candidates: pack sizes (25 kg bags vs 500 kg totes), grades (isolate vs
     concentrate, or a heat-stable variant), and a region or channel split (direct vs
@@ -59,6 +61,8 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
   (see `topics/tff-scale-up.md`).
 
 - [x] ~~RCCP at batch level (M4)~~: bill of resources + pull-forward leveling (ADR 0010); peak 119 % → 89 %.
+
+- [ ] P2: a public source for the bulk-bag vs 25 kg price difference per kg (USDA DMN prices bags and totes together); bulk-bag material price.
 
 ## P2
 - [ ] Behm 0.223 g/g: total protein or rBLG only? (ADR 0004; total, now supported by the Humbird cross-check.)

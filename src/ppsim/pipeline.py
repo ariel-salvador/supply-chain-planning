@@ -63,6 +63,7 @@ class RunResult:
     forward_buy: Optional[pd.DataFrame] = None
     sourcing_notes: List[str] = field(default_factory=list)  # award vs planning parameters
     fred_meta: List[dict] = field(default_factory=list)
+    mps_by_sku: Dict[str, mps_mod.MpsResult] = field(default_factory=dict)   # ADR 0026
     index_prices: Optional[pd.DataFrame] = None  # mock bases moved by a cited index (should-cost, history)
     warnings: List[str] = field(default_factory=list)
 
@@ -107,7 +108,8 @@ def run(
         cfg = apply_state(cfg, state)
 
     root = cfg.demand.item
-    planned = bom_mod.reachable(root, cfg.bom)
+    mix = cfg.demand.skus()                        # the family's finished SKUs (ADR 0026)
+    planned = list(dict.fromkeys(i for s in mix for i in bom_mod.reachable(s, cfg.bom)))
     bom_lines = [b for b in cfg.bom if b.parent in planned]
     explosion = bom_mod.explode(root, bom_lines)
     plan_items = {i: cfg.items[i].planning for i in planned}
@@ -120,15 +122,19 @@ def run(
         sop_df, mps_res, extra = None, None, []
     else:
         dem, labels, sop_df, mps_res, extra = _sop_mps(cfg, root, state)
+        mps_sku = _split_mps(cfg, mps_res, labels, state)
         records = run_mrp(
             plan_items,
             bom_lines,
-            {root: mps_res.table.loc["projected_demand"].to_numpy()},
+            {s: m.table.loc["projected_demand"].to_numpy() for s, m in mps_sku.items()},
             labels,
-            fixed_receipts={root: mps_res.planned},
+            fixed_receipts={s: m.planned for s, m in mps_sku.items()},
         )
-    indep = {root: (mps_res.table.loc["projected_demand"].to_numpy() if mps_res is not None else dem["qty"].to_numpy())}
-    fixed = {root: mps_res.planned} if mps_res is not None else {}
+    if mps_res is not None:
+        indep = {s: m.table.loc["projected_demand"].to_numpy() for s, m in mps_sku.items()}
+        fixed = {s: m.planned for s, m in mps_sku.items()}
+    else:
+        indep, fixed = {root: dem["qty"].to_numpy()}, {}
     rccp_before = rccp_after = None
     moves: List[str] = []
     if cfg.bill_of_resources:
@@ -141,6 +147,7 @@ def run(
     result = RunResult(
         cfg, dem, explosion, records, parameters_table(cfg), sop=sop_df, mps=mps_res,
         rccp=rccp_after, rccp_before=rccp_before, rccp_moves=moves, warnings=warnings,
+        mps_by_sku=mps_sku if mps_res is not None else {},
     )
 
     if fetch_prices:
@@ -267,6 +274,48 @@ def sop_weeks(start: str, months: int, freq: str) -> pd.PeriodIndex:
     return weeks[weeks.end_time <= last_day]
 
 
+def _family_planning(cfg: ProductConfig):
+    """The product family's planning position: the SKUs' stock, receipts and safety stock summed."""
+    from dataclasses import replace as _replace
+    skus = cfg.demand.skus()
+    ps = [cfg.items[s].planning for s in skus]
+    receipts: Dict[int, float] = {}
+    for p in ps:
+        for t, q in p.scheduled_receipts.items():
+            receipts[t] = receipts.get(t, 0.0) + q
+    return _replace(ps[0], on_hand=sum(p.on_hand for p in ps), safety_stock=sum(p.safety_stock for p in ps),
+                    scheduled_receipts=receipts)
+
+
+def _split_mps(cfg: ProductConfig, fam: mps_mod.MpsResult, labels, state: Optional["PlanState"] = None):
+    """Planning bill (ADR 0026): the family schedule split into SKUs by mix share.
+
+    Each SKU gets its share of the forecast and of the planned supply, its own booked orders
+    (from the ERP when planning from its position), and its own stock and firm receipts, so
+    its projected balance and available-to-promise show a mix that is out of step: powder in
+    the wrong pack. With one SKU this returns the family schedule unchanged.
+    """
+    mix = cfg.demand.skus()
+    if len(mix) == 1:
+        return {next(iter(mix)): fam}
+    h = len(labels)
+    t = fam.table
+    out = {}
+    for s, share in mix.items():
+        p = cfg.items[s].planning
+        if state is not None and state.orders_by_sku:
+            orders = orders_array(state, h, s)
+        else:
+            orders = t.loc["customer_orders"].to_numpy() * share
+        firm = np.zeros(h)
+        for k, q in p.scheduled_receipts.items():
+            if 0 <= k < h:
+                firm[k] += q
+        out[s] = mps_mod.build(t.loc["forecast"].to_numpy() * share, orders, t.loc["planned_mps"].to_numpy() * share,
+                               firm, p.on_hand, fam.dtf, fam.ptf, labels)
+    return out
+
+
 def _sop_mps(cfg: ProductConfig, root: str, state: Optional["PlanState"] = None):
     weeks = sop_weeks(cfg.start, cfg.sop_months, cfg.freq)
     if len(weeks) < cfg.horizon:
@@ -286,7 +335,7 @@ def _sop_mps(cfg: ProductConfig, root: str, state: Optional["PlanState"] = None)
     capacity = None
     if cfg.sop.capacity_per_week is not None:
         capacity = days / 7.0 * cfg.sop.capacity_per_week
-    fg = cfg.items[root].planning
+    fg = _family_planning(cfg)                         # all SKUs of the family (ADR 0026)
     horizon_firm = sum(q for t, q in fg.scheduled_receipts.items() if 0 <= t < cfg.horizon)
     sop_df = sop_mod.plan(
         monthly, fg.on_hand + horizon_firm, cfg.sop.target_cover_months, cfg.sop.strategy, capacity, days

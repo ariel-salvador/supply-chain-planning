@@ -47,8 +47,8 @@ Process overview: [How the plant works](/process), one batch from inoculum to ba
 - **Planning engine (Python):** S&OP → master schedule → MRP → rough-cut capacity →
   purchasing → supplier sourcing. It re-plans from the ERP's current position: stock on
   hand, open orders and the demand plan.
-- **ERP (Odoo 19 Community):** products, bills of materials, ten fictional
-  suppliers and five customers, and nearly four years of transactions written by script:
+- **ERP (Odoo 19 Community):** products (two finished SKUs: 25 kg bags and 1,000 kg bulk
+  bags of the same powder), bills of materials, ten fictional suppliers and five customers, and nearly four years of transactions written by script:
   sales and purchase orders, manufacturing orders, invoices, payments, monthly utility
   bills, a CRM pipeline and yearly demand plans. Every document is checked against the
   simulation it came from.
@@ -70,6 +70,8 @@ Process overview: [How the plant works](/process), one batch from inoculum to ba
   need more than a fourth. [Scenarios](/supply/scenarios)
 - **Purchase price variance:** mostly the corn market, not buying performance. Standards set after the 2022
   price spike made 2023–24 look favorable; since 2025 variance has turned. [Price variance](/materials/price-variance)
+- **SKU mix:** adding a bulk-bag SKU split finished stock in two, and holding service took
+  about 30% more safety stock (risk pooling). [Inventory](/inventory)
 - **Cost drivers:** glucose is about 60% of everything the plant buys; electricity is
   second. [How the plant works](/process)
 

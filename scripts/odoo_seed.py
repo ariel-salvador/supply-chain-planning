@@ -85,7 +85,7 @@ def main() -> int:
     days_per_week = registry["days_per_week"].value
 
     root = cfg.demand.item
-    planned = bom_mod.reachable(root, cfg.bom)
+    planned = list(dict.fromkeys(i for s in cfg.demand.skus() for i in bom_mod.reachable(s, cfg.bom)))   # all SKUs (ADR 0026)
     bom_lines = [b for b in cfg.bom if b.parent in planned]
     anchor = anchor_monday(dt.date.today())
     week = lambda t: anchor + dt.timedelta(days=int(days_per_week) * t)  # noqa: E731

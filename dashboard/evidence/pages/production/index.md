@@ -69,7 +69,7 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 
 <small>Descriptive · share of planned fermentation starts that began in their planned week, by quarter</small>
 
-<BarChart data={attain_q} x=quarter y=attainment yFmt=pct0 yMin=0.8 sort=false colorPalette={['#236aa4']}
+<BarChart data={attain_q} x=quarter y=attainment yFmt=pct0 yMin=0.8 yMax=1 sort=false colorPalette={['#236aa4']}
     title="Batches started on plan">
     <ReferenceLine data={attain_q.slice(0, 1)} y=target label="Target" color=warning lineType=dashed />
 </BarChart>

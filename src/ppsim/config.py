@@ -260,6 +260,12 @@ class DemandSpec:
     seed: int = 0
     orders_booked_first: Optional[float] = None  # share of week-0 forecast already booked (mock)
     orders_decay: Optional[float] = None  # booked share multiplier per week of lead time (mock)
+    # planning bill (ADR 0026): finished SKUs of the family and their share of demand; empty =
+    # one SKU, ``item``. Derived from the customers' SKUs when the history defines them.
+    mix: Dict[str, float] = field(default_factory=dict)
+
+    def skus(self) -> Dict[str, float]:
+        return dict(self.mix) if self.mix else {self.item: 1.0}
 
 
 @dataclass(frozen=True)
@@ -294,6 +300,7 @@ class CustomerProfile:
     every_weeks: int    # order interval
     pay_days: float     # average days from invoice to payment
     discount: float = 0.0  # off the list price
+    sku: str = ""       # the finished SKU it buys (ADR 0026); "" = the demand item
 
 
 @dataclass(frozen=True)
@@ -399,6 +406,7 @@ class HistorySpec:
     crm: Optional["CrmSpec"] = None
     rush_order_share: float = 0.0     # orders placed one week before due
     ship_hold_rate: float = 0.0       # shipments held one week
+    sku_discount: Dict[str, float] = field(default_factory=dict)   # list-price discount by SKU (ADR 0026)
     events: Tuple[HistoryEvent, ...] = ()
     production: Optional[ProductionVariation] = None
 
@@ -858,6 +866,15 @@ def parse_config(raw: Mapping[str, Any], registry: Mapping[str, Assumption], pat
         raise ConfigError("suppliers: needs a sourcing block (weights, should_cost, lanes)")
 
     history = _load_history(raw.get("history"), r, customers, suppliers, items) if raw.get("history") else None
+    if history is not None and any(p.sku for p in history.customers.values()):
+        # planning bill (ADR 0026): each SKU's share of demand = its customers' shares
+        mix: Dict[str, float] = {}
+        for p in history.customers.values():
+            s = p.sku or demand.item
+            mix[s] = mix.get(s, 0.0) + p.share
+        if demand.item not in mix:
+            raise ConfigError(f"demand.item {demand.item!r} must be one of the customers' SKUs {sorted(mix)}")
+        demand = replace(demand, mix=mix)
 
     missing = sorted(a for a in r.used if pid not in registry[a].used_in)
     if missing:
@@ -922,7 +939,11 @@ def _load_history(h: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, 
             every_weeks=_whole(r.planning(_req(cp, "every_weeks", w), f"{w}.every_weeks"), f"{w}.every_weeks") or 1,
             pay_days=r.planning(_req(cp, "pay_days", w), f"{w}.pay_days"),
             discount=r.planning(cp.get("discount"), f"{w}.discount"),
+            sku=str(cp.get("sku", "")),
         )
+        sku = profiles[cid].sku
+        if sku and (sku not in items or items[sku].type != "finished"):
+            raise ConfigError(f"{w}.sku: {sku!r} is not a finished item")
     total = sum(p.share for p in profiles.values())
     if abs(total - 1.0) > 1e-9:
         raise ConfigError(f"{where}.customers: shares must sum to 1 (got {total:g})")
@@ -968,6 +989,7 @@ def _load_history(h: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, 
         production=_load_production(h["production"], r) if h.get("production") else None,
         rush_order_share=r.planning(h.get("rush_order_share"), f"{where}.rush_order_share"),
         ship_hold_rate=r.planning(h.get("ship_hold_rate"), f"{where}.ship_hold_rate"),
+        sku_discount={str(k): r.planning(v, f"{where}.sku_discount.{k}") for k, v in (h.get("sku_discount") or {}).items()},
     )
 
 

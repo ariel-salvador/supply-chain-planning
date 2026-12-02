@@ -80,9 +80,9 @@ def test_plan_covers_the_master_data(specs):
     count = {}
     for s in specs:
         count[s.model] = count.get(s.model, 0) + 1
-    assert count["product.template"] == 21
-    assert count["mrp.bom"] == 2
-    assert count["stock.warehouse.orderpoint"] == 18                 # utilities are metered: no reorder rule
+    assert count["product.template"] == 23          # + the bulk-bag SKU and the bulk bag (ADR 0026)
+    assert count["mrp.bom"] == 3                  # broth, 25 kg bag, bulk bag
+    assert count["stock.warehouse.orderpoint"] == 20                 # utilities are metered: no reorder rule
     assert count["res.partner"] >= 5 + 4          # customers + at least one bidder per family
     assert count["uom.uom"] >= 2                  # fermentation batch + glucose lot
     keys = [s.key for s in specs]

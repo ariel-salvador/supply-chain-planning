@@ -87,6 +87,7 @@ pages: `demand/accuracy` and `demand/pipeline`.
 | Tracking signal with ±4 limit and breach count | Dg, Rx | ✅ | rolling 12 months, Demand page |
 | Forecast value added (plan vs naive) | Dg | ✅ | naive = same month last year, and last month; yearly, Demand page |
 | Accuracy by segment (customer × XYZ variability) | Dg | ✅ | `demand_customer_monthly`, Demand page |
+| Orders and accuracy by SKU (25 kg bag, bulk bag) | D, Dg | ✅ | `demand_sku_monthly` (ADR 0026), Demand › Forecast accuracy |
 | Forecast fan chart (prediction intervals) | P | 🟡 | engine demand noise CV gives intervals; needs export |
 | Error by lag | Dg | 🔴 | needs forecast snapshots per lag (simulate vintages) |
 | Weighted pipeline by expected month vs forecast | P | ✅ | FY2027 plan + open new business by month (`plan_2027`), Demand page |
@@ -102,6 +103,7 @@ pages: `demand/accuracy` and `demand/pipeline`.
 | Schedule attainment (batches started in their planned week) and late-start reasons | D, Dg | ✅ | MO planned vs actual start (ADR 0025), Production page |
 | MPS grid with demand / planning time fences | D | ✅ | `plan_mps`, Supply › Master schedule |
 | ATP by week | P | ✅ | `plan_mps`, Supply › Master schedule |
+| ATP by SKU (planning-bill split) | P | ✅ | `plan_mps_sku` (ADR 0026), Supply › Master schedule |
 | Capacity what-if (pipeline, add a fermenter) | P, Rx | ✅ | `plan_scenarios`, Supply › Scenarios |
 | Frozen-zone changes | Dg | 🔴 | no plan versions recorded |
 

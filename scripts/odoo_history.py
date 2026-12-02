@@ -128,7 +128,7 @@ def actions(hist, pipeline: Optional[pd.DataFrame] = None, plans: Optional[pd.Da
             out.append(Action(b.date_finished, "scrap", b.key, {"product": b.product, "qty": b.qty}))
 
     for s in hist.sales.itertuples():
-        out.append(Action(s.date_order, "so", s.key, {"customer": s.customer, "qty": s.qty, "price_unit": s.price_unit,
+        out.append(Action(s.date_order, "so", s.key, {"customer": s.customer, "sku": s.sku, "qty": s.qty, "price_unit": s.price_unit,
                                                       "date_promised": s.date_promised, "spike": bool(s.spike)}))
         if pd.notna(s.date_shipped):
             out.append(Action(s.date_shipped, "delivery", s.key, {"qty": s.qty}))
@@ -294,7 +294,7 @@ class Writer:
                 "partner_id": self.partner[a.data["customer"]], "date_order": dt(a.when),
                 "commitment_date": dt(a.data["date_promised"]), "client_order_ref": f"{ref}History {MOCK}",
                 PPS_KEY: a.key,
-                "order_line": [[0, 0, {"product_id": self.prod[self.cfg.demand.item], "product_uom_qty": a.data["qty"],
+                "order_line": [[0, 0, {"product_id": self.prod[a.data.get("sku") or self.cfg.demand.item], "product_uom_qty": a.data["qty"],
                                        "price_unit": a.data["price_unit"], "tax_ids": [[6, 0, []]]}]],
             })
             self.ids["sale.order"][a.key] = sid
@@ -534,7 +534,9 @@ def write_ledger(hist, outdir: Path) -> None:
     k.to_csv(outdir / "kpis.csv", index=False)
     hist.flows.to_csv(outdir / "flows.csv", index=False)
     hist.events.to_csv(outdir / "events.csv", index=False)
-    batch_kg = float(hist.production.loc[hist.production["product"] != "BLG-FERM", "qty"].iloc[0])
+    # powder from one standard batch: all SKU parts of a batch together (ADR 0026)
+    packed = hist.production[hist.production["product"] != "BLG-FERM"]
+    batch_kg = float(packed.groupby("batch")["standard_qty"].sum().iloc[0])
     k[["week", "batch_capacity"]].assign(powder_capacity_kg=k["batch_capacity"] * batch_kg) \
         .to_csv(outdir / "capacity.csv", index=False)
 

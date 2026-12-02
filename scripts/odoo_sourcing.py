@@ -63,7 +63,7 @@ def main() -> int:
         print("no suppliers in the config: nothing to quote")
         return 0
     res = run(cfg, fetch_prices=False)
-    planned = bom_mod.reachable(cfg.demand.item, cfg.bom)
+    planned = list(dict.fromkeys(i for s in cfg.demand.skus() for i in bom_mod.reachable(s, cfg.bom)))   # all SKUs (ADR 0026)
     purchased = [i for i in planned if cfg.items[i].type == "purchased"]
     rfqs = rfq_lines(cfg, res, purchased)
 
