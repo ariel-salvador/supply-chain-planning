@@ -1,6 +1,6 @@
 # Status (handoff)
 
-_Last updated: 2026-12-01 · branch **`home-and-landing`** (PRs #12–#18 merged) · repo
+_Last updated: 2026-12-01 · branch **`price-variance-split`** (PRs #12–#19 merged) · repo
 **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
@@ -33,14 +33,13 @@ _Last updated: 2026-12-01 · branch **`home-and-landing`** (PRs #12–#18 merged
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- On `home-and-landing`: S&OP summary moved to `/sop` with tiles linking every section and
-  the forward plan's exceptions in its decision queue; a case-study landing page drafted as
-  the site home. Waiting for the user's review of the landing copy; then publish and merge.
+- Nothing open. Landing page and S&OP links published and merged (PR #19), 2026-12-01.
+  All six sections are on the section template; the site is ready to share.
 
 ## Next 3 steps
-1. User reviews the landing page wording; publish and merge.
-2. Price variance split into market vs buying variance (offered 2026-12-01).
-3. To-do #5 Google Sheets; #8 Tableau waits for the account; tabled #9–#11.
+1. Price variance split into market vs buying variance (Materials › Price variance).
+2. To-do #5 Google Sheets companion; #8 Tableau waits for the user's account.
+3. Tabled: demo database (#9), operations agent (#10), more SKUs/channels/regions (#11).
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).
