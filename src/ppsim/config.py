@@ -260,6 +260,12 @@ class DemandSpec:
     seed: int = 0
     orders_booked_first: Optional[float] = None  # share of week-0 forecast already booked (mock)
     orders_decay: Optional[float] = None  # booked share multiplier per week of lead time (mock)
+    # planning bill (ADR 0026): finished SKUs of the family and their share of demand; empty =
+    # one SKU, ``item``. Derived from the customers' SKUs when the history defines them.
+    mix: Dict[str, float] = field(default_factory=dict)
+
+    def skus(self) -> Dict[str, float]:
+        return dict(self.mix) if self.mix else {self.item: 1.0}
 
 
 @dataclass(frozen=True)
@@ -294,6 +300,7 @@ class CustomerProfile:
     every_weeks: int    # order interval
     pay_days: float     # average days from invoice to payment
     discount: float = 0.0  # off the list price
+    sku: str = ""       # the finished SKU it buys (ADR 0026); "" = the demand item
 
 
 @dataclass(frozen=True)
@@ -858,6 +865,15 @@ def parse_config(raw: Mapping[str, Any], registry: Mapping[str, Assumption], pat
         raise ConfigError("suppliers: needs a sourcing block (weights, should_cost, lanes)")
 
     history = _load_history(raw.get("history"), r, customers, suppliers, items) if raw.get("history") else None
+    if history is not None and any(p.sku for p in history.customers.values()):
+        # planning bill (ADR 0026): each SKU's share of demand = its customers' shares
+        mix: Dict[str, float] = {}
+        for p in history.customers.values():
+            s = p.sku or demand.item
+            mix[s] = mix.get(s, 0.0) + p.share
+        if demand.item not in mix:
+            raise ConfigError(f"demand.item {demand.item!r} must be one of the customers' SKUs {sorted(mix)}")
+        demand = replace(demand, mix=mix)
 
     missing = sorted(a for a in r.used if pid not in registry[a].used_in)
     if missing:
@@ -922,7 +938,11 @@ def _load_history(h: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, 
             every_weeks=_whole(r.planning(_req(cp, "every_weeks", w), f"{w}.every_weeks"), f"{w}.every_weeks") or 1,
             pay_days=r.planning(_req(cp, "pay_days", w), f"{w}.pay_days"),
             discount=r.planning(cp.get("discount"), f"{w}.discount"),
+            sku=str(cp.get("sku", "")),
         )
+        sku = profiles[cid].sku
+        if sku and (sku not in items or items[sku].type != "finished"):
+            raise ConfigError(f"{w}.sku: {sku!r} is not a finished item")
     total = sum(p.share for p in profiles.values())
     if abs(total - 1.0) > 1e-9:
         raise ConfigError(f"{where}.customers: shares must sum to 1 (got {total:g})")

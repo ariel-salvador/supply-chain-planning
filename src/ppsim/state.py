@@ -15,7 +15,7 @@ Pure: no I/O. ``scripts/plan_from_erp.py`` builds the state from the dashboard m
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
-from typing import Dict
+from typing import Dict, Optional
 
 import numpy as np
 import pandas as pd
@@ -31,6 +31,7 @@ class PlanState:
     on_hand: Dict[str, float] = field(default_factory=dict)
     receipts: Dict[str, Dict[int, float]] = field(default_factory=dict)
     sop_months: int = 0                      # 0: keep the config's span
+    orders_by_sku: Dict[str, Dict[int, float]] = field(default_factory=dict)   # ADR 0026
 
 
 def months_through_next_year(start: str) -> int:
@@ -51,9 +52,11 @@ def apply_state(cfg: ProductConfig, state: PlanState) -> ProductConfig:
     return replace(cfg, start=s.strftime("%Y-%m-%d"), items=items, sop_months=state.sop_months or cfg.sop_months)
 
 
-def orders_array(state: PlanState, weeks: int) -> np.ndarray:
+def orders_array(state: PlanState, weeks: int, sku: Optional[str] = None) -> np.ndarray:
+    """Open orders by week: the family's, or one SKU's (ADR 0026)."""
     out = np.zeros(weeks)
-    for t, q in state.orders.items():
+    src = state.orders if sku is None else state.orders_by_sku.get(sku, {})
+    for t, q in src.items():
         if 0 <= t < weeks:
             out[t] += q
     return out

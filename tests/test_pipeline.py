@@ -26,10 +26,10 @@ def test_end_to_end_blg(tmp_path, fake_prices):
     res = run(BLG)
     assert {"BLG-PWD", "BLG-FERM", "GLUCOSE", "NH3", "BAG-25KG", "UFDF-MEMBRANE-SET"} <= set(res.mrp)
     assert "SUCROSE" not in res.mrp  # not in the active BOM
-    # every planned release of powder becomes fermentation gross requirement x qty_per
-    pwd_rel = res.mrp["BLG-PWD"].table.loc["planned_order_releases"]
+    # every planned release of powder (both SKUs) becomes fermentation gross requirement x qty_per
+    pwd_rel = sum(res.mrp[s].table.loc["planned_order_releases"].sum() for s in res.cfg.demand.skus())
     ferm_gross = res.mrp["BLG-FERM"].table.loc["gross_requirements"]
-    assert ferm_gross.sum() == pytest.approx(pwd_rel.sum() * res.cfg.derived["rblg_kg_per_kg_product"])
+    assert ferm_gross.sum() == pytest.approx(pwd_rel * res.cfg.derived["rblg_kg_per_kg_product"])
     # feedstock cost = corn price / 1000 * corn per glucose * glucose per powder
     per_kg = res.cfg.derived["corn_kg_per_glucose_kg"] * res.cfg.derived["sugar_kg_per_kg_rblg"] * res.cfg.derived["rblg_kg_per_kg_product"]
     assert res.feedstock_cost["total"].iloc[0] == pytest.approx(0.2 * per_kg)
@@ -53,10 +53,16 @@ def test_sop_mps_drive_mrp(fake_prices):
     res = run(BLG)
     assert res.sop is not None and res.mps is not None
     t = res.mps.table
-    fg = res.mrp["BLG-PWD"].table
-    # MPS planned quantities are the finished item's MRP planned receipts
-    assert fg.loc["planned_order_receipts"].tolist() == pytest.approx(t.loc["planned_mps"].tolist())
-    assert fg.loc["gross_requirements"].tolist() == pytest.approx(t.loc["projected_demand"].tolist())
+    # the family schedule splits into the SKUs by mix (planning bill, ADR 0026); each SKU's
+    # MRP planned receipts are its share of the family's planned supply
+    mix = res.cfg.demand.skus()
+    assert set(res.mps_by_sku) == set(mix) and sum(mix.values()) == pytest.approx(1.0)
+    planned = sum(res.mrp[s].table.loc["planned_order_receipts"] for s in mix)
+    assert planned.tolist() == pytest.approx(t.loc["planned_mps"].tolist())
+    for s, share in mix.items():
+        m = res.mps_by_sku[s].table
+        assert m.loc["forecast"].tolist() == pytest.approx((t.loc["forecast"] * share).tolist())
+        assert res.mrp[s].table.loc["gross_requirements"].tolist() == pytest.approx(m.loc["projected_demand"].tolist())
     # nothing planned inside the planning time fence
     ptf = res.cfg.mps.planning_time_fence
     assert t.loc["planned_mps"].iloc[:ptf].sum() == 0
