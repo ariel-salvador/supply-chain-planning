@@ -67,7 +67,12 @@ def build_state(tables: Dict[str, pd.DataFrame], cfg) -> PlanState:
 
     sales = tables["fact_sales"]
     open_so = sales[sales["date_delivered"].isna()]
-    orders = open_so.groupby(week_index(open_so["date_promised"], start))["qty_ordered"].sum().to_dict()
+    wk = week_index(open_so["date_promised"], start)
+    orders = open_so.groupby(wk)["qty_ordered"].sum().to_dict()
+    orders_by_sku: Dict[str, Dict[int, float]] = {}        # by SKU (ADR 0026)
+    if "product_code" in open_so:
+        for (sku, t), q in open_so.groupby([open_so["product_code"], wk])["qty_ordered"].sum().items():
+            orders_by_sku.setdefault(sku, {})[int(t)] = float(q)
 
     stock = tables["fact_stock"]
     stock = stock[stock["location_name"].str.startswith("WH/")]
@@ -80,15 +85,18 @@ def build_state(tables: Dict[str, pd.DataFrame], cfg) -> PlanState:
     for (item, t), q in po.groupby(["product_code", week_index(po["date_planned"], start)])["open_qty"].sum().items():
         receipts.setdefault(item, {})[int(t)] = receipts.get(item, {}).get(int(t), 0.0) + float(q)
 
-    # fermented broth waiting for downstream: a firm powder receipt in week 1
+    # fermented broth waiting for downstream: a firm powder receipt in week 1, packed into the
+    # SKUs by mix (ADR 0026)
     root = cfg.demand.item
     ferm = [b.component for b in cfg.bom if b.parent == root and cfg.items[b.component].type == "intermediate"]
     for f in ferm:
         wip = float(on_hand.pop(f, 0.0))
         if wip > 0:
             per = next(b.qty_per for b in cfg.bom if b.parent == root and b.component == f)
-            receipts.setdefault(root, {})[0] = receipts.get(root, {}).get(0, 0.0) + wip / per
+            for sku, share in cfg.demand.skus().items():
+                receipts.setdefault(sku, {})[0] = receipts.get(sku, {}).get(0, 0.0) + wip / per * share
     return PlanState(start=start.strftime("%Y-%m-%d"), forecast=forecast, orders={int(k): float(v) for k, v in orders.items()},
+                     orders_by_sku=orders_by_sku,
                      on_hand={k: float(v) for k, v in on_hand.items()}, receipts=receipts,
                      sop_months=months_through_next_year(start.strftime("%Y-%m-%d")))
 

@@ -1,6 +1,6 @@
 # Status (handoff)
 
-_Last updated: 2026-12-01 · branch **`price-variance-split`** (PRs #12–#19 merged) · repo
+_Last updated: 2026-12-01 · branch **`sku-bulk-bag`** (PRs #12–#19 merged) · repo
 **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
@@ -33,13 +33,15 @@ _Last updated: 2026-12-01 · branch **`price-variance-split`** (PRs #12–#19 me
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- Nothing open. Landing page and S&OP links published and merged (PR #19), 2026-12-01.
-  All six sections are on the section template; the site is ready to share.
+- Bulk-bag SKU (ADR 0026), on `sku-bulk-bag`: step 1 research + design ✅ (approved); step 2
+  engine and history ✅ (tests pass). Next: step 3, rebuild `pps_live` (needs the user's
+  restore OK), then step 4 dashboard SKU views.
 
 ## Next 3 steps
-1. Price variance split into market vs buying variance (Materials › Price variance).
-2. To-do #5 Google Sheets companion; #8 Tableau waits for the user's account.
-3. Tabled: demo database (#9), operations agent (#10), more SKUs/channels/regions (#11).
+1. Step 3: restore `pps_live` to the baseline, bootstrap, migrate suppliers, master data
+   (new SKU, bulk bag, BOM), full history (~5,650 steps), checks, extract, re-plan.
+2. Step 4: SKU views on Demand, Supply, Production, Materials, Inventory; publish (OK).
+3. Then: Google Sheets (#5); Tableau (#8) waits for the account.
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).

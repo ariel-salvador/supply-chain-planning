@@ -119,8 +119,9 @@ def cost_at(cfg: ProductConfig, prices: pd.DataFrame, vendor_of: Dict[str, str],
     tp = target_prices(cfg, prices, when)
     c = {i: tp[i] * supplier_index(cfg, s) for i, s in vendor_of.items()}
     c[mid] = sum(q * c[x] for x, q in per_unit[mid].items())
-    c[f"{root}:material"] = sum(q * c[x] for x, q in per_unit[root].items())
-    c[root] = c[f"{root}:material"] + cfg.history.conversion_usd_per_kg
+    for sku in [i for i in per_unit if i != mid]:            # every finished SKU (ADR 0026)
+        c[f"{sku}:material"] = sum(q * c[x] for x, q in per_unit[sku].items())
+        c[sku] = c[f"{sku}:material"] + cfg.history.conversion_usd_per_kg
     return c
 
 
@@ -171,6 +172,35 @@ def _bom_per_batch(cfg: ProductConfig, parent: str) -> Tuple[float, Dict[str, fl
     return base, comps
 
 
+def _pack_split(out: float, skus: List[str], root: str, pack_kg: Dict[str, float],
+                need: Dict[str, float]) -> Dict[str, float]:
+    """Pack one batch's powder into SKUs (ADR 0026). Pure.
+
+    Each SKU other than ``root`` gets whole packs up to what it needs (booked orders and
+    safety stock not covered by stock); when the batch can't cover every SKU's need, each
+    gets its proportional share instead. ``root`` (the 25 kg bag) takes the rest, so the batch
+    is always fully packed. Returns kg by SKU (zero parts dropped).
+    """
+    parts: Dict[str, float] = {}
+    left = out
+    pos = {sku: max(need.get(sku, 0.0), 0.0) for sku in skus}
+    total = sum(pos.values())
+    for sku in skus:
+        if sku == root:
+            continue
+        unit = pack_kg[sku]
+        # enough for everyone: cover the need; short: share the batch in proportion to need
+        want = pos[sku] if total <= out else out * pos[sku] / total
+        kg = min(round(want / unit) * unit if total > out else math.ceil(want / unit) * unit,
+                 math.floor(left / unit) * unit)
+        if kg > 0:
+            parts[sku] = float(kg)
+            left -= kg
+    if left > 1e-9:
+        parts[root] = _round(left)
+    return parts
+
+
 def max_batches_per_week(cfg: ProductConfig, mid: str, batch: float) -> Tuple[int, float]:
     """Whole batches the constraining resource can run in a week, and the exact rate."""
     rate = math.inf
@@ -200,19 +230,30 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
 
     mid_batch, mid_comps = _bom_per_batch(cfg, mid)
     root_batch, root_comps = _bom_per_batch(cfg, root)
-    per_unit = {mid: {c: q / mid_batch for c, q in mid_comps.items()},
-                root: {c: q / root_batch for c, q in root_comps.items() if c != mid}}
-    per_unit[root][mid] = root_comps[mid] / root_batch
+    # the family's finished SKUs (ADR 0026): same powder and downstream run, own packaging
+    mix = cfg.demand.skus()
+    skus = list(mix)
+    sku_comps = {sku: _bom_per_batch(cfg, sku)[1] for sku in skus}
+    per_unit = {mid: {c: q / mid_batch for c, q in mid_comps.items()}}
+    for sku in skus:
+        per_unit[sku] = {c: q / root_batch for c, q in sku_comps[sku].items() if c != mid}
+        per_unit[sku][mid] = sku_comps[sku][mid] / root_batch
     cap, cap_rate = max_batches_per_week(cfg, mid, mid_batch)
     units = min(cfg.resources[ln.resource].units for ln in cfg.bill_of_resources if ln.item == mid)
     rate_down = cap_rate * (units - 1) / units                # one unit offline
     cap_down = int(math.floor(rate_down))
-    purchased = list(dict.fromkeys(c for c in list(mid_comps) + list(root_comps) if cfg.items[c].type == "purchased"))
+    purchased = list(dict.fromkeys(c for c in list(mid_comps) + [x for sku in skus for x in sku_comps[sku]]
+                                   if cfg.items[c].type == "purchased"))
     # utilities are metered and billed monthly, never stocked or ordered (ADR 0021)
     utilities = [c for c in purchased if cfg.items[c].category == "utility"]
     stocked = [c for c in purchased if c not in utilities]
     mid_stock = {c: q for c, q in mid_comps.items() if c not in utilities}
-    root_stock = {c: q for c, q in root_comps.items() if c not in utilities}
+    sku_stock = {sku: {c: q for c, q in sku_comps[sku].items() if c not in utilities} for sku in skus}
+    pack_kg = {}                                          # kg of powder per pack unit, by SKU
+    for sku in skus:
+        units = [c for c in sku_comps[sku] if cfg.items[c].category == "packaging" and cfg.items[c].uom == "unit"]
+        pack_kg[sku] = round(root_batch / sku_comps[sku][units[0]], 2) if units else 1.0
+    sku_ss = {sku: cfg.items[sku].planning.safety_stock for sku in skus}
     utility_use: Dict[Tuple[pd.Timestamp, str], float] = {}
 
     def meter(monday: pd.Timestamp, comps: Dict[str, float]) -> None:
@@ -275,10 +316,6 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
                                 "note": "Planned maintenance shutdown, whole plant; stock built ahead [mock]"})
 
     # ---- the order book: every order placed by the end of the history ----
-    bag = None
-    for c in root_comps:
-        if cfg.items[c].uom == "unit" and cfg.items[c].category == "packaging":
-            bag = round(root_batch / root_comps[c], 2)            # kg of powder per bag
     plist = list_prices(cfg, prices, vendor_of, per_unit, root, mid,
                         weeks[0] - pd.Timedelta(weeks=lead), end)
     orders = []
@@ -291,7 +328,9 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
             raw = sum(p.share * dem[d] * (1 + spike[cid][d]) for d in span)
             for d in span:
                 customer_dem[d] += p.share * dem[d] * (1 + spike[cid][d])
-            qty = round(raw / bag) * bag if bag else round(raw)
+            sku = p.sku or root
+            unit = pack_kg[sku]
+            qty = round(raw / unit) * unit
             rush = bool(rng_orders.random() < h.rush_order_share)
             hold = bool(rng_orders.random() < h.ship_hold_rate)
             rush = rush or bool(spike[cid][due] > 0)       # launch volume arrives at short notice
@@ -303,14 +342,15 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
             orders.append({
                 "key": f"hist:so:{cid}:{due_monday.date()}", "customer": cid, "due_week": due,
                 "date_order": at(placed, ORDER_DAY), "date_promised": at(due_monday, SHIP_DAY),
-                "qty": float(qty), "list_price": list_price_on(plist, placed),
-                "price_unit": round(list_price_on(plist, placed) * (1 - p.discount), 2),
+                "qty": float(qty), "sku": sku,
+                "list_price": round(list_price_on(plist, placed) * (1 - h.sku_discount.get(sku, 0.0)), 2),
+                "price_unit": round(list_price_on(plist, placed) * (1 - h.sku_discount.get(sku, 0.0)) * (1 - p.discount), 2),
                 "spike": bool(spike[cid][due] > 0), "rush": rush, "hold": hold, "placed_week": placed_week,
             })
     orders.sort(key=lambda o: (o["due_week"], o["key"]))
 
     # ---- simulation state ----
-    opening = {i: float(cfg.items[i].planning.on_hand) for i in [root, mid] + stocked}
+    opening = {i: float(cfg.items[i].planning.on_hand) for i in skus + [mid] + stocked}
     stock = dict(opening)
     flows = []
     batches: List[dict] = []
@@ -346,26 +386,44 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
                     f[ln["item"]]["received"] += ln["qty_received"]
                 po["date_received"] = at(monday, RECEIPT_DAY)
 
-        # 2. convert last week's intermediate batches (if packaging is on hand)
+        # 2. convert last week's intermediate batches, packing the powder into SKUs (ADR 0026):
+        #    whole bulk bags up to what bulk needs (booked orders + safety stock - stock), the
+        #    rest in 25 kg bags; one manufacturing order per SKU per batch
         root_out = 0.0
+        sku_out = {sku: 0.0 for sku in skus}
         still = []
         for b in waiting_mid:
-            scale = b["qty"] / mid_batch                 # downstream converts whatever the batch yielded
-            need_c = {c: (b["qty"] if c == mid else _round(q * scale)) for c, q in root_stock.items()}
+            scale = b["qty"] / mid_batch
+            out = _round(root_batch * scale)
+            parts = _pack_split(out, skus, root, pack_kg, {
+                sku: sku_ss[sku] + sum(o["qty"] for o in unshipped if o["sku"] == sku and o["due_week"] <= t + 2
+                                       and o["placed_week"] <= t) - stock[sku] - sku_out[sku] for sku in skus})
+            need_c: Dict[str, float] = {}
+            part_c = {}
+            for sku, kg in parts.items():
+                frac = kg / out
+                cc = {c: (_round(b["qty"] * frac) if c == mid else _round(q * scale * frac))
+                      for c, q in sku_stock[sku].items()}
+                part_c[sku] = cc
+                for c, q in cc.items():
+                    need_c[c] = need_c.get(c, 0.0) + q
             if not dsp_down[t] and all(stock[c] + 1e-9 >= q for c, q in need_c.items()):
-                for c, q in need_c.items():
-                    stock[c] -= q
-                    f[c]["consumed"] += q
-                used = {c: (need_c[c] if c in need_c else _round(q * scale)) for c, q in root_comps.items()}
-                meter(monday, used)
-                out = _round(root_batch * scale)
-                root_out += out
                 hours = PWD_DONE_DAY * 24.0 * (float(np.clip(rng_prod.normal(1, pv.dsp_time_cv), 0.8, 1.25)) if pv else 1.0)
-                batches.append({"key": f"hist:mo:{root}:{b['batch']}", "product": root, "batch": b["batch"],
-                                "qty": out, "standard_qty": root_batch, "date_start": at(monday, 0),
-                                "date_finished": at(monday, 0) + pd.Timedelta(hours=round(hours, 1)),
-                                "planned_start": at(monday, 0), "late_reason": "", "week": t, "scrapped": False, "issue": "",
-                                "consumes": used})
+                for sku, kg in parts.items():
+                    frac = kg / out
+                    for c, q in part_c[sku].items():
+                        stock[c] -= q
+                        f[c]["consumed"] += q
+                    used = {c: (part_c[sku][c] if c in part_c[sku] else _round(q * scale * frac))
+                            for c, q in sku_comps[sku].items()}
+                    meter(monday, used)
+                    root_out += kg
+                    sku_out[sku] += kg
+                    batches.append({"key": f"hist:mo:{sku}:{b['batch']}", "product": sku, "batch": b["batch"],
+                                    "qty": kg, "standard_qty": root_batch * frac, "date_start": at(monday, 0),
+                                    "date_finished": at(monday, 0) + pd.Timedelta(hours=round(hours, 1)),
+                                    "planned_start": at(monday, 0), "late_reason": "", "week": t, "scrapped": False,
+                                    "issue": "", "consumes": used})
             else:
                 still.append(b)
         waiting_mid = still
@@ -377,10 +435,10 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
                 break
             if o["hold"] and t == o["due_week"]:
                 continue                                # carrier no-show / quality hold: ships next week
-            if stock[root] + 1e-9 < o["qty"]:
+            if stock[o["sku"]] + 1e-9 < o["qty"]:
                 break                                   # first-in-line waits; nothing jumps the queue
-            stock[root] -= o["qty"]
-            f[root]["shipped"] += o["qty"]
+            stock[o["sku"]] -= o["qty"]
+            f[o["sku"]]["shipped"] += o["qty"]
             o["ship_week"], o["date_shipped"] = t, at(monday, SHIP_DAY)
             shipped += o["qty"]
             on_time += o["qty"] if t == o["due_week"] else 0.0
@@ -391,8 +449,8 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
         # 4. start fermentation batches: cover safety stock after the booked orders
         # only orders already placed: a rush order is a surprise until it arrives
         booked = sum(o["qty"] for o in unshipped if o["due_week"] <= t + 2 and o["placed_week"] <= t)
-        ss = cfg.items[root].planning.safety_stock
-        need = ss + booked + prebuild[t] - (stock[root] + root_out)
+        ss = sum(sku_ss.values())                       # the family's safety stock (ADR 0026)
+        need = ss + booked + prebuild[t] - (sum(stock[sku] for sku in skus) + root_out)
         cap_t, rate_t = (cap_down, rate_down) if downtime[t] else (cap, cap_rate)
         if shutdown[t]:
             cap_t, rate_t = 0, 0.0
@@ -461,7 +519,7 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
         rate = float(horizon.mean()) / root_batch if len(horizon) else n
         new_lines: Dict[str, List[dict]] = {}
         for i in stocked:
-            per_batch = mid_comps.get(i, 0.0) + root_comps.get(i, 0.0)
+            per_batch = mid_comps.get(i, 0.0) + sum(mix[sku] * sku_comps[sku].get(i, 0.0) for sku in skus)
             use = rate * per_batch
             sup = vendor_of[i]
             if outage(sup, i, t) and i in runner_up:
@@ -511,8 +569,9 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
                         "emergency": sup != vendor_of[lines[0]["item"]], "lines": lines})
 
         # 6. end of week: this week's output becomes available next week
-        stock[root] += root_out
-        f[root]["produced"] += root_out
+        for sku in skus:
+            stock[sku] += sku_out[sku]
+            f[sku]["produced"] += sku_out[sku]
         stock[mid] += mid_out - scrapped_qty              # a lost batch is made, then scrapped
         for i in stock:
             f[i]["closing"] = stock[i]
@@ -531,7 +590,7 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
             "batches_new_plan": plan_new, "shutdown": bool(shutdown[t]),
             "utilisation": n / rate_t if rate_t else 0.0,
             "revenue": sum(o["qty"] * o["price_unit"] for o in orders if o.get("ship_week") == t),
-            "cogs_std": shipped * stdv[(y, root)],
+            "cogs_std": sum(o["qty"] * stdv[(y, o["sku"])] for o in orders if o.get("ship_week") == t),
             "inventory_value_std": sum(stock[i] * stdv[(y, i)] for i in stock),
             **{f"stock_{i}": stock[i] for i in stock},
         })

@@ -99,7 +99,7 @@ def plan(cfg, res, days_per_week: float, trigger: str = "manual",
     """
     costs = costs or {}
     root = cfg.demand.item
-    planned = bom_mod.reachable(root, cfg.bom)
+    planned = list(dict.fromkeys(i for s in cfg.demand.skus() for i in bom_mod.reachable(s, cfg.bom)))   # all SKUs (ADR 0026)
     lines = [b for b in cfg.bom if b.parent in planned]
     purchased = [i for i in planned if cfg.items[i].type == "purchased"]
     specs: List[Spec] = []
@@ -152,7 +152,8 @@ def plan(cfg, res, days_per_week: float, trigger: str = "manual",
             vals["standard_price"] = round(costs[iid], 4)
             compare.append("standard_price")
         if list_price is not None and it.type == "finished":
-            vals["list_price"] = list_price
+            disc = cfg.history.sku_discount.get(iid, 0.0) if cfg.history else 0.0   # by pack (ADR 0026)
+            vals["list_price"] = round(list_price * (1 - disc), 2)
             compare.append("list_price")
         specs.append(Spec("product.template", f"product:{iid}", vals, compare=tuple(compare)))
 
@@ -323,11 +324,14 @@ def current_costs(cfg, res, year: Optional[int] = None) -> Tuple[Dict[str, float
     root = cfg.demand.item
     mid = next(b.component for b in cfg.bom if b.parent == root and cfg.items[b.component].type != "purchased")
     _, mid_comps = H._bom_per_batch(cfg, mid)
-    root_batch, root_comps = H._bom_per_batch(cfg, root)
     mid_batch = H._round(cfg.items[mid].batch_size)
-    per_unit = {mid: {c: q / mid_batch for c, q in mid_comps.items()},
-                root: {c: q / root_batch for c, q in root_comps.items()}}
-    purchased = [c for c in list(mid_comps) + list(root_comps) if cfg.items[c].type == "purchased"]
+    per_unit = {mid: {c: q / mid_batch for c, q in mid_comps.items()}}
+    purchased = [c for c in mid_comps if cfg.items[c].type == "purchased"]
+    for sku in cfg.demand.skus():                     # every finished SKU (ADR 0026)
+        b, comps = H._bom_per_batch(cfg, sku)
+        per_unit[sku] = {c: q / b for c, q in comps.items()}
+        purchased += [c for c in comps if cfg.items[c].type == "purchased"]
+    purchased = list(dict.fromkeys(purchased))
     vendor_of = {i: res.awards.loc[i, "awarded_to"] for i in purchased}
     prices = res.prices.join(res.index_prices, how="outer") if res.index_prices is not None else res.prices
     std = H.standards(cfg, prices, vendor_of, [y], per_unit, root, mid)

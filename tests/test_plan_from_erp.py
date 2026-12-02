@@ -55,7 +55,9 @@ def test_state_starts_the_week_after_the_actuals(cfg):
     assert "NH3" not in st.receipts
     # fermented broth becomes a firm powder receipt at the cited yield
     per = next(b.qty_per for b in cfg.bom if b.parent == "BLG-PWD" and b.component == "BLG-FERM")
-    assert st.receipts["BLG-PWD"][0] == pytest.approx(36_000.0 / per)
+    wip = sum(st.receipts[k][0] for k in cfg.demand.skus())                      # packed into SKUs by mix
+    assert wip == pytest.approx(36_000.0 / per)
+    assert st.receipts["BLG-PWD-BULK"][0] == pytest.approx(36_000.0 / per * cfg.demand.skus()["BLG-PWD-BULK"])
     assert st.sop_months == 14                                            # Nov 2026 through Dec 2027
 
 
@@ -84,10 +86,11 @@ def test_engine_plans_from_the_state(cfg):
     t = res.mps.table
     assert t.loc["forecast"].iloc[0] == 30_000.0
     assert t.loc["customer_orders"].iloc[:2].tolist() == [5_000.0, 7_000.0]
-    assert t.loc["firm_mps"].iloc[0] == pytest.approx(st.receipts["BLG-PWD"][0])
+    wip = sum(st.receipts[k][0] for k in cfg.demand.skus())
+    assert t.loc["firm_mps"].iloc[0] == pytest.approx(wip)
     # inside the demand time fence only booked orders count; after it, the greater of forecast and orders
     assert t.loc["projected_demand"].iloc[0] == 5_000.0 and t.loc["projected_demand"].iloc[1] == 30_000.0
-    assert t.loc["projected_available_balance"].iloc[0] == pytest.approx(60_000.0 + st.receipts["BLG-PWD"][0] - 5_000.0)
+    assert t.loc["projected_available_balance"].iloc[0] == pytest.approx(60_000.0 + wip - 5_000.0)
     with pytest.raises(ValueError, match="forecast covers"):
         run(cfg, state=PlanState(start="2026-11-23", forecast=np.zeros(10), sop_months=14), fetch_prices=False)
 

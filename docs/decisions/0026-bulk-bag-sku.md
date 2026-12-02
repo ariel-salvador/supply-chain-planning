@@ -55,6 +55,23 @@
    (master schedule and ATP by SKU), Production (packing split by SKU), Materials (bulk bags
    in the queue), Inventory (stock and safety stock by SKU), S&OP summary (family totals).
 
+## Implementation notes (step 2, 2026-12-01)
+
+- **Engine:** `DemandSpec.mix` (derived from the customers' SKUs: 65 % bag, 35 % bulk) is a
+  planning bill. S&OP and the family master schedule run on the SKUs' summed stock, receipts
+  and safety stock as before; `_split_mps` gives each SKU its share of forecast and planned
+  supply, its own booked orders, stock and receipts (`RunResult.mps_by_sku`); MRP explodes
+  each SKU's own packaging. One SKU gives exactly the old plan.
+- **Packing rule (history):** each batch's powder goes first to whole bulk bags up to the
+  bulk SKU's need (booked orders in the next two weeks + safety stock − stock); when the
+  batch can't cover both SKUs' needs, each gets its share in proportion to need; the rest is
+  bagged. One manufacturing order per SKU per batch, both drawing on the batch's broth.
+- **Risk pooling:** with the same 20 t safety stock split across two SKU stocks, simulated
+  service fell from 96.6 % to 93 % on time in full. 26 t restores 96 % (`sku_pooling_ss_factor`
+  = 1.3, estimate from the simulation), holding about 5 t more finished stock on average:
+  the classic cost of adding a SKU. The engine's mock opening stock rose from 60 to 62 t so
+  the mock base plan starts above the higher safety stock.
+
 ## Alternatives considered
 - **Unpacked powder as its own item** (dryer → powder → packing order per SKU): closer to
   plants that store powder in silos before packing, but adds an item and a packing order

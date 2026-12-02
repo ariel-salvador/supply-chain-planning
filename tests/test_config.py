@@ -112,7 +112,7 @@ def test_blg_derived_values():
     assert d["corn_kg_per_glucose_kg"] == pytest.approx((25 / 14) * 162.141 / 180.156)
     assert cfg.items["BLG-FERM"].planning.lead_time == 1  # 144 h cycle -> 1 week
     fam = sum(cfg.items[s].planning.on_hand for s in cfg.demand.skus())   # SKUs split by mix (ADR 0026)
-    assert fam == pytest.approx(60000) and cfg.demand.skus() == pytest.approx({"BLG-PWD": 0.65, "BLG-PWD-BULK": 0.35})
+    assert fam == pytest.approx(62000) and cfg.demand.skus() == pytest.approx({"BLG-PWD": 0.65, "BLG-PWD-BULK": 0.35})
 
 
 def test_variant_substitutes_component():

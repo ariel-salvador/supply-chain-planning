@@ -65,7 +65,7 @@ def main() -> int:
 
     cfg = load_config(args.config)
     res = run(cfg, fetch_prices=False)
-    items = bom_mod.reachable(cfg.demand.item, cfg.bom)
+    items = list(dict.fromkeys(i for s in cfg.demand.skus() for i in bom_mod.reachable(s, cfg.bom)))   # all SKUs (ADR 0026)
 
     odoo = pd.read_csv(PLAN)
     odoo = odoo[~odoo["open_at_start"].astype(bool)].copy()

@@ -84,7 +84,7 @@ items:
     planning:                                           # the family's figures x this SKU's mix share (ADR 0026)
       lead_time: mock_pwd_lead_time
       on_hand: mock_pwd_on_hand * (1 - bulk_mix)
-      safety_stock: mock_pwd_safety_stock * (1 - bulk_mix)
+      safety_stock: mock_pwd_safety_stock * sku_pooling_ss_factor * (1 - bulk_mix)
       scheduled_receipts: {0: mock_pwd_open_order * (1 - bulk_mix)}
       lot_sizing: {rule: lot_for_lot}
 
@@ -96,7 +96,7 @@ items:
     planning:
       lead_time: mock_pwd_lead_time
       on_hand: mock_pwd_on_hand * bulk_mix
-      safety_stock: mock_pwd_safety_stock * bulk_mix
+      safety_stock: mock_pwd_safety_stock * sku_pooling_ss_factor * bulk_mix
       scheduled_receipts: {0: mock_pwd_open_order * bulk_mix}
       lot_sizing: {rule: lot_for_lot}
 
@@ -676,6 +676,8 @@ history:
   safety_cover_weeks: mock_hist_safety_cover_weeks
   rush_order_share: mock_rush_order_share       # ordered inside the lead time: production can't see them in time
   ship_hold_rate: mock_ship_hold_rate           # carrier no-show / quality release: ships a week late
+  sku_discount:                                 # list price by pack (ADR 0026)
+    BLG-PWD-BULK: bulk_price_discount
   customers:
     c_brands:      {share: mock_cust_share_brands,      every_weeks: 1, pay_days: mock_pay_days_prompt, discount: mock_discount_key_account}
     c_beverage:    {share: mock_cust_share_beverage,    every_weeks: 1, pay_days: mock_pay_days_standard, discount: mock_discount_key_account, sku: BLG-PWD-BULK}

@@ -406,6 +406,7 @@ class HistorySpec:
     crm: Optional["CrmSpec"] = None
     rush_order_share: float = 0.0     # orders placed one week before due
     ship_hold_rate: float = 0.0       # shipments held one week
+    sku_discount: Dict[str, float] = field(default_factory=dict)   # list-price discount by SKU (ADR 0026)
     events: Tuple[HistoryEvent, ...] = ()
     production: Optional[ProductionVariation] = None
 
@@ -988,6 +989,7 @@ def _load_history(h: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, 
         production=_load_production(h["production"], r) if h.get("production") else None,
         rush_order_share=r.planning(h.get("rush_order_share"), f"{where}.rush_order_share"),
         ship_hold_rate=r.planning(h.get("ship_hold_rate"), f"{where}.ship_hold_rate"),
+        sku_discount={str(k): r.planning(v, f"{where}.sku_discount.{k}") for k, v in (h.get("sku_discount") or {}).items()},
     )
 
 
