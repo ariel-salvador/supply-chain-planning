@@ -44,8 +44,8 @@ Goal: a version the user can link in cover letters and short messages to hiring 
    existing pages, Analysis notes and landing refreshed); publish and merge.
 2. MVP quality pass: every page at phone width, every link and tile, numbers consistent
    across landing / Analysis notes / pages, no leftover placeholders, final wording.
-3. The user's own line on the landing page (or README); a short blurb the user can paste
-   into applications with the link. Then share.
+3. The user's own line on the landing page if wanted (application material is written
+   elsewhere by the user). Then share.
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).
