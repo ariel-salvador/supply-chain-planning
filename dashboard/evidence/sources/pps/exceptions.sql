@@ -1,5 +1,7 @@
 -- Things that need a decision now, at the end of the history, ranked by value at stake.
 -- Each row: what, the section that owns it, the recommended action, and the value.
+-- Stock and capacity exceptions come from the forward plan (ADR 0024), which supersedes
+-- Odoo's replenishment view (kept as the `reorder` CTE for reference, not listed).
 with history_end as (select max(week) + interval 6 day as d from (select * from fact_forecast where horizon = 'history')),
 std as (select item, std_usd_per_uom from dim_standard_cost where year = (select year(d) from history_end)),
 reorder as (   -- Odoo's replenishment view: forecast below the reorder point (kanban min)
@@ -38,6 +40,27 @@ reorder as (   -- Odoo's replenishment view: forecast below the reorder point (k
         group by 1 order by 1 desc limit 6
     )
     having abs(sum(e) / avg(abs(e))) > 4
+), buy as (   -- the buyer's queue from the forward plan (ADR 0024)
+    select 'Materials planning' as section,
+           a.item || ': ' || lower(a.status) as exception,
+           a.action || ' (' || cast(round(a.suggested_qty) as bigint) || ' ' || a.uom || ' from ' || a.supplier || ')' as action,
+           a.suggested_qty * coalesce(s.std_usd_per_uom, 0) as value_usd
+    from plan_material_actions a left join std s on s.item = a.item
+    where a.status in ('Expedite', 'Order now')
+), capacity as (   -- fermenters over capacity in the forward plan
+    select 'Supply planning' as section,
+           'Fermenters over capacity, week of ' || strftime(week, '%d %b %Y') as exception,
+           'Move a batch start a week later or add a shift' as action,
+           (load_h - capacity_h) / load_h * (select sum(planned_mps) / count(*) filter (where planned_mps > 0) from plan_mps)
+             * (select std_usd_per_uom from std where item = 'BLG-PWD') as value_usd
+    from plan_rccp where version = 'plan' and overloaded
+), cover as (   -- projected powder below safety stock
+    select 'Supply planning' as section,
+           'Projected powder ' || cast(round(projected_available_balance / 1000, 1) as varchar) || ' t, below safety stock, week of ' || strftime(week, '%d %b %Y') as exception,
+           'Firm the next batches or agree later dates for part of the booked orders' as action,
+           (safety_stock - projected_available_balance) * (select std_usd_per_uom from std where item = 'BLG-PWD') as value_usd
+    from plan_mps where projected_available_balance < safety_stock
 )
-select * from reorder union all select * from late_po union all select * from late_so union all select * from bias
+select * from late_po union all select * from late_so union all select * from bias
+union all select * from buy union all select * from capacity union all select * from cover
 order by value_usd desc

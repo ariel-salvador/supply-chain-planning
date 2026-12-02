@@ -1,6 +1,6 @@
 # Status (handoff)
 
-_Last updated: 2026-12-01 · branch **`materials-inventory`** (PRs #12–#17 merged) · repo
+_Last updated: 2026-12-01 · branch **`home-and-landing`** (PRs #12–#18 merged) · repo
 **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
@@ -33,15 +33,14 @@ _Last updated: 2026-12-01 · branch **`materials-inventory`** (PRs #12–#17 mer
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- Materials and Inventory reworked to the section template on `materials-inventory`
-  (buyer action queue from the forward plan; drill-downs). Not yet published or merged.
-- Visibility (2026-12-01): README opens with the dashboard link (PR #17); repo homepage
-  field set to the dashboard.
+- On `home-and-landing`: S&OP summary moved to `/sop` with tiles linking every section and
+  the forward plan's exceptions in its decision queue; a case-study landing page drafted as
+  the site home. Waiting for the user's review of the landing copy; then publish and merge.
 
 ## Next 3 steps
-1. Publish Materials and Inventory and merge (user's OK).
-2. Home (S&OP summary) tiles linked to the sections; then to-do #7 case-study landing page.
-3. To-do #5 Google Sheets; #8 Tableau waits for the account.
+1. User reviews the landing page wording; publish and merge.
+2. Price variance split into market vs buying variance (offered 2026-12-01).
+3. To-do #5 Google Sheets; #8 Tableau waits for the account; tabled #9–#11.
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).

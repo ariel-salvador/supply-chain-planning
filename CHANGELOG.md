@@ -4,6 +4,12 @@ How the project grew, one entry per merged milestone. Work before 2026-11-24 hap
 a private repository; its commits carried over unchanged (same dates and messages), and
 these entries summarise the pull requests that merged them.
 
+## 2026-12-01: Landing page; S&OP summary linked to every section
+- The site opens on a case-study landing page: what this is, where each planning role
+  starts, what I built, findings, and what is mock vs real. The S&OP summary moves to
+  `/sop` with outcome tiles and section tiles that open each section; its decision queue
+  now carries the forward plan's exceptions.
+
 ## 2026-12-01: Materials and Inventory sections on the section template; README link
 - Materials: buyer's action queue from the forward plan against the ERP kanban levels
   (order-by dates, suggested quantities, expedite), weeks of cover vs lead time, supplier
