@@ -26,7 +26,7 @@ from ${ferm}
 
 ## How much does each batch yield?
 
-<small>Descriptive · batches by yield, % of the standard batch · the left tail is the short and lost batches</small>
+<small>Descriptive · batches by yield, % of the standard batch · the left tail is the short batches (a process upset); above 100% the batch beat its standard</small>
 
 <Histogram data={yield_hist} x=batch_yield xFmt=pct0 xAxisTitle="yield, share of the standard batch" colorPalette={['#236aa4']}
     title="Batches by yield" />
