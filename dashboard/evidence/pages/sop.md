@@ -81,13 +81,12 @@ A **mock** precision-fermentation plant run in an Odoo ERP · data to the end of
 
 ## Are we serving customers profitably without tying up too much cash?
 
-<small>Descriptive · last 12 months, or the latest month for inventory and cash · gap to target: green = better, red = worse</small>
+<div><small>Descriptive · last 12 months, or the latest month for cash · gap to target: green = better, red = worse</small></div>
 
 <BigValue data={tiles_gap} value=otif title="Customer on time in full" fmt=pct1 comparison=otif_gap comparisonTitle="vs target" comparisonFmt=pct1 />
 <BigValue data={tiles_gap} value=forecast_accuracy title="Forecast accuracy" fmt=pct1 comparison=forecast_accuracy_gap comparisonTitle="vs target" comparisonFmt=pct1 link="/demand" />
 <BigValue data={tiles_gap} value=gross_margin title="Gross margin" fmt=pct1 comparison=gross_margin_gap comparisonTitle="vs target" comparisonFmt=pct1 link="/materials/price-variance" />
-<BigValue data={tiles_gap} value=dio title="Days of inventory" fmt=num1 comparison=dio_gap comparisonTitle="vs target" comparisonFmt=num1 downIsGood=true link="/inventory" />
-<BigValue data={tiles_gap} value=cash_to_cash title="Cash-to-cash days" fmt=num1 comparison=cash_to_cash_gap comparisonTitle="vs target" comparisonFmt=num1 downIsGood=true link="/inventory/receivables-payables" />
+<BigValue data={tiles_gap} value=cash_to_cash title="Cash-to-cash days" fmt=num1 comparison=cash_to_cash_gap comparisonTitle="vs target" comparisonFmt=num1 downIsGood=true link="/inventory" />
 
 <div><small>Planning sections · each tile opens its section</small></div>
 
