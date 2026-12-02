@@ -57,6 +57,7 @@ One line per doc: what it is, and when to read it. Start with `docs/status.md`.
 - `knowledge/notes/ornua-wpc35-spec-packaging.md`: supplier sheet: 25 kg bag and 1,000 kg bulk bag, 40 bags per pallet.
 - `knowledge/notes/usda-dmn-dry-products-price-summary.md`: USDA weekly dairy powder prices; bags and totes priced together.
 - `knowledge/notes/big-bag-filling-equipment.md`: big-bag filling station rates (vendor claims).
+- `knowledge/notes/usda-ams-flour-awards-bulk-vs-bag.md`: USDA flour awards: bulk vs bagged prices (comparable for the bulk discount).
 - `knowledge/topics/packaging-and-skus.md`: packaging formats and SKU planning for the powder (bulk-bag SKU).
 - `knowledge/notes/epa-ap42-corn-wet-milling.md`: corn → starch yield.
 - `knowledge/topics/supply-chain-kpis-and-dashboards.md`: end-to-end planning KPIs, SCOR/Gartner/APQC, analytics types, dashboard design rules. **Read before changing the dashboard.**

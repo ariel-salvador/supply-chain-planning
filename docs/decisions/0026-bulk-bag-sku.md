@@ -1,6 +1,6 @@
 # 0026: A second SKU: the same powder in 1,000 kg bulk bags
 
-- **Status:** proposed (2026-12-01), for the user's approval before any code or ERP change.
+- **Status:** accepted by the user (2026-12-01); implementation in progress (steps 2–4).
 - **Context:** The plant sells one SKU: rBLG powder in 25 kg multiwall bags. Ingredient
   makers commonly sell the same powder in more than one pack, and planning by SKU (forecast,
   schedule, stock and packaging per SKU) is a core planning skill the dashboard can't show
@@ -13,7 +13,7 @@
   DMN]. Packing is the last station of the dryer line; a hygienic big-bag station fills
   about 4 bags/h [vendor claim], far above the dryer's ~0.7 t/h.
 
-## Decision (proposed)
+## Decision
 
 1. **SKUs**
 
@@ -33,9 +33,13 @@
    steady users filling their own lines); the food brand, sports-nutrition customer and the
    distributor buy 25 kg bags. Bulk orders are whole bulk bags (multiples of 1,000 kg);
    bag orders stay whole bags. About 35% of volume goes bulk.
-4. **Price:** list price per kg for bulk = the 25 kg price less the packaging saving per kg
-   [estimate: no public bag-vs-bulk price; USDA reports both together]. Customer discounts
-   apply on top as today.
+4. **Price:** bulk is **5 % below the 25 kg list price per kg** (`bulk_price_discount`)
+   [estimate, low confidence]. No public dairy bag-vs-bulk price exists (USDA prices both
+   together); the comparable is USDA flour purchase awards, where bulk runs about 10–12 %
+   below 50 lb bags, scaled down for a high-value protein where packing and handling are a
+   smaller share of price (packaging alone is about 0.2 %). The user asked for a volume
+   discount larger than the packaging saving. Customer discounts apply on top (beverage
+   3 % key account → 8 % in total; co-packer 5 %).
 5. **Packaging material:** bulk bags bought from the packaging converter (the 25 kg bag
    supplier), with a kanban reorder level like other materials; material cost mock (no
    public price).
