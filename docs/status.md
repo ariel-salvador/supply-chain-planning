@@ -37,11 +37,15 @@ _Last updated: 2026-12-01 · branch **`sku-bulk-bag`** (PRs #12–#19 merged) ·
   engine and history ✅ (tests pass). Next: step 3, rebuild `pps_live` (needs the user's
   restore OK), then step 4 dashboard SKU views.
 
-## Next 3 steps
-1. Step 3: restore `pps_live` to the baseline, bootstrap, migrate suppliers, master data
-   (new SKU, bulk bag, BOM), full history (~5,650 steps), checks, extract, re-plan.
-2. Step 4: SKU views on Demand, Supply, Production, Materials, Inventory; publish (OK).
-3. Then: Google Sheets (#5); Tableau (#8) waits for the account.
+## Next 3 steps (milestone: MVP live, 2026-12-02)
+
+Goal: a version the user can link in cover letters and short messages to hiring managers.
+1. Finish the bulk-bag SKU: step 3 (ERP rebuild, running) and step 4 (SKU views on the
+   existing pages, Analysis notes and landing refreshed); publish and merge.
+2. MVP quality pass: every page at phone width, every link and tile, numbers consistent
+   across landing / Analysis notes / pages, no leftover placeholders, final wording.
+3. The user's own line on the landing page (or README); a short blurb the user can paste
+   into applications with the link. Then share.
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).

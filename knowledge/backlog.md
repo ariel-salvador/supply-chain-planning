@@ -4,6 +4,8 @@ P1 blocks the next milestone, P2 improves fidelity, P3 is nice to have.
 
 ## To-do list (the user's priorities; reorder here)
 
+**Milestone: MVP live** (set 2026-12-02): finish the bulk-bag SKU (#11), quality pass, the user's own line, then share in applications.
+
 Working list agreed with the user. Top = next. Items below it in P1–P3 are engineering detail.
 
 1. [x] ~~**Production process guide**~~ (done 2026-11-30: `docs/process/`, dashboard page): flowchart, phases with inputs, outputs and
