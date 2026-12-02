@@ -135,6 +135,7 @@ pages: `demand/accuracy` and `demand/pipeline`.
 | Supplier on time / in full | D | ✅ | Materials page + Supplier scorecard |
 | Spend by supplier, preferred share | D | ✅ | Materials › Supplier scorecard |
 | PPV vs standard by quarter and material | Dg | ✅ | Materials page + Price variance |
+| PPV split: market vs buying variance | Dg | ✅ | `ppv_split`, Materials › Price variance |
 | Outage premium | Dg | ✅ | Materials › Price variance |
 | Lead time actual vs quoted (days late when late) | Dg | ✅ | Materials › Supplier scorecard; variability later |
 | Weighted supplier score, segmentation, single-source flag | Dg | 🟡 | engine scorecard / strategy outputs; tags in `dim_partner` |

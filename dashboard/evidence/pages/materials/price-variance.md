@@ -7,6 +7,16 @@ title: Price variance
 select * from pps.purchase_lines
 ```
 
+```sql split
+select cast(year as varchar) as year, sum(market_var_usd) as market, sum(buying_var_usd) as buying
+from pps.ppv_split group by 1 order by 1
+```
+
+```sql split_tiles
+select sum(market_var_usd) as market_usd, sum(buying_var_usd) as buying_usd, sum(ppv_usd) as total_usd
+from pps.ppv_split
+```
+
 ```sql by_material
 select cast(year(date_order) as varchar) as year,
        case when product_code = 'GLUCOSE' then 'Glucose (corn index)'
@@ -38,6 +48,17 @@ select sum(premium_usd) as premium_usd, sum(qty_received) as kg, sum(ppv_usd) as
 
 <small>Detail behind Materials planning: purchase price variance = (price paid − standard cost) × quantity received. Standards are set each January from December's market prices, so variance shows how markets moved during the year.</small>
 
+## Market or buying?
+
+<div><small>Diagnostic · price variance split into the market's move (market price at purchase vs the January standard) and buying's choices (price paid vs the market price at the time)</small></div>
+
+<BigValue data={split_tiles} value=total_usd title="Total price variance" fmt=usd0k />
+<BigValue data={split_tiles} value=market_usd title="Market variance" fmt=usd0k />
+<BigValue data={split_tiles} value=buying_usd title="Buying variance" fmt=usd0k />
+
+<BarChart data={split} x=year y={['market', 'buying']} type=stacked sort=false yFmt=usd0k
+    colorPalette={['#236aa4', '#e8590c']} title="Price variance by year: market vs buying" />
+
 ## Which materials drive the variance?
 
 <small>Diagnostic · by year · glucose follows the corn index; nitrogen chemicals the fertilizer producer price index</small>
@@ -65,3 +86,16 @@ select sum(premium_usd) as premium_usd, sum(qty_received) as kg, sum(ppv_usd) as
 </DataTable>
 
 <small>Against the yearly standard the emergency buys even look favorable, because corn had fallen below the January standard; the premium over the mill's price is the real cost.</small>
+
+<Details title="Definitions">
+
+- **Price variance** = (price paid − standard cost) × quantity received; standards are set
+  each January from December's prices. Above zero = paid more than planned.
+- **Market variance** = (market price − standard) × quantity: the market moved since the
+  standard was set. **Buying variance** = (price paid − market price) × quantity: backup or
+  emergency suppliers and deviations from the market price. They add up to the total.
+- **Market price** = the preferred supplier's price for that material in the order month (or
+  its latest earlier month). Its negotiated premium or discount against the commodity index
+  counts as market, not buying.
+
+</Details>

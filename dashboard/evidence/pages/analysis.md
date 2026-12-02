@@ -22,7 +22,7 @@ title: Analysis notes
 - Lost output cost about $204k in the last 12 months; foaming is the largest cause.
 
 ## Materials planning & suppliers
-- Glucose is about 80% of material spend, so the corn market drives most price variance, not buying performance.
+- Glucose is about 80% of material spend; split out, nearly all price variance is the corn market, and buying added only about $4k (one emergency order).
 - Three consumables need ordering now (filter cloths and membranes); the weekly chemicals and the next glucose tanker go next week.
 
 ## Inventory & working capital
