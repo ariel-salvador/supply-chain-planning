@@ -1,6 +1,6 @@
 # Status (handoff)
 
-_Last updated: 2026-12-01 · branch **`sku-bulk-bag`** (PRs #12–#19 merged) · repo
+_Last updated: 2026-12-01 · branch **`mvp-polish`** (PRs #12–#20 merged) · repo
 **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
@@ -33,18 +33,14 @@ _Last updated: 2026-12-01 · branch **`sku-bulk-bag`** (PRs #12–#19 merged) ·
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- Bulk-bag SKU (ADR 0026) done on `sku-bulk-bag`: `pps_live` rebuilt (all checks pass),
-  dashboard SKU views built, Analysis notes and landing refreshed. Waiting for the user's
-  review, then publish and merge.
+- **MVP live (2026-12-02):** bulk-bag SKU and the user's review fixes published (PR #20);
+  all 17 live pages checked (load, data, no fresh console errors; landing readable on a
+  phone). The user is sharing the link in applications.
 
-## Next 3 steps (milestone: MVP live, 2026-12-02)
-
-Goal: a version the user can link in cover letters and short messages to hiring managers.
-1. Bulk-bag SKU: built and checked; user review, then publish and merge.
-2. MVP quality pass: every page at phone width, every link and tile, numbers consistent
-   across landing / Analysis notes / pages, no leftover placeholders, final wording.
-3. The user's own line on the landing page if wanted (application material is written
-   elsewhere by the user). Then share.
+## Next 3 steps
+1. Watch for feedback from shares; small polish as it comes.
+2. Optional: market vs buying price variance split; to-do #5 Google Sheets.
+3. Tableau (#8) waits for the user's account; tabled #9 demo database, #10 operations agent.
 
 ## Open questions
 - Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).

@@ -63,7 +63,7 @@ select (select sum(value_usd) from ${weekly} where week = (select max(week) from
        (select dio from m) - (select target from t where kpi = 'dio_days') as dio_gap,
        (select cash_to_cash from m) as cash_to_cash,
        (select cash_to_cash from m) - (select target from t where kpi = 'cash_to_cash_days') as c2c_gap,
-       (select sum(open_usd) from pps.receivables where days_past_due > 0) as ar_past_due
+       coalesce((select sum(open_usd) from pps.receivables where days_past_due > 0), 0) as ar_past_due
 ```
 
 **How much cash is tied up in stock, and is the stock healthy?**

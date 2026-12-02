@@ -4,7 +4,7 @@ P1 blocks the next milestone, P2 improves fidelity, P3 is nice to have.
 
 ## To-do list (the user's priorities; reorder here)
 
-**Milestone: MVP live** (set 2026-12-02): finish the bulk-bag SKU (#11) and a quality pass of the dashboard, then share (application material is the user's, written elsewhere).
+**Milestone: MVP live** (set and reached 2026-12-02, PR #20): finish the bulk-bag SKU (#11) and a quality pass of the dashboard, then share (application material is the user's, written elsewhere).
 
 Working list agreed with the user. Top = next. Items below it in P1–P3 are engineering detail.
 
