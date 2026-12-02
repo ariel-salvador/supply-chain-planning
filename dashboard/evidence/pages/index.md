@@ -68,8 +68,8 @@ Process overview: [How the plant works](/process), one batch from inoculum to ba
 - **Capacity:** the 2027 plan fits three fermenters, but the open
   pipeline, weighted by stage, takes the peak month to about 97%; winning everything would
   need more than a fourth. [Scenarios](/supply/scenarios)
-- **Purchase price variance:** mostly the corn market, not buying performance. Standards set after the 2022
-  price spike made 2023–24 look favorable; since 2025 variance has turned. [Price variance](/materials/price-variance)
+- **Purchase price variance:** almost all of it is the corn market, not buying performance
+  (buying added about $4k, one emergency order). [Price variance](/materials/price-variance)
 - **SKU mix:** adding a bulk-bag SKU split finished stock in two, and holding service took
   about 30% more safety stock (risk pooling). [Inventory](/inventory)
 - **Cost drivers:** glucose is about 60% of everything the plant buys; electricity is
