@@ -36,6 +36,7 @@ One line per doc: what it is, and when to read it. Start with `docs/status.md`.
 - `docs/decisions/0023-crm-funnel.md`: CRM funnel stages (Sampling, Negotiation) and generated leads; lost deals keep their stage.
 - `docs/decisions/0024-plan-from-the-erp-position.md`: re-plan from the ERP's stock, open orders and demand plan; forward plan and scenarios in the marts.
 - `docs/decisions/0025-shop-floor-variation.md`: batch yields, short batches, durations, late starts and a yearly shutdown in the history and the ERP.
+- `docs/decisions/0026-bulk-bag-sku.md`: proposed second SKU: the same powder in 1,000 kg bulk bags (design for approval).
 - `docs/process/production-process-guide.md`: the production process for planners: flowchart, phases and times, BOM by phase and per kg, utilities, batch timeline, planning implications.
 - `docs/odoo/README.md`: Odoo demo: run it, config→Odoo mapping, screens, lessons.
 - `docs/odoo/comparison.md`: generated Odoo vs engine plan comparison.
@@ -53,6 +54,10 @@ One line per doc: what it is, and when to read it. Start with `docs/status.md`.
 - `knowledge/notes/humbird-2011-nrel-biochemical-design.md`: NREL *T. reesei* enzyme area: working volume, cycle, seed train, nutrients, uptime.
 - `knowledge/notes/odoo-19-community-scope.md`: Odoo 19 Community vs Enterprise modules, JSON-2 API, image pins. Read before Odoo work.
 - `knowledge/notes/usda-dme1-dairy-powder-packaging.md`: 25 kg multiwall bag spec (analog dairy powder).
+- `knowledge/notes/ornua-wpc35-spec-packaging.md`: supplier sheet: 25 kg bag and 1,000 kg bulk bag, 40 bags per pallet.
+- `knowledge/notes/usda-dmn-dry-products-price-summary.md`: USDA weekly dairy powder prices; bags and totes priced together.
+- `knowledge/notes/big-bag-filling-equipment.md`: big-bag filling station rates (vendor claims).
+- `knowledge/topics/packaging-and-skus.md`: packaging formats and SKU planning for the powder (bulk-bag SKU).
 - `knowledge/notes/epa-ap42-corn-wet-milling.md`: corn → starch yield.
 - `knowledge/topics/supply-chain-kpis-and-dashboards.md`: end-to-end planning KPIs, SCOR/Gartner/APQC, analytics types, dashboard design rules. **Read before changing the dashboard.**
 - `knowledge/research/`: deep-research notes and the full cited report behind it (Supply chain planning dashboards and KPIs).

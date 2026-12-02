@@ -40,7 +40,7 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
     vs. on demand); guardrails (append-only `pps-bot`, backup before each run, per-week
     run log and a human review step); how it handles exceptions (late supplier, short
     stock, demand spike).
-11. [ ] *(tabled, 2026-11-30)* **More SKUs, channels and regions**: today one finished
+11. [~] **Bulk-bag SKU** (started 2026-12-01, ADR 0026 proposed): second SKU, same powder in 1,000 kg bulk bags; export-label SKU dropped by the user. Earlier note: **More SKUs, channels and regions**: today one finished
     product (25 kg bags of rBLG powder) and five customers, so demand KPIs are by customer
     only. Candidates: pack sizes (25 kg bags vs 500 kg totes), grades (isolate vs
     concentrate, or a heat-stable variant), and a region or channel split (direct vs
@@ -59,6 +59,8 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
   (see `topics/tff-scale-up.md`).
 
 - [x] ~~RCCP at batch level (M4)~~: bill of resources + pull-forward leveling (ADR 0010); peak 119 % → 89 %.
+
+- [ ] P2: a public source for the bulk-bag vs 25 kg price difference per kg (USDA DMN prices bags and totes together); bulk-bag material price.
 
 ## P2
 - [ ] Behm 0.223 g/g: total protein or rBLG only? (ADR 0004; total, now supported by the Humbird cross-check.)

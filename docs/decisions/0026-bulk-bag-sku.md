@@ -1,0 +1,67 @@
+# 0026: A second SKU: the same powder in 1,000 kg bulk bags
+
+- **Status:** proposed (2026-12-01), for the user's approval before any code or ERP change.
+- **Context:** The plant sells one SKU: rBLG powder in 25 kg multiwall bags. Ingredient
+  makers commonly sell the same powder in more than one pack, and planning by SKU (forecast,
+  schedule, stock and packaging per SKU) is a core planning skill the dashboard can't show
+  with one product. The user chose one new SKU, a bulk bag; an export-label SKU was dropped,
+  and a higher-purity grade (Behm 2022 scenario 4, extra chromatography) was set aside
+  because it adds a processing step.
+- **Research:** `knowledge/topics/packaging-and-skus.md`. Dairy proteins ship in 25 kg bags
+  and in 1,000 kg woven polypropylene bulk bags with a barrier liner; pallets hold 40 bags
+  or one bulk bag [source: Ornua]. US dairy powders trade in bags and totes [source: USDA
+  DMN]. Packing is the last station of the dryer line; a hygienic big-bag station fills
+  about 4 bags/h [vendor claim], far above the dryer's ~0.7 t/h.
+
+## Decision (proposed)
+
+1. **SKUs**
+
+   | SKU | Code | Pack | Packaging material |
+   |---|---|---|---|
+   | 25 kg bag (existing) | `BLG-PWD` | 25 kg multiwall bag, 40 per pallet | `BAG-25KG` (existing) |
+   | Bulk bag (new) | `BLG-PWD-BULK` | 1,000 kg bulk bag, 1 per pallet | `BULK-BAG-1000` (new) |
+
+   The existing code keeps its meaning (the 25 kg SKU), so history, reports and dashboard
+   queries stay valid; "finished powder" in reports becomes both SKUs together.
+2. **Where the SKUs split:** at packing, at the end of the downstream run. Each finished
+   batch is packed into one or both SKUs, by what the plan needs (orders due, then each
+   SKU's safety stock). In the ERP that is one downstream manufacturing order per SKU per
+   batch, both drawing on the same fermentation batch. Fermentation, filtration, drying,
+   yields and capacity don't change.
+3. **Who buys what** [mock]: the **beverage customer and the co-packer buy bulk bags** (large,
+   steady users filling their own lines); the food brand, sports-nutrition customer and the
+   distributor buy 25 kg bags. Bulk orders are whole bulk bags (multiples of 1,000 kg);
+   bag orders stay whole bags. About 35% of volume goes bulk.
+4. **Price:** list price per kg for bulk = the 25 kg price less the packaging saving per kg
+   [estimate: no public bag-vs-bulk price; USDA reports both together]. Customer discounts
+   apply on top as today.
+5. **Packaging material:** bulk bags bought from the packaging converter (the 25 kg bag
+   supplier), with a kanban reorder level like other materials; material cost mock (no
+   public price).
+6. **Planning:**
+   - **S&OP** stays at the product family in kg of powder; fermenter capacity unchanged.
+   - **Demand plan** in the ERP by customer and SKU (it follows the customer's SKU).
+   - **Master schedule, available-to-promise and safety stock** by SKU (the 20 t safety
+     stock split by each SKU's share of demand).
+   - **MRP** explodes each SKU's packaging; the buyer's queue includes bulk bags.
+7. **Rebuild:** `pps_live` rebuilt from the master-data baseline with the new products,
+   BOMs and history (needs the user's restore OK at that step).
+8. **Dashboard** (no new section): Demand (orders, forecast and accuracy by SKU), Supply
+   (master schedule and ATP by SKU), Production (packing split by SKU), Materials (bulk bags
+   in the queue), Inventory (stock and safety stock by SKU), S&OP summary (family totals).
+
+## Alternatives considered
+- **Unpacked powder as its own item** (dryer → powder → packing order per SKU): closer to
+  plants that store powder in silos before packing, but adds an item and a packing order
+  per batch for no planning insight here. Not chosen.
+- **Co-products on one manufacturing order:** fixed output ratios per bill of materials
+  don't fit a mix that changes batch to batch. Not chosen.
+- **Export-label SKU, higher-purity grade:** dropped or set aside (see Context).
+
+## Consequences
+- Every finished-goods query and KPI reads both SKUs; forecast accuracy and stock can be
+  shown by SKU, and the classic risk appears: powder in the wrong pack.
+- One more purchased material and reorder rule; a little more packing time (not a
+  constraint).
+- History, ERP and marts change shape; the `pps_live` rebuild takes about 20 minutes.
