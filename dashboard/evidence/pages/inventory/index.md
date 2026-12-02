@@ -9,7 +9,7 @@ select * from pps.inventory_weekly
 
 ```sql value_weekly
 select week,
-       case when product_code = 'BLG-PWD' then 'Finished powder'
+       case when product_code like 'BLG-PWD%' then 'Finished powder'
             when product_code = 'BLG-FERM' then 'Fermented broth (WIP)'
             when product_code = 'GLUCOSE' then 'Glucose'
             else 'Other materials' end as category,
@@ -19,6 +19,12 @@ from ${weekly} group by 1, 2 order by 1
 
 ```sql fg
 select * from pps.fg_weekly
+```
+
+```sql fg_sku
+select week, pack, on_hand_kg / 1000 as on_hand_t,
+       (select sum(product_min_qty) from (select distinct sku, safety_stock_kg as product_min_qty from pps.fg_sku_weekly)) / 1000 as safety_stock_t
+from pps.fg_sku_weekly order by week, pack
 ```
 
 ```sql health
@@ -73,15 +79,16 @@ select (select sum(value_usd) from ${weekly} where week = (select max(week) from
 
 <small>Descriptive · inventory value by category, weekly</small>
 
-<AreaChart data={value_weekly} x=week y=value_usd series=category yFmt=usd0k
+<AreaChart data={value_weekly} x=week y=value_usd series=category yFmt=usd0k yMin=0
     colorPalette={['#236aa4', '#45a1bf', '#e8590c', '#8dacbf']} title="Inventory value by category" />
 
 ## Is finished stock above safety stock?
 
-<small>Descriptive · powder on hand, weekly · stock is built ahead of each August shutdown; the March 2025 contamination took it below safety stock</small>
+<small>Descriptive · powder on hand by SKU, weekly · stock is built ahead of each August shutdown; the March 2025 contamination took it below safety stock</small>
 
-<AreaChart data={fg} x=week y=on_hand_kg yFmt=num0 yAxisTitle="kg on hand" title="Finished powder vs safety stock">
-    <ReferenceLine data={fg.slice(0, 1)} y=safety_stock_kg label="Safety stock" color=negative/>
+<AreaChart data={fg_sku} x=week y=on_hand_t series=pack type=stacked yFmt=num0 yAxisTitle="tonnes on hand"
+    colorPalette={['#236aa4', '#e8590c']} title="Finished powder by SKU vs total safety stock">
+    <ReferenceLine data={fg_sku.slice(0, 1)} y=safety_stock_t label="Safety stock (both SKUs)" color=negative/>
     <ReferenceArea xMin='2025-03-10' xMax='2025-04-06' label="Contamination" color=negative/>
 </AreaChart>
 
@@ -122,7 +129,9 @@ select (select sum(value_usd) from ${weekly} where week = (select max(week) from
   [mock].
 - **Stock health:** latest on hand against the material's kanban min and max (reorder rules
   set in November 2026, so older stock wasn't managed to them); finished powder is made to
-  stock against a safety stock. **Turns** = quantity used ÷
+  stock against a safety stock, per SKU (25 kg bag and bulk bag). Holding two SKU stocks
+  instead of one needs about 30% more safety stock for the same service (risk pooling;
+  ADR 0026). **Turns** = quantity used ÷
   average on hand; **weeks of supply** = average on hand ÷ average weekly use.
 
 </Details>

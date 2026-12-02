@@ -25,7 +25,7 @@ select * from pps.inventory_weekly
 
 ```sql materials
 select distinct product_code from ${weekly}
-where kanban_max > 0 and product_code not in ('BLG-PWD') order by 1
+where kanban_max > 0 and product_code not like 'BLG-PWD%' order by 1
 ```
 
 ```sql kanban

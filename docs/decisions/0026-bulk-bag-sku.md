@@ -1,6 +1,6 @@
 # 0026: A second SKU: the same powder in 1,000 kg bulk bags
 
-- **Status:** accepted by the user (2026-12-01); implementation in progress (steps 2–4).
+- **Status:** accepted by the user (2026-12-01); implemented 2026-12-02 (`pps_live` rebuilt, all checks pass; dashboard SKU views).
 - **Context:** The plant sells one SKU: rBLG powder in 25 kg multiwall bags. Ingredient
   makers commonly sell the same powder in more than one pack, and planning by SKU (forecast,
   schedule, stock and packaging per SKU) is a core planning skill the dashboard can't show
@@ -71,6 +71,16 @@
   = 1.3, estimate from the simulation), holding about 5 t more finished stock on average:
   the classic cost of adding a SKU. The engine's mock opening stock rose from 60 to 62 t so
   the mock base plan starts above the higher safety stock.
+
+- **Rebuild result (2026-12-02):** 667 sales orders (359 bag, 308 bulk), 1,032 manufacturing
+  orders (348 fermentation, 344 bag packing, 340 bulk packing); every check passes, including
+  both SKUs' stock and the bulk bags. Service: about 96% of quantity on time; by orders, 93%
+  since 2023 and 96% in the last 12 months. The packing step draws on the shop-floor random
+  stream, so batch outcomes differ from the one-SKU history (25 short batches instead of 14).
+- **Dashboard:** orders and accuracy by SKU (Demand › Forecast accuracy), available-to-promise
+  by SKU (Supply › Master schedule, from `plan_mps_sku`), packing by SKU (Production › Batch
+  log), finished stock by SKU (Inventory, from `fg_sku_weekly`); bulk bags in the buyer's
+  queue. Finished-goods queries read both SKUs as one family.
 
 ## Alternatives considered
 - **Unpacked powder as its own item** (dryer → powder → packing order per SKU): closer to

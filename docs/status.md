@@ -33,15 +33,14 @@ _Last updated: 2026-12-01 · branch **`sku-bulk-bag`** (PRs #12–#19 merged) ·
 - Dashboard forward-week fix; guide and process page show all inputs in the BOM.
 
 ## In progress
-- Bulk-bag SKU (ADR 0026), on `sku-bulk-bag`: step 1 research + design ✅ (approved); step 2
-  engine and history ✅ (tests pass). Next: step 3, rebuild `pps_live` (needs the user's
-  restore OK), then step 4 dashboard SKU views.
+- Bulk-bag SKU (ADR 0026) done on `sku-bulk-bag`: `pps_live` rebuilt (all checks pass),
+  dashboard SKU views built, Analysis notes and landing refreshed. Waiting for the user's
+  review, then publish and merge.
 
 ## Next 3 steps (milestone: MVP live, 2026-12-02)
 
 Goal: a version the user can link in cover letters and short messages to hiring managers.
-1. Finish the bulk-bag SKU: step 3 (ERP rebuild, running) and step 4 (SKU views on the
-   existing pages, Analysis notes and landing refreshed); publish and merge.
+1. Bulk-bag SKU: built and checked; user review, then publish and merge.
 2. MVP quality pass: every page at phone width, every link and tile, numbers consistent
    across landing / Analysis notes / pages, no leftover placeholders, final wording.
 3. The user's own line on the landing page if wanted (application material is written

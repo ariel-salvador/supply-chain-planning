@@ -15,7 +15,8 @@ DuckDB tables), so the dashboard reads ERP actuals and the forward plan side by 
   broth on hand is work in process, so it becomes a firm powder receipt in week 1 at the
   cited yield (it is what the next downstream run turns into powder).
 
-Tables written: ``plan_sop`` (monthly), ``plan_mps`` (weekly, with zone and ATP),
+Tables written: ``plan_sop`` (monthly), ``plan_mps`` (weekly, with zone and ATP; the family),
+``plan_mps_sku`` (the same by SKU, ADR 0026),
 ``plan_rccp`` (weekly load vs capacity, before and after leveling), ``plan_mrp`` (item x
 week x row), ``plan_messages`` (planner exceptions), ``plan_scenarios`` (monthly S&OP per
 scenario), ``plan_material_projection`` and ``plan_material_actions`` (the buyer's view:
@@ -205,9 +206,17 @@ def plan_tables(res, state: PlanState) -> Dict[str, pd.DataFrame]:
     t.index = [monday(c) for c in t.index]
     t = t.rename_axis("week").reset_index()
     t["zone"] = res.mps.zones
-    t["safety_stock"] = cfg.items[root].planning.safety_stock
+    t["safety_stock"] = sum(cfg.items[k].planning.safety_stock for k in cfg.demand.skus())   # the family
     t["capacity"] = cfg.sop.capacity_per_week
     out["plan_mps"] = t
+    frames = []                                       # by SKU: the planning-bill split (ADR 0026)
+    for sku, m in (res.mps_by_sku or {}).items():
+        u = m.table.T
+        u.index = [monday(c) for c in u.index]
+        u = u.rename_axis("week").reset_index()
+        frames.append(u.assign(sku=sku, zone=m.zones, safety_stock=cfg.items[sku].planning.safety_stock))
+    if frames:
+        out["plan_mps_sku"] = pd.concat(frames, ignore_index=True)
 
     frames = []
     for name, df in (("before leveling", res.rccp_before), ("plan", res.rccp)):

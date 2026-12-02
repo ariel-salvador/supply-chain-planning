@@ -12,7 +12,7 @@ with months as (
            sum(qty_delivered * price_unit) as revenue_usd,
            sum(qty_delivered * s.std_usd_per_uom) as cogs_usd,
            avg(case when date_trunc('week', date_delivered) <= date_trunc('week', date_promised) then 1.0 else 0 end) as otif
-    from fact_sales f join dim_standard_cost s on s.item = 'BLG-PWD' and s.year = year(f.date_delivered)
+    from fact_sales f join dim_standard_cost s on s.item = f.product_code and s.year = year(f.date_delivered)
     where date_delivered is not null group by 1
 ), orders as (
     select date_trunc('month', date_promised) as month, sum(qty_ordered) as ordered_kg from fact_sales group by 1
@@ -20,7 +20,7 @@ with months as (
     select date_trunc('month', week) as month, sum(forecast) as forecast_kg from (select * from fact_forecast where horizon = 'history') group by 1
 ), made as (
     select date_trunc('month', date_finished) as month, sum(qty_produced) as produced_kg
-    from fact_production where product_code = 'BLG-PWD' and state = 'done' group by 1
+    from fact_production where product_code like 'BLG-PWD%' and state = 'done' group by 1
 ), cap as (
     select date_trunc('month', week) as month, sum(powder_capacity_kg) as capacity_kg from fact_capacity group by 1
 ), buys as (

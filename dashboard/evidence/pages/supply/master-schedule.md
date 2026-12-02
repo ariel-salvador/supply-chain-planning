@@ -15,6 +15,11 @@ from pps.plan_mps order by week
 select week, atp as available_to_promise, orders as booked_orders from ${mps}
 ```
 
+```sql atp_sku
+select week, case when sku = 'BLG-PWD' then '25 kg bag' else 'Bulk bag' end as pack, atp / 1000 as atp_t
+from pps.plan_mps_sku order by week, pack
+```
+
 <small>Detail behind Supply planning: the master production schedule for powder, 26 weeks, re-planned from the ERP.</small>
 
 ## Available to promise
@@ -23,6 +28,13 @@ select week, atp as available_to_promise, orders as booked_orders from ${mps}
 
 <BarChart data={atp} x=week y={['booked_orders', 'available_to_promise']} type=stacked sort=false yFmt=num1
     colorPalette={['#9aa5b1', '#236aa4']} yAxisTitle="tonnes" title="Booked orders and available to promise" />
+
+## Available to promise by SKU
+
+<small>Predictive · the family schedule split into SKUs by mix (planning bill): what sales can promise in each pack · a week at zero means new orders for that pack wait for the next run</small>
+
+<BarChart data={atp_sku} x=week y=atp_t series=pack type=grouped sort=false yFmt=num1 yAxisTitle="tonnes"
+    colorPalette={['#236aa4', '#e8590c']} title="Available to promise, 25 kg bag vs bulk bag" />
 
 ## The schedule, week by week
 

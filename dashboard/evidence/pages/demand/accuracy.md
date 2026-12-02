@@ -52,6 +52,20 @@ where month > (select max(month) from pps.demand_customer_monthly) - interval 12
 group by 1 order by 2 desc
 ```
 
+```sql by_sku
+select pack, 1 - sum(abs(ordered_kg - plan_kg)) / sum(ordered_kg) as accuracy,
+       sum(plan_kg - ordered_kg) / sum(ordered_kg) as bias, sum(ordered_kg) / 1000 as tonnes,
+       sum(ordered_kg) / (select sum(ordered_kg) from pps.demand_sku_monthly
+                          where month > (select max(month) from pps.demand_sku_monthly) - interval 12 month) as mix
+from pps.demand_sku_monthly
+where month > (select max(month) from pps.demand_sku_monthly) - interval 12 month
+group by 1 order by tonnes desc
+```
+
+```sql sku_monthly
+select month, pack, ordered_kg / 1000 as orders_t from pps.demand_sku_monthly order by month, pack
+```
+
 <small>Detail behind the Demand planning tiles. All on the yearly plan held in the ERP.</small>
 
 ## Accuracy over time
@@ -91,4 +105,19 @@ group by 1 order by 2 desc
     <Column id=bias fmt=pct1 title="Bias" />
     <Column id=order_variability fmt=pct0 title="Variability" />
     <Column id=tonnes fmt=num0 title="Orders (t)" />
+</DataTable>
+
+## By SKU
+
+<small>Descriptive · orders by pack each month, and the last 12 months' accuracy by SKU · SKU-level accuracy runs a little below the total's</small>
+
+<BarChart data={sku_monthly} x=month y=orders_t series=pack type=stacked yFmt=num0 yAxisTitle="tonnes"
+    colorPalette={['#236aa4', '#e8590c']} title="Orders by SKU" />
+
+<DataTable data={by_sku} rows=2>
+    <Column id=pack title="SKU" />
+    <Column id=mix title="Share of orders" fmt=pct0 />
+    <Column id=accuracy title="Accuracy" fmt=pct1 />
+    <Column id=bias title="Bias" fmt=pct1 />
+    <Column id=tonnes title="Orders (t)" fmt=num0 />
 </DataTable>

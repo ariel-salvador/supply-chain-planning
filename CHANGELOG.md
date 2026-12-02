@@ -4,6 +4,14 @@ How the project grew, one entry per merged milestone. Work before 2026-11-24 hap
 a private repository; its commits carried over unchanged (same dates and messages), and
 these entries summarise the pull requests that merged them.
 
+## 2026-12-02: Second SKU: bulk bags
+- The same powder now sells in 25 kg bags and 1,000 kg bulk bags (beverage and co-packer
+  buy bulk, 5% under the bag price). The engine plans the product family and splits it into
+  SKUs with a planning bill; each batch is packed into SKUs at the dryer line (ADR 0026).
+- Splitting finished stock into two SKUs needed about 30% more safety stock to hold service
+  (risk pooling). `pps_live` rebuilt; all checks pass.
+- SKU views on Demand, Supply, Production and Inventory; research notes on pack formats.
+
 ## 2026-12-01: Landing page; S&OP summary linked to every section
 - The site opens on a case-study landing page: what this is, where each planning role
   starts, what I built, findings, and what is mock vs real. The S&OP summary moves to
