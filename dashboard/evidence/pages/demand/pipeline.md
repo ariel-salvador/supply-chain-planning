@@ -36,7 +36,7 @@ select count(*) filter (where status = 'open') as open_deals,
 from pps.pipeline where deal_type = 'New business'
 ```
 
-<div><small>Descriptive · new business only (contract renewals run separately) · CRM in the ERP, mock deals</small></div>
+<div><small>Descriptive · new business only · mock deals</small></div>
 
 <BigValue data={pipe_tiles} value=open_deals title="Open deals" />
 <BigValue data={pipe_tiles} value=open_tonnes fmt=num0 title="Open volume (t/yr)" />
@@ -46,22 +46,18 @@ from pps.pipeline where deal_type = 'New business'
 <FunnelChart data={open_funnel} nameCol=stage valueCol=deals showPercent=true legend=false
     title="Open deals by stage" />
 
-<small>Diagnostic · every closed new-business deal, by the furthest stage it reached</small>
+<small>Diagnostic · closed deals by the furthest stage reached</small>
 
 <BarChart data={reach} x=stage y=share_reached yFmt=pct0 sort=false colorPalette={['#236aa4']}
-    title="How far deals get: share of closed deals that reached each stage" />
+    title="Share of closed deals reaching each stage" />
 
 <BarChart data={lost} x=stage y=deals series=lost_reason type=stacked sort=false
     title="Where and why deals are lost" />
 
 <Details title="Definitions">
 
-- **Stages:** New (lead logged) → Qualified (need and volume confirmed) → Sampling (sample
-  shipped, customer trials it in their product) → Proposition (price and supply offer) →
-  Negotiation (contract terms) → Won. A lost deal keeps the stage it was lost at.
-- **Win rate:** won ÷ (won + lost) new-business deals. **Weighted volume:** expected annual
-  kg × the stage's win probability.
-- Small accounts won are served through the distributor, so their volume shows up in the
-  distributor's orders.
+- **Stages:** New → Qualified → Sampling → Proposition → Negotiation → Won. Lost deals keep the stage they were lost at.
+- **Win rate:** won ÷ (won + lost). **Weighted volume:** annual kg × stage win probability.
+- Small accounts are served through the distributor.
 
 </Details>

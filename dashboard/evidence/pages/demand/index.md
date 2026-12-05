@@ -80,9 +80,9 @@ select month, plan_kg / 1000 as plan,
 from pps.plan_2027
 ```
 
-**How good is our forecast, who drives the misses, and what is coming?**
+**How good is the forecast, and what is coming?**
 
-<div><small>Last 12 whole months · forecast = the yearly demand plan in the ERP · each tile opens its detail</small></div>
+<div><small>Last 12 months · forecast = the annual demand plan</small></div>
 
 <BigValue data={acc_spark} value=accuracy_12m title="Forecast accuracy" fmt=pct1 sparkline=month sparklineType=line
     comparison=accuracy_gap comparisonTitle="vs 85% target" comparisonFmt=pct1 link="/demand/accuracy" />
@@ -92,7 +92,7 @@ from pps.plan_2027
 
 ## Demand trend
 
-<small>Descriptive · monthly orders (by promised date) vs the plan</small>
+<small>Descriptive · monthly orders vs plan</small>
 
 <LineChart data={demand} x=month y={['customer_orders', 'forecast']} colorPalette={['#236aa4', '#e8590c']}
     yFmt=num0 yAxisTitle="kg of powder" title="Customer orders vs forecast">
@@ -101,23 +101,23 @@ from pps.plan_2027
 
 ## Last quarter: forecast vs orders by customer
 
-<small>Diagnostic · demand review · last 3 whole months · bias = (forecast − orders) ÷ orders</small>
+<small>Diagnostic · last 3 months</small>
 
 <BarChart data={last_q} x=customer y={['forecast', 'orders']} type=grouped sort=false yFmt=num0
     yAxisTitle="tonnes" colorPalette={['#e8590c', '#236aa4']} title="Forecast vs orders, tonnes" />
 
 ## Event impact: the beverage launch
 
-<small>Diagnostic · lift over the plan, with the dates the CRM opened and won the deal</small>
+<small>Diagnostic · orders vs plan, with the dates the CRM opened and won the deal</small>
 
 <LineChart data={launch} x=week y={['beverage_orders', 'beverage_plan']} yFmt=num0
     colorPalette={['#236aa4', '#e8590c']} yAxisTitle="kg of powder" title="Beverage orders vs plan, weekly">
     <ReferenceLine data={launch_marks} x=week label=label color=positive lineType=dashed />
 </LineChart>
 
-## FY2027: plan and pipeline
+## 2027 plan and pipeline
 
-<small>Predictive · FY2027 plan (ERP) plus open new business from the CRM</small>
+<small>Predictive · 2027 plan plus open CRM deals</small>
 
 <BarChart data={plan27} x=month y={['plan', 'weighted_new_business', 'if_every_open_deal_wins']}
     type=stacked yFmt=num0 yAxisTitle="tonnes" colorPalette={['#236aa4', '#e8590c', '#f4c7a8']}
@@ -131,7 +131,7 @@ from pps.plan_2027
 - **Bias:** Σ(forecast − orders) ÷ Σ orders; positive = over-forecast.
 - **Tracking signal:** Σ(orders − forecast) ÷ mean |orders − forecast|, last 12 months; beyond ±4, re-fit.
 - **Value added:** plan accuracy minus the naive "same month last year" forecast's.
-- **Pipeline:** each open new-business deal adds annual volume ÷ 12 per month from the month after its
-  expected close; weighted by its stage's win probability. Renewals are already in the plan.
+- **Pipeline:** each open deal adds its annual volume ÷ 12 per month after expected close,
+  weighted by win probability. Renewals are already in the plan.
 
 </Details>

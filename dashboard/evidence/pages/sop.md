@@ -77,27 +77,27 @@ select * from pps.exceptions
 select outcome, count(*) as orders from pps.service_monthly where not on_time group by 1 order by 2 desc
 ```
 
-A **mock** precision-fermentation plant run in an Odoo ERP · data to the end of <Value data={tiles} column=latest_month fmt='mmmm yyyy' />
+Mock plant · data through <Value data={tiles} column=latest_month fmt='mmmm yyyy' />
 
 ## Are we serving customers profitably without tying up too much cash?
 
-<div><small>Descriptive · last 12 months, or the latest month for cash · gap to target: green = better, red = worse</small></div>
+<div><small>Descriptive · last 12 months · green = better than target</small></div>
 
 <BigValue data={tiles_gap} value=otif title="Customer on time in full" fmt=pct1 comparison=otif_gap comparisonTitle="vs target" comparisonFmt=pct1 />
 <BigValue data={tiles_gap} value=forecast_accuracy title="Forecast accuracy" fmt=pct1 comparison=forecast_accuracy_gap comparisonTitle="vs target" comparisonFmt=pct1 link="/demand" />
 <BigValue data={tiles_gap} value=gross_margin title="Gross margin" fmt=pct1 comparison=gross_margin_gap comparisonTitle="vs target" comparisonFmt=pct1 link="/materials/price-variance" />
 <BigValue data={tiles_gap} value=cash_to_cash title="Cash-to-cash days" fmt=num1 comparison=cash_to_cash_gap comparisonTitle="vs target" comparisonFmt=num1 downIsGood=true link="/inventory" />
 
-<div><small>Planning sections · each tile opens its section</small></div>
+<div><small>Click a tile to open its section</small></div>
 
 <BigValue data={sections} value=peak_load title="Supply · peak load" fmt=pct0 link="/supply" />
 <BigValue data={sections} value=supply_actions title="Supply · plan exceptions" fmt=num0 link="/supply" />
 <BigValue data={sections} value=attainment title="Production · on plan" fmt=pct1 link="/production" />
 <BigValue data={sections} value=orders_now title="Materials · order now" fmt=num0 link="/materials" />
 
-## Service, inventory and margin: are we trading one for another?
+## Are we trading service for inventory or margin?
 
-<small>Descriptive · Diagnostic · monthly, dashed line = target</small>
+<small>Descriptive · monthly · dashed line = target</small>
 
 <Grid cols=3>
     <LineChart data={trend} x=month y=otif yFmt=pct0 yMin=0.6 title="On time in full" colorPalette={['#236aa4']}>
@@ -113,7 +113,7 @@ A **mock** precision-fermentation plant run in an Odoo ERP · data to the end of
 
 ## Do demand, production and capacity line up?
 
-<small>Descriptive · history · the forward plan through next year (Predictive) is on Supply planning</small>
+<small>Descriptive · history; the forward plan is on Supply planning</small>
 
 <LineChart
     data={volume}
@@ -125,11 +125,11 @@ A **mock** precision-fermentation plant run in an Odoo ERP · data to the end of
     title="Monthly demand, production and capacity"
 />
 
-<LinkButton url='/supply'>Forward plan and capacity: Supply planning</LinkButton>
+<LinkButton url='/supply'>Forward plan</LinkButton>
 
 ## What needs a decision now?
 
-<small>Prescriptive · open exceptions at the end of the history, by value at stake; each owned by a section</small>
+<small>Prescriptive · open exceptions by value at stake</small>
 
 <DataTable data={exceptions}>
     <Column id=section title="Owner" />
@@ -140,37 +140,20 @@ A **mock** precision-fermentation plant run in an Odoo ERP · data to the end of
 
 <Details title="Definitions and targets">
 
-- **On time in full:** share of customer orders delivered in or before the promised week.
-  Every order ships whole, so "in full" always holds. Since January 2023 the late orders were:
+- **On time in full:** orders delivered by the promised week (all orders ship whole). Late orders since 2023:
   <Value data={late_orders} column=outcome row=0 /> (<Value data={late_orders} column=orders row=0 />),
   <Value data={late_orders} column=outcome row=1 /> (<Value data={late_orders} column=orders row=1 />).
-- **Forecast accuracy:** 1 − weighted absolute error, i.e. 1 − Σ|orders − forecast| ÷ Σ orders,
-  by month.
-- **Gross margin:** revenue minus cost of goods sold at standard cost (materials plus plant
-  conversion), over revenue.
-- **Days of inventory:** month-end inventory at standard cost ÷ cost of goods sold per day
-  (trailing 3 months).
-- **Cash-to-cash:** days of inventory + days of receivables − days of payables. Payables
-  hold only material bills (plant conversion costs are not billed in the ERP), so days
-  payable uses material purchases per day. For context, the 1,000 largest US public
-  non-financial companies averaged 37 days in fiscal 2024
-  ([Hackett Group 2025 survey](https://www.thehackettgroup.com/2025-working-capital-survey-payables-rebound-receivables-inventory-lag/)) [source].
-- **Section tiles:** peak fermenter load in next year's plan; exceptions in the forward
-  plan; fermentation batches started in their planned week (last 12 months); materials to
-  order or expedite this week.
-- **Targets** are set from the plant's own capability, as recommended practice, and are
-  mock assumptions in the project's registry (`mock_target_*`).
-- **Exceptions** come from the forward plan re-run from the ERP (materials to order or
-  expedite, fermenters over capacity, powder projected below safety stock), overdue
-  purchase and sales orders, and a forecast tracking signal outside ±4.
+- **Forecast accuracy:** 1 − Σ|orders − forecast| ÷ Σ orders, monthly.
+- **Gross margin:** (revenue − standard cost of goods sold) ÷ revenue.
+- **Days of inventory:** month-end inventory ÷ daily cost of goods sold (last 3 months).
+- **Cash-to-cash:** days of inventory + days of receivables − days of payables. Large US
+  companies averaged 37 days in 2024 ([Hackett Group](https://www.thehackettgroup.com/2025-working-capital-survey-payables-rebound-receivables-inventory-lag/)) [source].
+- **Section tiles:** next year's peak fermenter load; plan exceptions; batches started on plan (last 12 months); materials to order this week.
+- **Targets** are set from the plant's capability [mock].
+- **Exceptions:** materials to order, capacity overloads, stock below safety stock, overdue orders, and a tracking signal outside ±4.
 
 </Details>
 
 ---
 
-<small>
-Mock company, customers, suppliers and demand (all fictional). Commodity prices behind
-costs and revenue are cited: IMF Primary Commodity Prices and US BLS Producer Price
-Indices, via FRED (Federal Reserve Bank of St. Louis). Source and method:
-github.com/ariel-salvador/supply-chain-planning.
-</small>
+<small>Mock company and demand. Commodity prices: IMF and US BLS via FRED.</small>

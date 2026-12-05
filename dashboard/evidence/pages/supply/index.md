@@ -60,25 +60,25 @@ where (select max(utilization) from pps.plan_scenarios where scenario = '+ weigh
 order by week
 ```
 
-**Can we make what's planned over the next 12 months, and where is the constraint?**
+**Can we make the plan, and where is the constraint?**
 
-<div><small>Forward plan re-run from the ERP: stock on hand, open orders and the FY2027 demand plan · each tile opens its detail</small></div>
+<div><small>Forward plan from current ERP stock, orders and the 2027 demand plan</small></div>
 
 <BigValue data={tiles} value=load_13w title="Fermenter load, next 13 weeks" fmt=pct0 link="/supply/master-schedule" />
-<BigValue data={tiles} value=peak_month_util title="Peak month, FY2027" fmt=pct0 comparison=peak_month comparisonTitle="" link="/supply/scenarios" />
+<BigValue data={tiles} value=peak_month_util title="Peak month, 2027" fmt=pct0 comparison=peak_month comparisonTitle="" link="/supply/scenarios" />
 <BigValue data={tiles} value=min_stock_t title="Lowest projected stock (t)" fmt=num1 comparison=min_stock_vs_ss comparisonTitle="t above safety stock" comparisonFmt=num1 link="/supply/master-schedule" />
 <BigValue data={tiles} value=open_actions title="Planner actions" fmt=num0 link="/supply/master-schedule" />
 
 ## Demand, production and capacity
 
-<small>Predictive · S&OP by month: the production plan chases the demand plan within fermenter capacity</small>
+<small>Predictive · monthly S&OP plan</small>
 
 <LineChart data={sop} x=month y={['demand', 'production', 'capacity']} yFmt=num0 yAxisTitle="tonnes of powder"
     colorPalette={['#e8590c', '#236aa4', '#9aa5b1']} title="Demand plan vs production plan vs capacity" />
 
 ## Fermenter load vs capacity
 
-<small>Predictive · rough-cut capacity, next 26 weeks: the fermenters are the plant's constraint</small>
+<small>Predictive · next 26 weeks · fermenters are the constraint</small>
 
 <BarChart data={load} x=week y=load_h series=status sort=false yAxisTitle="fermenter hours"
     colorPalette={['#c92a2a', '#236aa4']} title="Weekly fermenter hours needed">
@@ -87,7 +87,7 @@ order by week
 
 ## Projected finished stock
 
-<small>Predictive · projected available balance against safety stock · frozen and slushy zones are inside the time fences</small>
+<small>Predictive · projected stock vs safety stock</small>
 
 <LineChart data={stock} x=week y=projected_stock yFmt=num0 yAxisTitle="tonnes" colorPalette={['#236aa4']}
     title="Projected powder stock vs safety stock">
@@ -98,7 +98,7 @@ order by week
 
 ## What should the planner do?
 
-<small>Prescriptive · exceptions from the plan and the scenarios, with a suggested action</small>
+<small>Prescriptive · plan exceptions and suggested actions</small>
 
 <DataTable data={actions} rows=10>
     <Column id=week title="Week" fmt="d mmm yyyy" />
@@ -107,21 +107,15 @@ order by week
     <Column id=action title="Suggested action" />
 </DataTable>
 
-<LinkButton url='/supply/master-schedule'>Master schedule: week by week, available-to-promise</LinkButton>
-<LinkButton url='/supply/scenarios'>Scenarios: pipeline and a fourth fermenter</LinkButton>
+<LinkButton url='/supply/master-schedule'>Master schedule</LinkButton>
+<LinkButton url='/supply/scenarios'>Scenarios</LinkButton>
 
 <Details title="Definitions">
 
-- **Forward plan:** the engine re-run from the ERP position at the end of the actuals:
-  stock on hand, open customer and purchase orders, fermented broth waiting for downstream
-  (a firm powder receipt in week 1), and the ERP demand plan through December 2027.
-- **S&OP (chase):** monthly production follows demand while keeping half a month of
-  cover, capped by fermenter capacity (3 × 300 m³, 144 h per batch, 96% uptime).
-- **Rough-cut capacity:** fermenter hours needed per week for the planned batches vs
-  hours available. Batches move earlier to smooth peaks; the current week can't move.
-- **Time fences:** frozen = inside the demand time fence (customer orders only, no
-  changes); slushy = inside the planning time fence (changes need a planner's approval).
-- **Projected stock:** on hand + firm + planned supply − projected demand: booked orders
-  only inside the demand time fence, then the greater of forecast and orders.
+- **Forward plan:** re-run from current ERP stock, open orders and the demand plan through 2027.
+- **S&OP (chase):** production follows demand plus half a month of cover, up to capacity (3 × 300 m³ fermenters).
+- **Rough-cut capacity:** fermenter hours needed vs available each week.
+- **Time fences:** frozen = no changes; slushy = changes need planner approval.
+- **Projected stock:** on hand + supply − demand (orders only inside the frozen zone, then the greater of forecast and orders).
 
 </Details>

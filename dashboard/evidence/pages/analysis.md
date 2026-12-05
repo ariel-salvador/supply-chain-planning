@@ -3,28 +3,28 @@ sidebar_position: 99
 title: Analysis notes
 ---
 
-<small>Key takeaways as of November 2026. The pages update with the data; these notes don't.</small>
+<small>Takeaways as of November 2026.</small>
 
 ## S&OP summary
-- Service runs near its 95% target over the last 12 months, but margin sits below 30%: bulk bags sell 5% under bags and key accounts get discounts.
-- Fermenters ran at about 61% of capacity in the last 12 months: room to grow.
+- Service is near its 95% target; margin is under 30% because of bulk and key-account discounts.
+- Fermenters ran at 61% of capacity: room to grow.
 
 ## Demand planning
-- The plan is about 86% accurate with almost no bias; the distributor, which orders monthly, is the least accurate account.
-- The CRM won the beverage launch about eight weeks before the orders arrived. Adding won deals to the forecast would have caught it.
+- The plan is 86% accurate with almost no bias; the distributor is the hardest account to forecast.
+- The CRM showed the beverage launch eight weeks before the orders came.
 
 ## Supply planning
-- The FY2027 plan fits three fermenters (peak 81%), but the weighted pipeline takes late 2027 to about 97%.
-- Near term: one week over fermenter capacity and stock below safety stock; the planner adds a shift or moves dates.
+- The 2027 plan fits three fermenters (peak 81%); the weighted pipeline pushes it to 97%.
+- One week runs over capacity in the near term: add a shift or move a batch.
 
 ## Production planning
-- About 94% of batches started on plan, just under the 95% target; fermenter repairs and late materials caused most slips.
-- Lost output cost about $204k in the last 12 months; foaming is the largest cause.
+- 94% of batches started on plan, just under target; repairs and late materials caused most slips.
+- Lost output cost $204k in the last 12 months, mostly from foaming.
 
-## Materials planning & suppliers
-- Glucose is about 80% of material spend; split out, nearly all price variance is the corn market, and buying added only about $4k (one emergency order).
-- Three consumables need ordering now (filter cloths and membranes); the weekly chemicals and the next glucose tanker go next week.
+## Materials & suppliers
+- Glucose is 80% of material spend; nearly all price variance is the corn market.
+- Three consumables need ordering now.
 
 ## Inventory & working capital
-- Adding the bulk-bag SKU took about 30% more safety stock to hold service: the cost of splitting stock (risk pooling).
-- Cash-to-cash is 25 days, inside its 30-day target; days of inventory run two over target.
+- The bulk-bag SKU needed 30% more safety stock to hold service.
+- Cash-to-cash is 25 days, inside its 30-day target.

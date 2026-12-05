@@ -22,25 +22,25 @@ select date_start, hours, case when issue <> '' then 'Issue' else 'Normal' end a
 from ${ferm}
 ```
 
-<small>Detail behind Production planning: every fermentation batch from the ERP's manufacturing orders.</small>
+<small>Every fermentation batch.</small>
 
 ## How much does each batch yield?
 
-<small>Descriptive · batches by yield, % of the standard batch · the left tail is the short batches (a process upset); above 100% the batch beat its standard</small>
+<small>Descriptive · yield as % of the standard batch</small>
 
 <Histogram data={yield_hist} x=batch_yield xFmt=pct0 xAxisTitle="yield, share of the standard batch" colorPalette={['#236aa4']}
     title="Batches by yield" />
 
 ## How long does fermentation take?
 
-<small>Descriptive · hours from start to harvest, each batch</small>
+<small>Descriptive · hours from start to harvest</small>
 
 <ScatterPlot data={cycle} x=date_start y=hours series=outcome colorPalette={['#236aa4', '#c92a2a']}
     yAxisTitle="hours" title="Fermentation time by batch" />
 
 ## How was the powder packed?
 
-<small>Descriptive · each batch is packed at the end of the dryer line: whole 1,000 kg bulk bags for what bulk customers need, the rest in 25 kg bags</small>
+<small>Descriptive · tonnes packed by SKU</small>
 
 <BarChart data={packing} x=month y=packed_t series=pack type=stacked yFmt=num0 yAxisTitle="tonnes"
     colorPalette={['#236aa4', '#e8590c']} title="Powder packed by SKU, monthly" />

@@ -47,9 +47,9 @@ from ${ferm} where issue <> '' group by 1 order by lost_t desc
 select late_reason as reason, count(*) as batches from ${ferm} where late_reason <> '' group by 1 order by 2 desc
 ```
 
-**Are we executing the schedule, and what goes wrong on the floor?**
+**Are we hitting the schedule, and what goes wrong?**
 
-<div><small>Fermentation, last 12 months · from the manufacturing orders in the ERP · each tile opens the batch log</small></div>
+<div><small>Fermentation, last 12 months</small></div>
 
 <BigValue data={tiles} value=attainment title="Schedule attainment" fmt=pct1 comparison=attainment_gap comparisonTitle="vs 95% target" comparisonFmt=pct1 link="/production/batch-log" />
 <BigValue data={tiles} value=yield_pct title="Yield vs standard batch" fmt=pct1 link="/production/batch-log" />
@@ -58,7 +58,7 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 
 ## Fermenter use
 
-<small>Descriptive · batches started vs capacity by month · capacity drops in August for the plant shutdown, and in March 2025 when a fermenter was down after the contamination</small>
+<small>Descriptive · monthly · capacity dips for the August shutdown and a March 2025 contamination</small>
 
 <Chart data={trend} x=month yAxisTitle="batches" title="Batches started vs fermenter capacity">
     <Bar y=batches_started name="Batches started" fillColor='#236aa4' />
@@ -67,7 +67,7 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 
 ## Schedule attainment
 
-<small>Descriptive · share of planned fermentation starts that began in their planned week, by quarter</small>
+<small>Descriptive · batches started in their planned week, by quarter</small>
 
 <BarChart data={attain_q} x=quarter y=attainment yFmt=pct0 yMin=0.8 yMax=1 sort=false colorPalette={['#236aa4']}
     title="Batches started on plan">
@@ -76,28 +76,24 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 
 ## What goes wrong on the floor?
 
-<small>Diagnostic · output lost against the standard batch, by cause (all years) · contamination scraps a whole batch</small>
+<small>Diagnostic · output lost by cause, all years</small>
 
 <BarChart data={losses} x=cause y=lost_t swapXY=true sort=false yFmt=num0 yAxisTitle="tonnes of broth lost"
     colorPalette={['#c92a2a']} title="Lost output by cause" />
 
-<small>Diagnostic · why planned starts slipped a week (all years)</small>
+<small>Diagnostic · late starts by reason, all years</small>
 
 <BarChart data={late} x=reason y=batches swapXY=true sort=false colorPalette={['#e8590c']}
     title="Late starts by reason" />
 
-<LinkButton url='/production/batch-log'>Batch log: every batch, yields and cycle times</LinkButton>
+<LinkButton url='/production/batch-log'>Batch log</LinkButton>
 
 <Details title="Definitions">
 
-- **Schedule attainment:** fermentation batches started in the week the plan scheduled
-  them ÷ batches planned. Target 95% [mock; practitioner bar from the KPI research].
-- **Yield vs standard:** broth produced ÷ the BOM's standard batch (12,000 kg of rBLG),
-  all batches including the contaminated one.
-- **Output lost:** standard − actual output, valued at the year's standard cost of broth.
-  Inputs are used in full whatever a batch yields, so lost output is a cost.
-- **Utilisation:** batches started ÷ batches the fermenters could run (3 × 300 m³, 144 h
-  per batch, 96% uptime; 0 in the shutdown week).
-- All batch outcomes, causes and the yearly shutdown are [mock] (ADR 0025).
+- **Schedule attainment:** batches started in their planned week ÷ batches planned. Target 95% [mock].
+- **Yield:** output ÷ standard batch (12,000 kg).
+- **Output lost:** standard − actual output, at standard cost.
+- **Utilisation:** batches started ÷ fermenter capacity.
+- Batch outcomes and causes are [mock].
 
 </Details>

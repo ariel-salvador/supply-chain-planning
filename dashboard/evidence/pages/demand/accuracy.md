@@ -66,7 +66,7 @@ group by 1 order by tonnes desc
 select month, pack, ordered_kg / 1000 as orders_t from pps.demand_sku_monthly order by month, pack
 ```
 
-<small>Detail behind the Demand planning tiles. All on the yearly plan held in the ERP.</small>
+<small>Detail behind the Demand planning tiles.</small>
 
 ## Accuracy over time
 
@@ -79,7 +79,7 @@ select month, pack, ordered_kg / 1000 as orders_t from pps.demand_sku_monthly or
 
 ## Tracking signal
 
-<small>Diagnostic · rolling 12 months; outside ±4 the error is one-sided: re-fit the forecast</small>
+<small>Diagnostic · rolling 12 months · outside ±4, re-fit the forecast</small>
 
 <LineChart data={tsig} x=month y=tracking_signal yFmt=num1 colorPalette={['#236aa4']} yMin=-5 yMax=5
     title="Tracking signal">
@@ -89,7 +89,7 @@ select month, pack, ordered_kg / 1000 as orders_t from pps.demand_sku_monthly or
 
 ## Forecast value added
 
-<small>Diagnostic · yearly accuracy of the plan against two naive forecasts</small>
+<small>Diagnostic · plan accuracy vs two naive forecasts</small>
 
 <BarChart data={fva_year} x=year y={['our_plan', 'same_month_last_year', 'last_month']} type=grouped sort=false
     yFmt=pct0 yMin=0.6 colorPalette={['#236aa4', '#9ec5e3', '#c9d6e3']} title="Plan vs naive forecasts" />
@@ -109,7 +109,7 @@ select month, pack, ordered_kg / 1000 as orders_t from pps.demand_sku_monthly or
 
 ## By SKU
 
-<small>Descriptive · orders by pack each month, and the last 12 months' accuracy by SKU · SKU-level accuracy runs a little below the total's</small>
+<small>Descriptive · orders by SKU and last 12 months' accuracy</small>
 
 <BarChart data={sku_monthly} x=month y=orders_t series=pack type=stacked yFmt=num0 yAxisTitle="tonnes"
     colorPalette={['#236aa4', '#e8590c']} title="Orders by SKU" />
