@@ -32,6 +32,19 @@ process parameters are cited, and demand is mock. This repo will be **public**.
    or change repo visibility without asking.** Run `/pre-push-check` before any push.
 6. Run **`/log-session`** at the end of every work block and before any long task.
 
+## Writing style (dashboard, README, docs for readers)
+
+- **Short, plain, human.** Readers skim. Say what matters and stop. Drop tool versions,
+  how-it-was-built asides, hedges and repeated explanations ("Odoo", not "Odoo 19
+  Community"; "four years of transactions", not "nearly four years of transactions
+  written by script").
+- **Headers are industry-standard names, not questions**, in Title Case: "Schedule
+  Attainment", "Yield Loss by Cause", "Bill of Materials (per Batch)", "Accounts
+  Receivable Aging". Use the standard supply chain term from the research.
+- **Captions are a few words** ("Diagnostic · last 3 months"); definitions are one line;
+  notes are one or two bullets per section, each a finding with its number.
+- Four KPI tiles per row. No cute phrasing.
+
 ## Layout
 
 ```
