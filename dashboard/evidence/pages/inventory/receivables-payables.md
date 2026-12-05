@@ -27,19 +27,19 @@ select month, dio, dso, dpo, cash_to_cash from pps.sop_monthly order by month
 select (select sum(open_usd) from ${ar}) as ar_usd, (select sum(open_usd) from ${ap}) as ap_usd
 ```
 
-<small>Detail behind Inventory & working capital: open items in the ERP at the end of the history. Customers pay on 30-day terms; suppliers are paid on theirs.</small>
+<small>Open items today. Customers pay on 30-day terms.</small>
 
 <BigValue data={totals} value=ar_usd title="Open receivables" fmt=usd0k />
 <BigValue data={totals} value=ap_usd title="Open payables" fmt=usd0k />
 
-## Where do the cash-to-cash days come from?
+## Cash-to-Cash Components: DIO, DSO, DPO
 
-<small>Diagnostic · days of inventory + receivables − payables, trailing three months, monthly</small>
+<small>Diagnostic · monthly, last 3 months rolling</small>
 
 <LineChart data={days} x=month y={['dio', 'dso', 'dpo']} yFmt=num0 yAxisTitle="days"
     colorPalette={['#45a1bf', '#236aa4', '#e8590c']} title="Inventory, receivable and payable days" />
 
-## Are customers paying on time?
+## Accounts Receivable Aging
 
 <small>Diagnostic · open invoices by days past due</small>
 
@@ -54,9 +54,9 @@ select (select sum(open_usd) from ${ar}) as ar_usd, (select sum(open_usd) from $
     <Column id=days_past_due title="Days past due" contentType=colorscale />
 </DataTable>
 
-## Are we paying suppliers on time?
+## Accounts Payable Aging
 
-<small>Diagnostic · open supplier and utility bills by days past due</small>
+<small>Diagnostic · open bills by days past due</small>
 
 <BarChart data={ap_buckets} x=bucket y=open_usd yFmt=usd0k sort=false colorPalette={['#e8590c']} title="Payables by age" />
 

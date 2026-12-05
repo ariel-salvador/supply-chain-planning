@@ -33,11 +33,11 @@ select week, on_hand, kanban_min, kanban_max
 from ${weekly} where product_code = '${inputs.material.value}' order by week
 ```
 
-<small>Detail behind Materials planning: every purchase-order line since January 2023, from the ERP. Utilities are billed monthly and not scored.</small>
+<small>Every PO line since 2023 (utilities not scored).</small>
 
-## Scorecard
+## Supplier Scorecard
 
-<small>Diagnostic · preferred partners win the business by default; approved suppliers are the backups</small>
+<small>Diagnostic · preferred suppliers and their backups</small>
 
 <DataTable data={by_supplier} rows=10>
     <Column id=supplier title="Supplier" />
@@ -50,9 +50,9 @@ from ${weekly} where product_code = '${inputs.material.value}' order by week
     <Column id=ppv_usd title="Price variance" fmt=usd0k />
 </DataTable>
 
-## Would the kanban levels have fit the past?
+## On-Hand vs Kanban Levels
 
-<small>Diagnostic · stock history against the reorder levels set in November 2026 (they postdate the history)</small>
+<small>Diagnostic · stock history vs current reorder levels</small>
 
 <Dropdown name=material data={materials} value=product_code defaultValue="NH3" title="Material" />
 

@@ -46,11 +46,11 @@ order by em.date_order
 select sum(premium_usd) as premium_usd, sum(qty_received) as kg, sum(ppv_usd) as ppv_usd from ${outage}
 ```
 
-<small>Detail behind Materials planning: purchase price variance = (price paid − standard cost) × quantity received. Standards are set each January from December's market prices, so variance shows how markets moved during the year.</small>
+<small>Standards are set each January, so variance shows how prices moved during the year.</small>
 
-## Market or buying?
+## Market vs Buying Variance
 
-<div><small>Diagnostic · price variance split into the market's move (market price at purchase vs the January standard) and buying's choices (price paid vs the market price at the time)</small></div>
+<div><small>Diagnostic · market move vs buying decisions</small></div>
 
 <BigValue data={split_tiles} value=total_usd title="Total price variance" fmt=usd0k />
 <BigValue data={split_tiles} value=market_usd title="Market variance" fmt=usd0k />
@@ -59,17 +59,17 @@ select sum(premium_usd) as premium_usd, sum(qty_received) as kg, sum(ppv_usd) as
 <BarChart data={split} x=year y={['market', 'buying']} type=stacked sort=false yFmt=usd0k
     colorPalette={['#236aa4', '#e8590c']} title="Price variance by year: market vs buying" />
 
-## Which materials drive the variance?
+## PPV by Material
 
-<small>Diagnostic · by year · glucose follows the corn index; nitrogen chemicals the fertilizer producer price index</small>
+<small>Diagnostic · glucose tracks corn; nitrogen chemicals track fertilizer prices</small>
 
 <BarChart data={by_material} x=year y=ppv_usd series=material type=stacked sort=false yFmt=usd0k
     colorPalette={['#236aa4', '#e8590c', '#45a1bf', '#8dacbf', '#9aa5b1', '#c9d6e3']}
     title="Price variance by material group and year" />
 
-## What did the August 2025 glucose outage cost?
+## Supply Disruption Cost: August 2025 Glucose Outage
 
-<small>Diagnostic · the backup's price against what the preferred mill was charging at the time</small>
+<small>Diagnostic · backup supplier's price vs the preferred mill's</small>
 
 <BigValue data={outage_total} value=premium_usd title="Premium paid to the backup" fmt=usd0k />
 <BigValue data={outage_total} value=ppv_usd title="Variance vs standard" fmt=usd0k />
@@ -85,17 +85,13 @@ select sum(premium_usd) as premium_usd, sum(qty_received) as kg, sum(ppv_usd) as
     <Column id=premium_usd title="Premium" fmt=usd0 />
 </DataTable>
 
-<small>Against the yearly standard the emergency buys even look favorable, because corn had fallen below the January standard; the premium over the mill's price is the real cost.</small>
+<small>Against standard these buys look favorable because corn had fallen; the premium is the real cost.</small>
 
 <Details title="Definitions">
 
-- **Price variance** = (price paid − standard cost) × quantity received; standards are set
-  each January from December's prices. Above zero = paid more than planned.
-- **Market variance** = (market price − standard) × quantity: the market moved since the
-  standard was set. **Buying variance** = (price paid − market price) × quantity: backup or
-  emergency suppliers and deviations from the market price. They add up to the total.
-- **Market price** = the preferred supplier's price for that material in the order month (or
-  its latest earlier month). Its negotiated premium or discount against the commodity index
-  counts as market, not buying.
+- **Price variance** = (price paid − standard) × quantity. Above zero = paid more.
+- **Market variance** = (market price − standard) × quantity.
+- **Buying variance** = (price paid − market price) × quantity. The two add up to the total.
+- **Market price** = the preferred supplier's price that month.
 
 </Details>

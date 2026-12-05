@@ -48,18 +48,16 @@ select
     (select sum(ppv_usd) from ${lines}) as ppv_usd
 ```
 
-**Will we have the materials we need, and are suppliers delivering?**
-
-<div><small>Buyer's view of the forward plan from the ERP: stock, open purchase orders and planned use, against each material's kanban reorder level · supplier figures last 12 months</small></div>
+<div><small>Forward plan vs reorder levels · supplier figures last 12 months</small></div>
 
 <BigValue data={tiles} value=covered_share title="Covered by open orders, 4 weeks" fmt=pct0 />
 <BigValue data={tiles} value=order_now title="Orders to place this week" fmt=num0 />
 <BigValue data={tiles} value=supplier_otif title="Supplier on time in full" fmt=pct1 link="/materials/suppliers" />
 <BigValue data={tiles} value=ppv_usd title="Price variance vs standard" fmt=usd0k link="/materials/price-variance" />
 
-## What should the buyer order?
+## Purchase Recommendations
 
-<small>Prescriptive · every purchased material, most urgent first: order by the earlier of reaching the reorder level and the supplier's lead time before stock runs out; order up to the kanban max</small>
+<small>Prescriptive · most urgent first</small>
 
 <DataTable data={actions} rows=16>
     <Column id=material title="Material" />
@@ -72,43 +70,36 @@ select
     <Column id=first_shortage title="Runs out (no order)" fmt="d mmm yy" />
 </DataTable>
 
-## How long until each material runs out?
+## Weeks of Supply vs Lead Time
 
-<small>Predictive · weeks of cover from stock and open orders only, against the supplier's lead time (26 = beyond the plan horizon) · where cover is barely longer than the lead time, the order can't wait</small>
+<small>Predictive · weeks of cover vs supplier lead time (26 = beyond the horizon)</small>
 
 <BarChart data={cover} x=material y={['weeks_until_empty', 'lead_time_weeks']} type=grouped swapXY=true sort=false
     colorPalette={['#236aa4', '#e8590c']} yAxisTitle="weeks" title="Weeks of cover vs supplier lead time" />
 
-## Are suppliers delivering?
+## Supplier On Time In Full (OTIF)
 
-<small>Diagnostic · share of purchase-order lines delivered on time and in full, last 12 months</small>
+<small>Diagnostic · PO lines on time in full, last 12 months</small>
 
 <BarChart data={by_supplier} x=supplier y=otif swapXY=true sort=false yFmt=pct0 yMax=1
     colorPalette={['#236aa4']} title="Supplier on time in full" />
 
-## Are we paying more or less than planned?
+## Purchase Price Variance (PPV)
 
-<small>Diagnostic · purchase price variance against the yearly standard, by quarter (above zero = paid more)</small>
+<small>Diagnostic · vs standard cost, by quarter (above zero = paid more)</small>
 
 <BarChart data={ppv_quarter} x=quarter y=ppv_usd series=material_group type=stacked yFmt=usd0k
     colorPalette={['#236aa4', '#e8590c', '#8dacbf']} title="Purchase price variance by quarter" />
 
-<LinkButton url='/materials/suppliers'>Supplier scorecard and reorder-level history</LinkButton>
-<LinkButton url='/materials/price-variance'>Price variance by material and the 2025 outage</LinkButton>
+<LinkButton url='/materials/suppliers'>Supplier scorecard</LinkButton>
+<LinkButton url='/materials/price-variance'>Price variance</LinkButton>
 
 <Details title="Definitions">
 
-- **Kanban levels:** each purchased material reorders at its **min** (usage over the
-  supplier's lead time plus safety stock at a 95% service level) up to its **max** (min +
-  one order lot); both are reorder rules in the ERP (ADR 0019).
-- **Order by:** the earlier of the week stock reaches the min and the supplier's lead time
-  before stock would run out; usage comes in whole batches, so stock can go from above the
-  min to empty in one week. **Expedite:** runs out before a normal order could arrive.
-- **Covered by open orders:** share of materials that don't run out in the next four weeks
-  with only the purchase orders already open (most chemicals are bought weekly, so they
-  rely on next week's order). **Supplier on time in full:** lines received by the promised
-  week, at the ordered quantity.
-- **Price variance:** (price paid − standard cost) × quantity received; standards are set
-  each January.
+- **Kanban levels:** reorder at **min** (lead-time usage + safety stock at 95% service), order up to **max** (min + one lot).
+- **Expedite:** runs out before a normal order could arrive.
+- **Covered by open orders:** materials that last four weeks on open POs alone.
+- **Supplier on time in full:** lines received by the promised week, in full.
+- **Price variance:** (price paid − standard) × quantity; standards set each January.
 
 </Details>

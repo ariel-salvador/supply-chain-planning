@@ -20,25 +20,25 @@ select week, case when sku = 'BLG-PWD' then '25 kg bag' else 'Bulk bag' end as p
 from pps.plan_mps_sku order by week, pack
 ```
 
-<small>Detail behind Supply planning: the master production schedule for powder, 26 weeks, re-planned from the ERP.</small>
+<small>Master production schedule, next 26 weeks.</small>
 
-## Available to promise
+## Available to Promise (ATP)
 
-<small>Predictive · what sales can still promise each week on top of booked orders (tonnes)</small>
+<small>Predictive · what sales can still promise each week</small>
 
 <BarChart data={atp} x=week y={['booked_orders', 'available_to_promise']} type=stacked sort=false yFmt=num1
     colorPalette={['#9aa5b1', '#236aa4']} yAxisTitle="tonnes" title="Booked orders and available to promise" />
 
-## Available to promise by SKU
+## ATP by SKU
 
-<small>Predictive · the family schedule split into SKUs by mix (planning bill): what sales can promise in each pack · a week at zero means new orders for that pack wait for the next run</small>
+<small>Predictive · schedule split by SKU mix · zero means new orders wait for the next run</small>
 
 <BarChart data={atp_sku} x=week y=atp_t series=pack type=grouped sort=false yFmt=num1 yAxisTitle="tonnes"
     colorPalette={['#236aa4', '#e8590c']} title="Available to promise, 25 kg bag vs bulk bag" />
 
-## The schedule, week by week
+## Master Production Schedule (MPS)
 
-<small>Descriptive · tonnes of powder · frozen = inside the demand time fence, slushy = inside the planning time fence</small>
+<small>Descriptive · tonnes of powder</small>
 
 <DataTable data={mps} rows=26>
     <Column id=week title="Week" fmt="d mmm yy" />
@@ -54,12 +54,8 @@ from pps.plan_mps_sku order by week, pack
 
 <Details title="How to read it">
 
-- **Demand used:** inside the frozen zone (demand time fence), booked orders only; after
-  it, the greater of forecast and booked orders.
-- **Firm supply:** fermented broth already made, finishing downstream this week, and
-  any open manufacturing orders. **Planned supply:** what the plan schedules after the
-  planning time fence; inside it the planner firms orders by hand.
-- **ATP (available to promise):** supply not yet committed to booked orders, counted
-  forward until the next supply arrives.
+- **Demand used:** orders only in the frozen zone, then the greater of forecast and orders.
+- **Firm supply:** open manufacturing orders. **Planned supply:** scheduled by the plan.
+- **ATP:** supply not yet committed to orders, until the next supply arrives.
 
 </Details>

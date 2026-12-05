@@ -21,8 +21,9 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
    signal, forecast value added vs two naive forecasts, accuracy by customer (XYZ), the
    launch against the CRM deal dates, FY2027 plan + weighted pipeline. Later: error by lag
    (needs monthly re-forecast versions), a forecast fan chart.
-5. [ ] **Google Sheets companion** (forecast-error, safety stock / reorder point, MRP table,
-   PPV tabs); the user will set up the sheet.
+5. [ ] **Google Sheets companion** (built 2026-12-03, private in the user's Drive; builder
+   `scripts/build_sheets_companion.py`). Link stays out of the repo and dashboard until the
+   user says it's ready. Later edits need the Google Sheets connector on.
 6. [x] ~~**Remaining dashboard sections**~~ (all six on the section template, 2026-12-01) (layout: three levels, KPI catalog): Supply ✅
    (2026-11-30, ADR 0024); Production ✅ (2026-12-01, ADR 0025); Materials and Inventory ✅
    (2026-12-01); Home tiles linked ✅ (2026-12-01).
@@ -49,6 +50,10 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
     distributor; domestic vs export). Unlocks SKU-level accuracy, ABC×XYZ by SKU, and a
     "declining core vs growing niche" demand-trend view. Promotions don't apply to a B2B
     ingredient; the equivalent is customer launch events, already shown as lift vs plan.
+12. [ ] **Automated checks (GitHub Actions)** (raised 2026-12-03; the user will circle back):
+    run `pytest` and `scripts/pre_push_check.py` on every pull request so the guardrails run
+    on GitHub, not only locally. Open: how the deny-list scan runs in CI without committing
+    the list (a repository secret, or skip that step in CI).
 
 ## P1
 - [x] ~~Bioreactor working volume~~: 80 % final / 50 % initial (Humbird 2011). Batch = 12,000 kg rBLG.
