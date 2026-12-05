@@ -1,0 +1,1 @@
+[{"name":"week","evidenceType":"date","typeFidelity":"precise"},{"name":"plan_kg","evidenceType":"number","typeFidelity":"precise"},{"name":"ordered_kg","evidenceType":"number","typeFidelity":"precise"},{"name":"deal_opened","evidenceType":"date","typeFidelity":"precise"},{"name":"deal_won","evidenceType":"date","typeFidelity":"precise"}]

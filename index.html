@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="/supply-chain-planning/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="/supply-chain-planning/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/supply-chain-planning/apple-touch-icon.png" />
+		<link rel="manifest" href="/supply-chain-planning/manifest.webmanifest" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script>
+			try {
+				/** @type {'light' | 'dark' | 'system'} */
+				const savedTheme = localStorage.getItem('evidence-theme') ?? 'system';
+				const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+				const theme = savedTheme === 'system' ? (prefersDark ? 'dark' : 'light') : savedTheme;
+				document.documentElement.setAttribute('data-theme', theme);
+			} catch (e) {}
+		</script>
+		
+		<link href="/supply-chain-planning/_app/immutable/assets/0.CxtZmWHu.css" rel="stylesheet">
+		<link href="/supply-chain-planning/_app/immutable/assets/VennDiagram.BCpuTJYF.css" rel="stylesheet">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/entry/start.yHn7rhK3.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/entry.Bj-qqeuu.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/scheduler.Dnia0ceK.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/entry/app.BmnlbuTU.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/preload-helper.Dl3SYHUk.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/index.B39gTGF3.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/nodes/0.CjLfFp5c.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/index.rV6zwFgL.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/inferColumnTypes.BXZ_4mad.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/profile.BW8tN6E9.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/setTrackProxy.Cyfckp0w.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/VennDiagram.svelte_svelte_type_style_lang.BwI1jNnN.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/stores.UfGwp2Th.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/index.BJiqcTli.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/scroll.DxD8cYkt.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/button.DPrEJNEO.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/AccordionItem.DaNOFwU5.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/checkRequiredProps.o_C_V3S5.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/nodes/4.DymiSCMA.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/QueryViewer.CZVufiey.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/BigValue.dan1RG7H.js"><title>End-to-end supply chain planning</title><!-- HEAD_svelte-2igo1p_START --> <meta property="og:title" content="End-to-end supply chain planning"> <meta name="twitter:title" content="End-to-end supply chain planning"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@evidence_dev"> <!-- HEAD_svelte-2igo1p_END -->
+	</head>
+	<body>
+		<script>
+			
+		</script>
+		<div>
+			<!-- SvelteKit Hydrated Content -->
+			   <div class="z-[1] fixed right-0 bottom-0 mx-10 my-6 w-80"></div> <div data-sveltekit-preload-data="hover" class="antialiased"> <header class="fixed w-full top-0 z-40 flex h-12 shrink-0 justify-start items-center gap-x-4 border-b border-base-300/50 bg-base-100/90 backdrop-blur print:hidden"><div class=" max-w-7xl mx-auto px-5 sm:px-6 md:px-12 flex flex-1 items-center justify-between" style="max-width:undefinedpx;"><div class="flex gap-x-4 items-center"><button type="button" class="text-base-content hover:bg-base-200 rounded-lg p-1 -ml-1 transition-all duration-500 md:hidden"><span class="sr-only" data-svelte-h="svelte-73kebv">Open sidebar</span> <svg class="w-5 h-5" width="100%" height="100%" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M4 6l16 0"></path><path d="M4 12l16 0"></path><path d="M4 18l16 0"></path></svg></button> <a href="/supply-chain-planning/" class="text-sm font-bold text-base-content hidden md:block"><img src="/supply-chain-planning/_app/immutable/assets/wordmark-black.rfl-FBgf.png" alt="Home" class="h-5 aspect-auto block dark:hidden" href="/supply-chain-planning/"> <img src="/supply-chain-planning/_app/immutable/assets/wordmark-white.C8ZS96Ri.png" alt="Home" class="h-5 aspect-auto hidden dark:block" href="/supply-chain-planning/"></a></div> <div class="flex gap-2 text-sm items-center"> <div class="flex gap-2 items-center">   </div> <div class="relative"> <button type="button" tabindex="0" aria-controls="rghTuRPp0X" aria-expanded="false" data-state="closed" id="3n62WTCTww" data-melt-dropdown-menu-trigger="" data-menu-trigger="" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-base-content-muted disabled:pointer-events-none disabled:opacity-50 hover:text-base-content h-8 rounded-md text-xs px-1 hover:bg-base-200 shadow-base-200" aria-label="Menu" data-button-root=""><svg class="h-6 w-6" width="100%" height="100%" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></button> </div></div></div></header> <div class=" max-w-7xl print:w-[650px] print:md:w-[841px] mx-auto print:md:px-0 print:px-0 px-6 sm:px-8 md:px-12 flex justify-start" style="max-width:undefinedpx;"><div class="print:hidden">  <aside class="w-48 flex-none hidden md:flex"><div class="hidden: md:block fixed w-48 top-20 bottom-8 overflow-y-auto flex-1 text-sm pretty-scrollbar"><div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group inline-block capitalize hover:underline text-base-heading" href="/supply-chain-planning/">Home</a>  <a class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content" href="/supply-chain-planning/sop">S&amp;OP summary  </a> <a class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content" href="/supply-chain-planning/process">Manufacturing process  </a> <a class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content" href="/supply-chain-planning/analysis">Analysis notes  </a></div> <div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group block capitalize hover:underline text-base-heading z-10" href="/supply-chain-planning/demand">Demand planning  </a>  <a href="/supply-chain-planning/demand/accuracy" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Forecast accuracy  </a>  <a href="/supply-chain-planning/demand/pipeline" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Sales pipeline  </a>  </div><div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group block capitalize hover:underline text-base-heading z-10" href="/supply-chain-planning/supply">Supply planning  </a>  <a href="/supply-chain-planning/supply/master-schedule" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Master schedule  </a>  <a href="/supply-chain-planning/supply/scenarios" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Scenarios  </a>  </div><div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group block capitalize hover:underline text-base-heading z-10" href="/supply-chain-planning/production">Production planning  </a>  <a href="/supply-chain-planning/production/batch-log" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Batch log  </a>  </div><div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group block capitalize hover:underline text-base-heading z-10" href="/supply-chain-planning/materials">Materials planning &amp; suppliers  </a>  <a href="/supply-chain-planning/materials/suppliers" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Supplier scorecard  </a>  <a href="/supply-chain-planning/materials/price-variance" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Price variance  </a>  </div><div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group block capitalize hover:underline text-base-heading z-10" href="/supply-chain-planning/inventory">Inventory &amp; working capital  </a>  <a href="/supply-chain-planning/inventory/receivables-payables" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Receivables &amp; payables  </a>  </div></div> <div class="fixed bottom-0 text-xs py-2" data-svelte-h="svelte-fworv4"><a href="https://www.evidence.dev" class="bg-gradient-to-r inline-block antialiased font-medium">Built with Evidence</a></div></aside></div> <main class="md:pl-8 md:pr-8  mt-16 sm:mt-20 flex-grow overflow-x-hidden print:px-0 print:mt-8"><div class="print:hidden"><div class="flex items-start mt-0 whitespace-nowrap overflow-auto"><div class="inline-flex items-center text-sm capitalize gap-1 text-base-content-muted mb-2 sm:mb-4"><a href="/supply-chain-planning/" class="hover:underline">Home </a></div></div></div> <article id="evidence-main-article" class="select-text markdown pb-10">  <h1 class="title">End-to-end supply chain planning</h1>    <div class="over-container svelte-1p12lev"> </div> <div data-svelte-h="svelte-vo3ggx"><small>Portfolio case study · mock company, real commodity prices</small></div> <p class="markdown" data-svelte-h="svelte-9r6k2n">A supply chain planning system for a fictional plant that makes whey protein by
+fermentation. It runs on an ERP, a planning engine I wrote, and this dashboard.</p>   <div class="inline-block font-sans pt-2 pb-3 pl-0 mr-3 items-center align-top" style="
+        min-width: 18%;
+        max-width: none;
+		"><p class="text-sm align-top leading-none">Months of history </p> <div class="relative text-xl font-medium mt-1.5">   <span style="color: ">46 </span> </div> </div>   <div class="inline-block font-sans pt-2 pb-3 pl-0 mr-3 items-center align-top" style="
+        min-width: 18%;
+        max-width: none;
+		"><p class="text-sm align-top leading-none">Revenue, last 12 months </p> <div class="relative text-xl font-medium mt-1.5">   <span style="color: ">$20.4M </span> </div> </div>   <div class="inline-block font-sans pt-2 pb-3 pl-0 mr-3 items-center align-top" style="
+        min-width: 18%;
+        max-width: none;
+		"><p class="text-sm align-top leading-none">Batches produced </p> <div class="relative text-xl font-medium mt-1.5">   <span style="color: ">348 </span> </div> </div>   <div class="inline-block font-sans pt-2 pb-3 pl-0 mr-3 items-center align-top" style="
+        min-width: 18%;
+        max-width: none;
+		"><p class="text-sm align-top leading-none">CRM opportunities </p> <div class="relative text-xl font-medium mt-1.5">   <span style="color: ">247 </span> </div> </div> <h2 class="markdown" id="planning-process" data-svelte-h="svelte-1ac4vu8"><a href="#planning-process">Planning process</a></h2> <table class="markdown" data-svelte-h="svelte-z41aa0"><thead class="markdown"><tr class="markdown"><th class="markdown">Step</th> <th class="markdown">What it covers</th> <th class="markdown">Key metrics</th></tr></thead> <tbody class="markdown"><tr class="markdown"><td class="markdown">1. <a href="/supply-chain-planning/demand" class="markdown">Demand planning</a></td> <td class="markdown">Demand plan, sales pipeline, forecast accuracy</td> <td class="markdown">Forecast accuracy, bias</td></tr> <tr class="markdown"><td class="markdown">2. <a href="/supply-chain-planning/supply" class="markdown">Supply planning</a></td> <td class="markdown">S&amp;OP, master schedule, capacity, scenarios</td> <td class="markdown">Capacity utilization, ATP</td></tr> <tr class="markdown"><td class="markdown">3. <a href="/supply-chain-planning/production" class="markdown">Production planning</a></td> <td class="markdown">Batches, yield, downtime, schedule attainment</td> <td class="markdown">Schedule attainment, yield</td></tr> <tr class="markdown"><td class="markdown">4. <a href="/supply-chain-planning/materials" class="markdown">Materials &amp; suppliers</a></td> <td class="markdown">Reorder points, purchasing, supplier scorecards, price variance</td> <td class="markdown">Supplier OTIF, PPV</td></tr> <tr class="markdown"><td class="markdown">5. <a href="/supply-chain-planning/inventory" class="markdown">Inventory &amp; working capital</a></td> <td class="markdown">Inventory health, receivables, payables, cash-to-cash</td> <td class="markdown">Days of inventory, cash-to-cash</td></tr> <tr class="markdown"><td class="markdown">6. <a href="/supply-chain-planning/sop" class="markdown">S&amp;OP summary</a></td> <td class="markdown">KPIs vs targets and open exceptions</td> <td class="markdown">OTIF, gross margin</td></tr></tbody></table> <p class="markdown" data-svelte-h="svelte-13vvnm8">Process overview: <a href="/supply-chain-planning/process" class="markdown">Manufacturing process</a>.</p> <h2 class="markdown" id="system-architecture" data-svelte-h="svelte-1g5sco2"><a href="#system-architecture">System architecture</a></h2> <ul class="markdown" data-svelte-h="svelte-fyugh8"><li class="markdown"><strong class="markdown">Planning engine (Python):</strong> S&amp;OP, master schedule, MRP, capacity, purchasing and
+sourcing, re-planned from the ERP&#39;s current stock and orders.</li> <li class="markdown"><strong class="markdown">ERP (Odoo):</strong> two SKUs, ten suppliers, five customers and four years of orders,
+production, invoices and payments.</li> <li class="markdown"><strong class="markdown">Real-world disruptions:</strong> yield swings, late starts, a contaminated batch, a supplier
+outage, a surprise customer launch, an annual shutdown.</li> <li class="markdown"><strong class="markdown">Dashboard (Evidence):</strong> six sections, KPIs on top, detail one click below.</li></ul> <h2 class="markdown" id="key-findings" data-svelte-h="svelte-47cekx"><a href="#key-findings">Key findings</a></h2> <ul class="markdown" data-svelte-h="svelte-v8a4a5"><li class="markdown"><strong class="markdown">Demand:</strong> the CRM showed a customer launch eight weeks before the orders came. <a href="/supply-chain-planning/demand" class="markdown">Demand planning</a></li> <li class="markdown"><strong class="markdown">Capacity:</strong> the 2027 plan fits three fermenters; the weighted pipeline pushes the peak to 97%. <a href="/supply-chain-planning/supply/scenarios" class="markdown">Scenarios</a></li> <li class="markdown"><strong class="markdown">Price variance:</strong> nearly all of it is the corn market; buying added $4k. <a href="/supply-chain-planning/materials/price-variance" class="markdown">Price variance</a></li> <li class="markdown"><strong class="markdown">SKU mix:</strong> the bulk-bag SKU needed 30% more safety stock to hold service. <a href="/supply-chain-planning/inventory" class="markdown">Inventory</a></li></ul> <h2 class="markdown" id="data" data-svelte-h="svelte-1ouuc1c"><a href="#data">Data</a></h2> <ul class="markdown" data-svelte-h="svelte-1gk9dip"><li class="markdown"><strong class="markdown">Mock:</strong> the company, customers, suppliers, demand and shop-floor events.</li> <li class="markdown"><strong class="markdown">Real:</strong> commodity prices (FRED, EIA) and process parameters from published studies.</li> <li class="markdown">Every number traces to a cited, estimated or mock source. Commentary: <a href="/supply-chain-planning/analysis" class="markdown">Analysis notes</a>.</li></ul> <small>Data from  <span style="color: ">January 2023 </span> to  <span style="color: ">October 2026 </span>.
+Code and sources: github.com/ariel-salvador/supply-chain-planning.</small></article></main> <div class="print:hidden"><aside class="hidden lg:block w-48"><div class="fixed w-48 top-20 bottom-20 pl-4 px-3 overflow-auto pretty-scrollbar"></div></aside></div></div></div>  
+			<script type="application/json" data-sveltekit-fetched data-url="/supply-chain-planning/api/customFormattingSettings.json/GET.json">{"status":200,"statusText":"","headers":{},"body":"{\"customFormattingSettings\":{\"version\":\"1.0\",\"customFormats\":[]}}"}</script>
+			<script type="application/json" data-sveltekit-fetched data-url="/supply-chain-planning/api///evidencemeta.json">{"status":200,"statusText":"","headers":{},"body":"{\"queries\":[{\"id\":\"facts\",\"compiledQueryString\":\"select\\n    (select count(*) from pps.sop_monthly)                                          as months,\\n    (select min(month) from pps.sop_monthly)                                        as first_month,\\n    (select max(month) from pps.sop_monthly)                                        as last_month,\\n    (select revenue_ttm_usd from pps.kpis)                                          as revenue_ttm,\\n    (select count(*) from pps.production_batches where step = 'Fermentation')       as batches,\\n    (select count(*) from pps.pipeline)                                             as opportunities,\\n    (select count(*) from pps.purchase_lines)                                       as po_lines\",\"inputQueryString\":\"select\\n    (select count(*) from pps.sop_monthly)                                          as months,\\n    (select min(month) from pps.sop_monthly)                                        as first_month,\\n    (select max(month) from pps.sop_monthly)                                        as last_month,\\n    (select revenue_ttm_usd from pps.kpis)                                          as revenue_ttm,\\n    (select count(*) from pps.production_batches where step = 'Fermentation')       as batches,\\n    (select count(*) from pps.pipeline)                                             as opportunities,\\n    (select count(*) from pps.purchase_lines)                                       as po_lines\",\"compiled\":false,\"inline\":true}]}"}</script>
+			<script type="application/json" data-sveltekit-fetched data-url="/supply-chain-planning/api/pagesManifest.json">{"status":200,"statusText":"","headers":{},"body":"{\"label\":\"Home\",\"href\":\"/\",\"children\":{\"analysis\":{\"label\":\"analysis\",\"href\":\"/analysis\",\"children\":{},\"frontMatter\":{\"sidebar_position\":99,\"title\":\"Analysis notes\"},\"isTemplated\":false,\"isPage\":true},\"demand\":{\"label\":\"demand\",\"href\":\"/demand\",\"children\":{\"accuracy\":{\"label\":\"accuracy\",\"href\":\"/demand/accuracy\",\"children\":{},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Forecast accuracy\"},\"isTemplated\":false,\"isPage\":true},\"pipeline\":{\"label\":\"pipeline\",\"href\":\"/demand/pipeline\",\"children\":{},\"frontMatter\":{\"sidebar_position\":2,\"title\":\"Sales pipeline\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Demand planning\"},\"isTemplated\":false,\"isPage\":true},\"inventory\":{\"label\":\"inventory\",\"href\":\"/inventory\",\"children\":{\"receivables-payables\":{\"label\":\"receivables payables\",\"href\":\"/inventory/receivables-payables\",\"children\":{},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Receivables & payables\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"sidebar_position\":5,\"title\":\"Inventory & working capital\"},\"isTemplated\":false,\"isPage\":true},\"materials\":{\"label\":\"materials\",\"href\":\"/materials\",\"children\":{\"price-variance\":{\"label\":\"price variance\",\"href\":\"/materials/price-variance\",\"children\":{},\"frontMatter\":{\"sidebar_position\":2,\"title\":\"Price variance\"},\"isTemplated\":false,\"isPage\":true},\"suppliers\":{\"label\":\"suppliers\",\"href\":\"/materials/suppliers\",\"children\":{},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Supplier scorecard\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"sidebar_position\":4,\"title\":\"Materials planning & suppliers\"},\"isTemplated\":false,\"isPage\":true},\"process\":{\"label\":\"process\",\"href\":\"/process\",\"children\":{},\"frontMatter\":{\"sidebar_position\":90,\"title\":\"Manufacturing process\"},\"isTemplated\":false,\"isPage\":true},\"production\":{\"label\":\"production\",\"href\":\"/production\",\"children\":{\"batch-log\":{\"label\":\"batch log\",\"href\":\"/production/batch-log\",\"children\":{},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Batch log\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"sidebar_position\":3,\"title\":\"Production planning\"},\"isTemplated\":false,\"isPage\":true},\"sop\":{\"label\":\"sop\",\"href\":\"/sop\",\"children\":{},\"frontMatter\":{\"title\":\"S&OP summary\",\"sidebar_position\":0},\"isTemplated\":false,\"isPage\":true},\"supply\":{\"label\":\"supply\",\"href\":\"/supply\",\"children\":{\"master-schedule\":{\"label\":\"master schedule\",\"href\":\"/supply/master-schedule\",\"children\":{},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Master schedule\"},\"isTemplated\":false,\"isPage\":true},\"scenarios\":{\"label\":\"scenarios\",\"href\":\"/supply/scenarios\",\"children\":{},\"frontMatter\":{\"sidebar_position\":2,\"title\":\"Scenarios\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"sidebar_position\":2,\"title\":\"Supply planning\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"title\":\"End-to-end supply chain planning\"},\"isTemplated\":false,\"isPage\":true}"}</script>
+			<script>
+				{
+					__sveltekit_1i9zc2h = {
+						base: "/supply-chain-planning",
+						assets: "/supply-chain-planning"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					const data = [null,null];
+
+					Promise.all([
+						import("/supply-chain-planning/_app/immutable/entry/start.yHn7rhK3.js"),
+						import("/supply-chain-planning/_app/immutable/entry/app.BmnlbuTU.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 4],
+							data,
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		
+
+			<!-- SplashScreen -->
+			<div
+				aria-disabled
+				id="__evidence_project_splash"
+				data-test-id="__evidence_project_splash"
+				style="visibility: hidden"
+			>
+				<svg width="100" height="100" viewBox="-8 -8 588 588" xmlns="http://www.w3.org/2000/svg">
+					<path
+						d="M7.19462e-05 74.3583C109.309 74.3583 195.795 86.2578 286.834 37.825C377.872 -10.6077 466.416 1.29174 573.667 1.29175L573.667 126.549C466.416 126.549 377.373 114.91 286.834 163.082C196.294 211.254 109.309 199.615 6.11417e-05 199.615L7.19462e-05 74.3583Z"
+						class="draw-path"
+					/>
+					<path
+						d="M573.669 499.31C464.36 499.31 377.874 487.411 286.835 535.843C195.797 584.276 107.252 572.377 0.0014801 572.377V447.12C107.252 447.12 196.295 458.758 286.835 410.586C377.375 362.415 464.36 374.053 573.669 374.053V499.31Z"
+						class="draw-path"
+					/>
+					<path
+						d="M452.896 186.499C395.028 187.686 341.581 194.947 286.835 224.074C211.396 264.212 136.995 262.826 52.2355 261.247C35.2696 260.931 17.8887 260.608 0.0014801 260.608V385.865C18.1032 385.865 35.6721 386.204 52.81 386.534C137.212 388.162 211.162 389.589 286.835 349.331C341.838 320.07 395.18 312.831 452.896 311.685V186.499Z"
+						class="draw-path"
+					/>
+				</svg>
+			</div>
+		</div>
+	</body>
+</html>
+
+<style>
+	#__evidence_project_splash {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100vw;
+		height: 100vh;
+		background-color: #ffffff;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		z-index: 9999;
+	}
+
+	[data-theme='dark'] #__evidence_project_splash {
+		background-color: #000000;
+	}
+
+	.draw-path {
+		fill: #000000;
+		animation: blinking-logo 2s;
+		animation-fill-mode: both;
+		animation-iteration-count: infinite;
+		animation-timing-function: ease-in-out;
+	}
+
+	[data-theme='dark'] .draw-path {
+		fill: #ffffff;
+	}
+
+	@keyframes blinking-logo {
+		0% {
+			fill-opacity: 1;
+		}
+		50% {
+			fill-opacity: 0.2;
+		}
+		100% {
+			fill-opacity: 1;
+		}
+	}
+</style>
