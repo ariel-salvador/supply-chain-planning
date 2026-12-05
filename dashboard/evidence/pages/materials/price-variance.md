@@ -48,7 +48,7 @@ select sum(premium_usd) as premium_usd, sum(qty_received) as kg, sum(ppv_usd) as
 
 <small>Standards are set each January, so variance shows how prices moved during the year.</small>
 
-## Market or buying?
+## Market vs Buying Variance
 
 <div><small>Diagnostic · market move vs buying decisions</small></div>
 
@@ -59,7 +59,7 @@ select sum(premium_usd) as premium_usd, sum(qty_received) as kg, sum(ppv_usd) as
 <BarChart data={split} x=year y={['market', 'buying']} type=stacked sort=false yFmt=usd0k
     colorPalette={['#236aa4', '#e8590c']} title="Price variance by year: market vs buying" />
 
-## Which materials drive the variance?
+## PPV by Material
 
 <small>Diagnostic · glucose tracks corn; nitrogen chemicals track fertilizer prices</small>
 
@@ -67,7 +67,7 @@ select sum(premium_usd) as premium_usd, sum(qty_received) as kg, sum(ppv_usd) as
     colorPalette={['#236aa4', '#e8590c', '#45a1bf', '#8dacbf', '#9aa5b1', '#c9d6e3']}
     title="Price variance by material group and year" />
 
-## What did the August 2025 glucose outage cost?
+## Supply Disruption Cost: August 2025 Glucose Outage
 
 <small>Diagnostic · backup supplier's price vs the preferred mill's</small>
 

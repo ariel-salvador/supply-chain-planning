@@ -80,8 +80,6 @@ select month, plan_kg / 1000 as plan,
 from pps.plan_2027
 ```
 
-**How good is the forecast, and what is coming?**
-
 <div><small>Last 12 months · forecast = the annual demand plan</small></div>
 
 <BigValue data={acc_spark} value=accuracy_12m title="Forecast accuracy" fmt=pct1 sparkline=month sparklineType=line
@@ -90,7 +88,7 @@ from pps.plan_2027
 <BigValue data={tiles} value=tracking_signal title="Tracking signal (±4)" fmt=num1 link="/demand/accuracy" />
 <BigValue data={tiles} value=fva_latest title="Value added vs naive forecast, 2026" fmt=pct1 link="/demand/accuracy" />
 
-## Demand trend
+## Demand Trend: Orders vs Forecast
 
 <small>Descriptive · monthly orders vs plan</small>
 
@@ -99,14 +97,14 @@ from pps.plan_2027
     <ReferenceArea xMin='2026-05-01' xMax='2026-06-30' label="Unforecast launch" color=warning/>
 </LineChart>
 
-## Last quarter: forecast vs orders by customer
+## Forecast vs Actual by Customer, Last Quarter
 
 <small>Diagnostic · last 3 months</small>
 
 <BarChart data={last_q} x=customer y={['forecast', 'orders']} type=grouped sort=false yFmt=num0
     yAxisTitle="tonnes" colorPalette={['#e8590c', '#236aa4']} title="Forecast vs orders, tonnes" />
 
-## Event impact: the beverage launch
+## Event Impact: Beverage Launch
 
 <small>Diagnostic · orders vs plan, with the dates the CRM opened and won the deal</small>
 
@@ -115,7 +113,7 @@ from pps.plan_2027
     <ReferenceLine data={launch_marks} x=week label=label color=positive lineType=dashed />
 </LineChart>
 
-## 2027 plan and pipeline
+## 2027 Demand Plan and Sales Pipeline
 
 <small>Predictive · 2027 plan plus open CRM deals</small>
 

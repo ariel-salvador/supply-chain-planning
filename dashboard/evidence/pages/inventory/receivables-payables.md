@@ -32,14 +32,14 @@ select (select sum(open_usd) from ${ar}) as ar_usd, (select sum(open_usd) from $
 <BigValue data={totals} value=ar_usd title="Open receivables" fmt=usd0k />
 <BigValue data={totals} value=ap_usd title="Open payables" fmt=usd0k />
 
-## Where do the cash-to-cash days come from?
+## Cash-to-Cash Components: DIO, DSO, DPO
 
 <small>Diagnostic · monthly, last 3 months rolling</small>
 
 <LineChart data={days} x=month y={['dio', 'dso', 'dpo']} yFmt=num0 yAxisTitle="days"
     colorPalette={['#45a1bf', '#236aa4', '#e8590c']} title="Inventory, receivable and payable days" />
 
-## Are customers paying on time?
+## Accounts Receivable Aging
 
 <small>Diagnostic · open invoices by days past due</small>
 
@@ -54,7 +54,7 @@ select (select sum(open_usd) from ${ar}) as ar_usd, (select sum(open_usd) from $
     <Column id=days_past_due title="Days past due" contentType=colorscale />
 </DataTable>
 
-## Are we paying suppliers on time?
+## Accounts Payable Aging
 
 <small>Diagnostic · open bills by days past due</small>
 

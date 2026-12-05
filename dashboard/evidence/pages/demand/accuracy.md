@@ -68,7 +68,7 @@ select month, pack, ordered_kg / 1000 as orders_t from pps.demand_sku_monthly or
 
 <small>Detail behind the Demand planning tiles.</small>
 
-## Accuracy over time
+## Forecast Accuracy Trend
 
 <small>Descriptive · each month and rolling 12 months</small>
 
@@ -77,7 +77,7 @@ select month, pack, ordered_kg / 1000 as orders_t from pps.demand_sku_monthly or
     <ReferenceLine data={acc.slice(0, 1)} y=target label="Target" color=warning lineType=dashed />
 </LineChart>
 
-## Tracking signal
+## Tracking Signal
 
 <small>Diagnostic · rolling 12 months · outside ±4, re-fit the forecast</small>
 
@@ -87,14 +87,14 @@ select month, pack, ordered_kg / 1000 as orders_t from pps.demand_sku_monthly or
     <ReferenceLine y=-4 label="−4: over-forecasting" color=negative lineType=dashed />
 </LineChart>
 
-## Forecast value added
+## Forecast Value Added (FVA)
 
 <small>Diagnostic · plan accuracy vs two naive forecasts</small>
 
 <BarChart data={fva_year} x=year y={['our_plan', 'same_month_last_year', 'last_month']} type=grouped sort=false
     yFmt=pct0 yMin=0.6 colorPalette={['#236aa4', '#9ec5e3', '#c9d6e3']} title="Plan vs naive forecasts" />
 
-## By customer
+## Accuracy by Customer
 
 <small>Diagnostic · last 12 months · XYZ by order variability</small>
 
@@ -107,7 +107,7 @@ select month, pack, ordered_kg / 1000 as orders_t from pps.demand_sku_monthly or
     <Column id=tonnes fmt=num0 title="Orders (t)" />
 </DataTable>
 
-## By SKU
+## Accuracy by SKU
 
 <small>Descriptive · orders by SKU and last 12 months' accuracy</small>
 

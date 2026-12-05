@@ -47,16 +47,14 @@ from ${ferm} where issue <> '' group by 1 order by lost_t desc
 select late_reason as reason, count(*) as batches from ${ferm} where late_reason <> '' group by 1 order by 2 desc
 ```
 
-**Are we hitting the schedule, and what goes wrong?**
-
 <div><small>Fermentation, last 12 months</small></div>
 
 <BigValue data={tiles} value=attainment title="Schedule attainment" fmt=pct1 comparison=attainment_gap comparisonTitle="vs 95% target" comparisonFmt=pct1 link="/production/batch-log" />
 <BigValue data={tiles} value=yield_pct title="Yield vs standard batch" fmt=pct1 link="/production/batch-log" />
-<BigValue data={tiles} value=lost_usd_k title="Output lost vs standard ($k)" fmt=num0 link="/production/batch-log" />
-<BigValue data={tiles} value=utilization title="Fermenter utilisation" fmt=pct0 link="/production/batch-log" />
+<BigValue data={tiles} value=lost_usd_k title="Yield loss ($k)" fmt=num0 link="/production/batch-log" />
+<BigValue data={tiles} value=utilization title="Fermenter utilization" fmt=pct0 link="/production/batch-log" />
 
-## Fermenter use
+## Fermenter Utilization
 
 <small>Descriptive · monthly · capacity dips for the August shutdown and a March 2025 contamination</small>
 
@@ -65,7 +63,7 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
     <Line y=capacity_batches name="Capacity" lineColor='#e8590c' lineType=dashed />
 </Chart>
 
-## Schedule attainment
+## Schedule Attainment
 
 <small>Descriptive · batches started in their planned week, by quarter</small>
 
@@ -74,14 +72,16 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
     <ReferenceLine data={attain_q.slice(0, 1)} y=target label="Target" color=warning lineType=dashed />
 </BarChart>
 
-## What goes wrong on the floor?
+## Yield Loss by Cause
 
-<small>Diagnostic · output lost by cause, all years</small>
+<small>Diagnostic · tonnes lost vs standard batch, all years</small>
 
 <BarChart data={losses} x=cause y=lost_t swapXY=true sort=false yFmt=num0 yAxisTitle="tonnes of broth lost"
-    colorPalette={['#c92a2a']} title="Lost output by cause" />
+    colorPalette={['#c92a2a']} title="Yield loss by cause" />
 
-<small>Diagnostic · late starts by reason, all years</small>
+## Late Starts by Reason
+
+<small>Diagnostic · all years</small>
 
 <BarChart data={late} x=reason y=batches swapXY=true sort=false colorPalette={['#e8590c']}
     title="Late starts by reason" />
@@ -92,8 +92,8 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 
 - **Schedule attainment:** batches started in their planned week ÷ batches planned. Target 95% [mock].
 - **Yield:** output ÷ standard batch (12,000 kg).
-- **Output lost:** standard − actual output, at standard cost.
-- **Utilisation:** batches started ÷ fermenter capacity.
+- **Yield loss:** standard − actual output, at standard cost.
+- **Utilization:** batches started ÷ fermenter capacity.
 - Batch outcomes and causes are [mock].
 
 </Details>

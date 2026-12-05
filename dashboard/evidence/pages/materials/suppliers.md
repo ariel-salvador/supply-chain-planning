@@ -35,7 +35,7 @@ from ${weekly} where product_code = '${inputs.material.value}' order by week
 
 <small>Every PO line since 2023 (utilities not scored).</small>
 
-## Scorecard
+## Supplier Scorecard
 
 <small>Diagnostic · preferred suppliers and their backups</small>
 
@@ -50,7 +50,7 @@ from ${weekly} where product_code = '${inputs.material.value}' order by week
     <Column id=ppv_usd title="Price variance" fmt=usd0k />
 </DataTable>
 
-## Would the kanban levels have fit the past?
+## On-Hand vs Kanban Levels
 
 <small>Diagnostic · stock history vs current reorder levels</small>
 

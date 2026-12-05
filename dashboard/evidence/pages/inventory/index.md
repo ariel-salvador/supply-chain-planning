@@ -66,8 +66,6 @@ select (select sum(value_usd) from ${weekly} where week = (select max(week) from
        coalesce((select sum(open_usd) from pps.receivables where days_past_due > 0), 0) as ar_past_due
 ```
 
-**How much cash is tied up in stock, and is it healthy?**
-
 <div><small>At standard cost · days over the last 3 months</small></div>
 
 <BigValue data={tiles} value=value_usd title="Inventory value" fmt=usd0k />
@@ -75,14 +73,14 @@ select (select sum(value_usd) from ${weekly} where week = (select max(week) from
 <BigValue data={tiles} value=cash_to_cash title="Cash-to-cash (days)" fmt=num0 comparison=c2c_gap comparisonTitle="days vs 30 target" comparisonFmt=num0 downIsGood=true link="/inventory/receivables-payables" />
 <BigValue data={tiles} value=ar_past_due title="Receivables past due" fmt=usd0k link="/inventory/receivables-payables" />
 
-## Where is the cash in stock?
+## Inventory Value by Category
 
 <small>Descriptive · value by category, weekly</small>
 
 <AreaChart data={value_weekly} x=week y=value_usd series=category yFmt=usd0k yMin=0
     colorPalette={['#236aa4', '#45a1bf', '#e8590c', '#8dacbf']} title="Inventory value by category" />
 
-## Is finished stock above safety stock?
+## Finished Goods vs Safety Stock
 
 <small>Descriptive · built up before each August shutdown</small>
 
@@ -92,7 +90,7 @@ select (select sum(value_usd) from ${weekly} where week = (select max(week) from
     <ReferenceArea xMin='2025-03-10' xMax='2025-04-06' label="Contamination" color=negative/>
 </AreaChart>
 
-## Is each material's stock healthy?
+## Inventory Health by Material
 
 <small>Diagnostic · latest week vs reorder levels · turns over 52 weeks</small>
 
@@ -108,7 +106,7 @@ select (select sum(value_usd) from ${weekly} where week = (select max(week) from
     <Column id=value_usd title="Value" fmt=usd0k />
 </DataTable>
 
-## How long is cash tied up?
+## Cash-to-Cash Cycle Time
 
 <small>Diagnostic · monthly</small>
 

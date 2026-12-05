@@ -22,21 +22,21 @@ from pps.plan_mps_sku order by week, pack
 
 <small>Master production schedule, next 26 weeks.</small>
 
-## Available to promise
+## Available to Promise (ATP)
 
 <small>Predictive · what sales can still promise each week</small>
 
 <BarChart data={atp} x=week y={['booked_orders', 'available_to_promise']} type=stacked sort=false yFmt=num1
     colorPalette={['#9aa5b1', '#236aa4']} yAxisTitle="tonnes" title="Booked orders and available to promise" />
 
-## Available to promise by SKU
+## ATP by SKU
 
 <small>Predictive · schedule split by SKU mix · zero means new orders wait for the next run</small>
 
 <BarChart data={atp_sku} x=week y=atp_t series=pack type=grouped sort=false yFmt=num1 yAxisTitle="tonnes"
     colorPalette={['#236aa4', '#e8590c']} title="Available to promise, 25 kg bag vs bulk bag" />
 
-## The schedule, week by week
+## Master Production Schedule (MPS)
 
 <small>Descriptive · tonnes of powder</small>
 

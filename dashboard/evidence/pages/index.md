@@ -25,16 +25,16 @@ fermentation. It runs on an ERP, a planning engine I wrote, and this dashboard.
 
 ## Planning process
 
-| Step | What it covers | Key question |
+| Step | What it covers | Key metrics |
 |---|---|---|
-| 1. [Demand planning](/demand) | Demand plan, sales pipeline, forecast accuracy | How good is the forecast? |
-| 2. [Supply planning](/supply) | S&OP, master schedule, capacity, scenarios | Can we make next year's plan? |
-| 3. [Production planning](/production) | Batches, yield, downtime, schedule attainment | Are we hitting the schedule? |
-| 4. [Materials & suppliers](/materials) | Reorder points, purchasing, supplier scorecards, price variance | What do we order this week? |
-| 5. [Inventory & working capital](/inventory) | Inventory health, receivables, payables, cash-to-cash | How much cash is tied up? |
-| 6. [S&OP summary](/sop) | KPIs vs targets and open exceptions | Are we serving customers profitably? |
+| 1. [Demand planning](/demand) | Demand plan, sales pipeline, forecast accuracy | Forecast accuracy, bias |
+| 2. [Supply planning](/supply) | S&OP, master schedule, capacity, scenarios | Capacity utilization, ATP |
+| 3. [Production planning](/production) | Batches, yield, downtime, schedule attainment | Schedule attainment, yield |
+| 4. [Materials & suppliers](/materials) | Reorder points, purchasing, supplier scorecards, price variance | Supplier OTIF, PPV |
+| 5. [Inventory & working capital](/inventory) | Inventory health, receivables, payables, cash-to-cash | Days of inventory, cash-to-cash |
+| 6. [S&OP summary](/sop) | KPIs vs targets and open exceptions | OTIF, gross margin |
 
-New to the process? See [How the plant works](/process).
+Process overview: [Manufacturing process](/process).
 
 ## System architecture
 

@@ -79,7 +79,7 @@ select outcome, count(*) as orders from pps.service_monthly where not on_time gr
 
 Mock plant · data through <Value data={tiles} column=latest_month fmt='mmmm yyyy' />
 
-## Are we serving customers profitably without tying up too much cash?
+## S&OP Scorecard
 
 <div><small>Descriptive · last 12 months · green = better than target</small></div>
 
@@ -95,7 +95,7 @@ Mock plant · data through <Value data={tiles} column=latest_month fmt='mmmm yyy
 <BigValue data={sections} value=attainment title="Production · on plan" fmt=pct1 link="/production" />
 <BigValue data={sections} value=orders_now title="Materials · order now" fmt=num0 link="/materials" />
 
-## Are we trading service for inventory or margin?
+## Service, Inventory and Margin Trends
 
 <small>Descriptive · monthly · dashed line = target</small>
 
@@ -111,7 +111,7 @@ Mock plant · data through <Value data={tiles} column=latest_month fmt='mmmm yyy
     </LineChart>
 </Grid>
 
-## Do demand, production and capacity line up?
+## Demand vs Production vs Capacity
 
 <small>Descriptive · history; the forward plan is on Supply planning</small>
 
@@ -127,7 +127,7 @@ Mock plant · data through <Value data={tiles} column=latest_month fmt='mmmm yyy
 
 <LinkButton url='/supply'>Forward plan</LinkButton>
 
-## What needs a decision now?
+## Open Exceptions
 
 <small>Prescriptive · open exceptions by value at stake</small>
 

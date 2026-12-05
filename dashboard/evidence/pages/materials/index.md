@@ -48,8 +48,6 @@ select
     (select sum(ppv_usd) from ${lines}) as ppv_usd
 ```
 
-**Will we have the materials we need, and are suppliers delivering?**
-
 <div><small>Forward plan vs reorder levels · supplier figures last 12 months</small></div>
 
 <BigValue data={tiles} value=covered_share title="Covered by open orders, 4 weeks" fmt=pct0 />
@@ -57,7 +55,7 @@ select
 <BigValue data={tiles} value=supplier_otif title="Supplier on time in full" fmt=pct1 link="/materials/suppliers" />
 <BigValue data={tiles} value=ppv_usd title="Price variance vs standard" fmt=usd0k link="/materials/price-variance" />
 
-## What should the buyer order?
+## Purchase Recommendations
 
 <small>Prescriptive · most urgent first</small>
 
@@ -72,21 +70,21 @@ select
     <Column id=first_shortage title="Runs out (no order)" fmt="d mmm yy" />
 </DataTable>
 
-## How long until each material runs out?
+## Weeks of Supply vs Lead Time
 
 <small>Predictive · weeks of cover vs supplier lead time (26 = beyond the horizon)</small>
 
 <BarChart data={cover} x=material y={['weeks_until_empty', 'lead_time_weeks']} type=grouped swapXY=true sort=false
     colorPalette={['#236aa4', '#e8590c']} yAxisTitle="weeks" title="Weeks of cover vs supplier lead time" />
 
-## Are suppliers delivering?
+## Supplier On Time In Full (OTIF)
 
 <small>Diagnostic · PO lines on time in full, last 12 months</small>
 
 <BarChart data={by_supplier} x=supplier y=otif swapXY=true sort=false yFmt=pct0 yMax=1
     colorPalette={['#236aa4']} title="Supplier on time in full" />
 
-## Are we paying more or less than planned?
+## Purchase Price Variance (PPV)
 
 <small>Diagnostic · vs standard cost, by quarter (above zero = paid more)</small>
 

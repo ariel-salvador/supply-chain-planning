@@ -60,8 +60,6 @@ where (select max(utilization) from pps.plan_scenarios where scenario = '+ weigh
 order by week
 ```
 
-**Can we make the plan, and where is the constraint?**
-
 <div><small>Forward plan from current ERP stock, orders and the 2027 demand plan</small></div>
 
 <BigValue data={tiles} value=load_13w title="Fermenter load, next 13 weeks" fmt=pct0 link="/supply/master-schedule" />
@@ -69,14 +67,14 @@ order by week
 <BigValue data={tiles} value=min_stock_t title="Lowest projected stock (t)" fmt=num1 comparison=min_stock_vs_ss comparisonTitle="t above safety stock" comparisonFmt=num1 link="/supply/master-schedule" />
 <BigValue data={tiles} value=open_actions title="Planner actions" fmt=num0 link="/supply/master-schedule" />
 
-## Demand, production and capacity
+## S&OP Plan: Demand, Production and Capacity
 
 <small>Predictive · monthly S&OP plan</small>
 
 <LineChart data={sop} x=month y={['demand', 'production', 'capacity']} yFmt=num0 yAxisTitle="tonnes of powder"
     colorPalette={['#e8590c', '#236aa4', '#9aa5b1']} title="Demand plan vs production plan vs capacity" />
 
-## Fermenter load vs capacity
+## Rough-Cut Capacity: Fermenter Load
 
 <small>Predictive · next 26 weeks · fermenters are the constraint</small>
 
@@ -85,7 +83,7 @@ order by week
     <ReferenceLine data={load.slice(0, 1)} y=capacity_h label="Capacity" color=warning lineType=dashed />
 </BarChart>
 
-## Projected finished stock
+## Projected Available Balance
 
 <small>Predictive · projected stock vs safety stock</small>
 
@@ -96,7 +94,7 @@ order by week
     <ReferenceArea data={meta} xMin=dtf_end xMax=ptf_end label="Slushy" color=warning />
 </LineChart>
 
-## What should the planner do?
+## Planner Action Messages
 
 <small>Prescriptive · plan exceptions and suggested actions</small>
 

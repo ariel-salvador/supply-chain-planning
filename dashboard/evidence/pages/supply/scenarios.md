@@ -19,22 +19,22 @@ from pps.plan_scenarios group by scenario, scenario_no order by scenario_no
 
 <small>Same starting point, one change at a time.</small>
 
-## Fermenter utilisation by scenario
+## Fermenter Utilization by Scenario
 
 <small>Predictive · monthly · 100% = all fermenters busy</small>
 
 <LineChart data={util} x=month y=utilization series=scenario yFmt=pct0 yMax=1.05
-    colorPalette={['#236aa4', '#e8590c', '#c92a2a', '#2f9e44']} title="Utilisation by month">
+    colorPalette={['#236aa4', '#e8590c', '#c92a2a', '#2f9e44']} title="Utilization by month">
     <ReferenceLine y=1 label="Full" color=negative lineType=dashed />
 </LineChart>
 
-## What each scenario means
+## Scenario Summary
 
 <DataTable data={summary} rows=4>
     <Column id=scenario title="Scenario" />
     <Column id=demand_2027_t title="Demand 2027 (t)" fmt=num0 />
     <Column id=production_2027_t title="Production 2027 (t)" fmt=num0 />
-    <Column id=peak_utilization title="Peak utilisation" fmt=pct0 />
+    <Column id=peak_utilization title="Peak utilization" fmt=pct0 />
     <Column id=months_capacity_limited title="Months short of capacity" />
     <Column id=months_with_stockout title="Months with a stockout" />
 </DataTable>

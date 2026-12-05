@@ -24,28 +24,28 @@ from ${ferm}
 
 <small>Every fermentation batch.</small>
 
-## How much does each batch yield?
+## Batch Yield Distribution
 
 <small>Descriptive · yield as % of the standard batch</small>
 
 <Histogram data={yield_hist} x=batch_yield xFmt=pct0 xAxisTitle="yield, share of the standard batch" colorPalette={['#236aa4']}
     title="Batches by yield" />
 
-## How long does fermentation take?
+## Fermentation Cycle Time
 
 <small>Descriptive · hours from start to harvest</small>
 
 <ScatterPlot data={cycle} x=date_start y=hours series=outcome colorPalette={['#236aa4', '#c92a2a']}
     yAxisTitle="hours" title="Fermentation time by batch" />
 
-## How was the powder packed?
+## Packaging Output by SKU
 
 <small>Descriptive · tonnes packed by SKU</small>
 
 <BarChart data={packing} x=month y=packed_t series=pack type=stacked yFmt=num0 yAxisTitle="tonnes"
     colorPalette={['#236aa4', '#e8590c']} title="Powder packed by SKU, monthly" />
 
-## Every batch
+## Batch Records
 
 <DataTable data={ferm} rows=15 search=true>
     <Column id=mo_ref title="Order" />
