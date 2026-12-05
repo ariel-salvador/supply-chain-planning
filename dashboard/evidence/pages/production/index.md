@@ -32,6 +32,15 @@ select month, batches_started, capacity_batches, attainment,
 from ${monthly}
 ```
 
+```sql util
+select month, batches_started, capacity_batches as capacity,
+       case when month = '2025-08-01' then 'Shutdown + glucose outage'
+            when month(month) = 8 then 'Planned shutdown'
+            when month = '2025-03-01' then 'Contamination: fermenter down'
+            else '' end as event
+from ${monthly} order by month
+```
+
 ```sql attain_q
 select date_trunc('quarter', month) as quarter, sum(started_on_plan) / sum(batches_planned) as attainment,
        (select target from pps.targets where kpi = 'schedule_attainment') as target
@@ -56,11 +65,20 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 
 ## Fermenter Utilization
 
-<small>Descriptive · monthly · capacity dips for the August shutdown and a March 2025 contamination</small>
+<small>Descriptive · monthly · hover a month for events</small>
 
-<Chart data={trend} x=month yAxisTitle="batches" title="Batches started vs fermenter capacity">
-    <Bar y=batches_started name="Batches started" fillColor='#236aa4' />
-    <Line y=capacity_batches name="Capacity" lineColor='#e8590c' lineType=dashed />
+<Chart data={util} x=month yAxisTitle="batches" title="Batches started vs fermenter capacity"
+    echartsOptions={{tooltip: {formatter: (params) => {
+        const ps = Array.isArray(params) ? params : [params];
+        const t = new Date(ps[0].axisValue);
+        const row = util.find(r => new Date(r.month).getTime() === t.getTime());
+        const out = ['<b>' + t.toLocaleDateString('en-US', {month: 'short', year: 'numeric', timeZone: 'UTC'}) + '</b>'];
+        ps.forEach(p => out.push(p.marker + ' ' + p.seriesName + ': ' + Math.round(Array.isArray(p.value) ? p.value[1] : p.value)));
+        if (row && row.event) out.push('<i>' + row.event + '</i>');
+        return out.join('<br/>');
+    }}}}>
+    <Bar y=batches_started fillColor='#236aa4' />
+    <Line y=capacity lineColor='#e8590c' lineType=dashed />
 </Chart>
 
 ## Schedule Attainment
