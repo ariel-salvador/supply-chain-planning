@@ -72,6 +72,8 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
        customer and SKU (cost to serve).
     3. *Data realism:* inventory aging and shelf life (FEFO, E&O); QA holds and rejects
        with release cycle time; keep data current (operations agent, #10).
+       Also: lumpier bulk-bag demand so SKU accuracy differs (today both ~86%).
+       Group 2 done 2026-12-07 except frozen-zone plan stability (needs plan versions, #10).
     4. *Behind the scenes:* GitHub Actions checks (#12); KPI catalog status; README pass.
 
 ## P1
