@@ -74,6 +74,11 @@ select
     (select count(*) from pps.plan_messages) as supply_actions
 ```
 
+```sql sku_q
+select quarter, pack, sum(revenue_usd) as revenue_usd, 1 - sum(cogs_usd) / sum(revenue_usd) as gross_margin
+from pps.margin_mix group by 1, 2 order by 1, 2
+```
+
 ```sql exceptions
 select * from pps.exceptions
 ```
@@ -119,6 +124,19 @@ Mock plant · data through {latest_text}
         <ReferenceLine data={trend.slice(0, 1)} y=gm_target color=warning lineType=dashed />
     </LineChart>
 </Grid>
+
+## Revenue and Gross Margin by SKU
+
+<small>Descriptive · by quarter, at standard cost</small>
+
+<Grid cols=2>
+    <BarChart data={sku_q} x=quarter y=revenue_usd series=pack type=stacked yFmt=usd0m
+        colorPalette={['#236aa4', '#e8590c']} title="Revenue by SKU" />
+    <LineChart data={sku_q} x=quarter y=gross_margin series=pack yFmt=pct0 yMin=0.15
+        colorPalette={['#236aa4', '#e8590c']} title="Gross margin by SKU" />
+</Grid>
+
+<LinkButton url='/sop/profitability'>Customer profitability</LinkButton>
 
 ## Demand vs Production vs Capacity
 

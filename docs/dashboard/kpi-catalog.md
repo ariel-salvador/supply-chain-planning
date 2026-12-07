@@ -89,7 +89,8 @@ pages: `demand/accuracy` and `demand/pipeline`.
 | Accuracy by segment (customer × XYZ variability) | Dg | ✅ | `demand_customer_monthly`, Demand page |
 | Orders and accuracy by SKU (25 kg bag, bulk bag) | D, Dg | ✅ | `demand_sku_monthly` (ADR 0026), Demand › Forecast accuracy |
 | Forecast fan chart (prediction intervals) | P | 🟡 | engine demand noise CV gives intervals; needs export |
-| Error by lag | Dg | 🔴 | needs forecast snapshots per lag (simulate vintages) |
+| Error by lag | Dg | ✅ | statistical forecast backtested at lags 1–3 (`forecast_backtest`, `ppsim.forecasting`), Forecast accuracy page |
+| Statistical forecast and FVA vs it | Dg | ✅ | Holt-Winters, refit monthly; plan vs statistical and naive, Forecast accuracy page |
 | Weighted pipeline by expected month vs forecast | P | ✅ | FY2027 plan + open new business by month (`plan_2027`), Demand page |
 | Pipeline-adjusted forecast vs statistical (would it have caught the launch?) | Dg, Rx | ✅ | launch deal dates on beverage orders vs plan (`launch_weekly`), Demand page |
 | Win rate and lost reasons; funnel by stage and how far deals get | D, Dg | ✅ | `fact_pipeline` (ADR 0023), Demand page |
@@ -98,6 +99,7 @@ pages: `demand/accuracy` and `demand/pipeline`.
 
 | KPI / element | Type | Status | Data / note |
 |---|---|---|---|
+| OEE (availability × performance × quality), fermenters | Dg | ✅ | `oee_base`; quarterly, tile, Production page |
 | Fermenter utilisation and load vs capacity (RCCP) | D, P, Dg | ✅ | forward: `plan_rccp` (ADR 0024), Supply page; history: `production_monthly`, Production page |
 | Batch yield, short and lost batches, lost output by cause | D, Dg | ✅ | `production_batches` (ADR 0025), Production page + Batch log |
 | Schedule attainment (batches started in their planned week) and late-start reasons | D, Dg | ✅ | MO planned vs actual start (ADR 0025), Production page |
@@ -105,7 +107,7 @@ pages: `demand/accuracy` and `demand/pipeline`.
 | ATP by week | P | ✅ | `plan_mps`, Supply › Master schedule |
 | ATP by SKU (planning-bill split) | P | ✅ | `plan_mps_sku` (ADR 0026), Supply › Master schedule |
 | Capacity what-if (pipeline, add a fermenter) | P, Rx | ✅ | `plan_scenarios`, Supply › Scenarios |
-| Frozen-zone changes | Dg | 🔴 | no plan versions recorded |
+| Frozen-zone changes | Dg | 🔴 | no plan versions recorded; the operations agent (backlog #10) will save them |
 
 ## 4. Materials / MRP (MRP planner, weekly)
 
@@ -163,7 +165,8 @@ pages: `demand/accuracy` and `demand/pipeline`.
 | Cash-to-cash and its parts (DIO, DSO, DPO) | Dg | ✅ | Inventory page + Receivables & payables |
 | Margin bridge from standard (PPV, yield / scrap, volume) | Dg | 🟡 | PPV ✅, scrap cost 🟢, volume variance needs a budget volume |
 | Projected working capital from the plan | P | 🟡 | engine plan; needs export |
-| Cost to serve by customer | Dg | 🔴 | no freight / service costs modelled |
+| Gross margin by SKU and customer | D | ✅ | `margin_mix`; S&OP page (SKU) and Customer profitability page |
+| Cost to serve by customer | Dg | 🔴 | no freight / service costs modelled (gross margin by customer is live) |
 
 ## 9. Control tower / exceptions (all planners, daily)
 
@@ -180,5 +183,5 @@ pages: `demand/accuracy` and `demand/pipeline`.
 - **Small additions (🟡):** the biggest unlock is **exporting the engine's forward plan**
   (S&OP, MPS/ATP, MRP projections, RCCP, supplier strategy, scenarios) into the marts. That
   brings in the predictive and prescriptive layers the research says convince most.
-- **Not modelled (🔴), state on a methodology page:** SCM cost %, error by lag, frozen-zone
+- **Not modelled (🔴), state on a methodology page:** SCM cost %, frozen-zone
   changes, record accuracy, aging / E&O, perfect-order components, cost to serve.

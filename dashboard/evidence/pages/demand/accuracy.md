@@ -30,13 +30,28 @@ with m as (
            lag(ordered_kg, 12) over (order by month) as n12,
            lag(ordered_kg, 1) over (order by month) as n1
     from pps.demand_monthly
-)
+), stat as (select month, stat_forecast_kg as s from pps.forecast_backtest where lag = 1)
 select cast(year(month) as varchar) as year,
        1 - sum(abs(a - f)) / sum(a)   as our_plan,
+       1 - sum(abs(a - s)) / sum(a)   as statistical,
        1 - sum(abs(a - n12)) / sum(a) as same_month_last_year,
        1 - sum(abs(a - n1)) / sum(a)  as last_month
-from m where n12 is not null
+from m left join stat using (month) where n12 is not null
 group by 1 order by 1
+```
+
+```sql by_lag
+-- same target months at every lag (last 12 months), so the lags compare like for like
+with common as (
+    select month from pps.forecast_backtest
+    where month > (select max(month) from pps.forecast_backtest) - interval 12 month
+    group by 1 having count(distinct lag) = 3
+)
+select 'Lag ' || cast(lag as integer) as lag, 1 - sum(abs(ordered_kg - stat_forecast_kg)) / sum(ordered_kg) as accuracy,
+       (select 1 - sum(abs(ordered_kg - forecast_kg)) / sum(ordered_kg) from pps.demand_monthly
+         where month in (select month from common)) as plan_accuracy
+from pps.forecast_backtest where month in (select month from common)
+group by lag order by lag
 ```
 
 ```sql by_customer
@@ -89,10 +104,18 @@ select month, pack, ordered_kg / 1000 as orders_t from pps.demand_sku_monthly or
 
 ## Forecast Value Added (FVA)
 
-<small>Diagnostic · plan accuracy vs two naive forecasts</small>
+<small>Diagnostic · the plan vs a statistical forecast (1 month ahead) and two naive forecasts</small>
 
-<BarChart data={fva_year} x=year y={['our_plan', 'same_month_last_year', 'last_month']} type=grouped sort=false
-    yFmt=pct0 yMin=0.6 colorPalette={['#236aa4', '#9ec5e3', '#c9d6e3']} title="Plan vs naive forecasts" />
+<BarChart data={fva_year} x=year y={['our_plan', 'statistical', 'same_month_last_year', 'last_month']} type=grouped sort=false
+    yFmt=pct0 yMin=0.6 colorPalette={['#236aa4', '#e8590c', '#9ec5e3', '#c9d6e3']} title="Plan vs statistical and naive forecasts" />
+
+## Accuracy by Lag
+
+<small>Diagnostic · statistical forecast made 1, 2 and 3 months ahead, last 12 months · dashed line = the annual plan</small>
+
+<BarChart data={by_lag} x=lag y=accuracy yFmt=pct0 yMin=0.6 sort=false colorPalette={['#e8590c']} title="Statistical forecast accuracy by lag">
+    <ReferenceLine data={by_lag.slice(0, 1)} y=plan_accuracy label="Annual plan" color=info lineType=dashed />
+</BarChart>
 
 ## Accuracy by Customer
 

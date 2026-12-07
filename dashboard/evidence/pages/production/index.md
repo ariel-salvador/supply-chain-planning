@@ -11,6 +11,32 @@ select * from pps.production_monthly
 select * from pps.production_batches where step = 'Fermentation'
 ```
 
+```sql oee_base
+select * from pps.oee_base
+```
+
+```sql oee_q
+with q as (
+    select date_trunc('quarter', d) as quarter, sum(run_h) as run_h, sum(down_h) as down_h,
+           sum(produced) as produced, sum(standard) as standard, sum(scrapped) as scrapped
+    from ${oee_base} group by 1
+)
+select quarter,
+       run_h / (run_h + down_h)                 as availability,
+       produced / standard                      as performance,
+       (produced - scrapped) / produced         as quality,
+       run_h / (run_h + down_h) * produced / standard * (produced - scrapped) / produced as oee
+from q
+where quarter < (select date_trunc('quarter', max(date_start)) from ${ferm})   -- whole quarters
+order by 1
+```
+
+```sql oee_12
+select sum(run_h) / (sum(run_h) + sum(down_h)) * sum(produced) / sum(standard)
+         * (sum(produced) - sum(scrapped)) / sum(produced) as oee
+from ${oee_base} where d > (select max(date_start) from ${ferm}) - interval 12 month
+```
+
 ```sql tiles
 with last12 as (
     select * from ${ferm} where date_start > (select max(date_start) from ${ferm}) - interval 12 month
@@ -60,7 +86,7 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 
 <div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={tiles} value=attainment title="Schedule attainment" fmt=pct1 comparison=attainment_gap comparisonTitle="vs 95% target" comparisonFmt=pct1 link="/production/batch-log" />
-<BigValue data={tiles} value=yield_pct title="Yield vs standard batch" fmt=pct1 link="/production/batch-log" />
+<BigValue data={oee_12} value=oee title="OEE" fmt=pct1 />
 <BigValue data={tiles} value=lost_usd_k title="Yield loss ($k)" fmt=num0 link="/production/batch-log" />
 <BigValue data={tiles} value=utilization title="Fermenter utilization" fmt=pct0 link="/production/batch-log" />
 </div>
@@ -81,6 +107,26 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
         return out.join('<br/>');
     }}}}>
     <Bar y=utilization fillColor='#236aa4' />
+</Chart>
+
+## Overall Equipment Effectiveness (OEE)
+
+<small>Diagnostic · by quarter · OEE = availability × performance × quality · hover for the breakdown</small>
+
+<Chart data={oee_q} x=quarter yFmt=pct0 yMin=0.5 yMax=1 legend=false title="Fermenter OEE by quarter"
+    echartsOptions={{tooltip: {formatter: (params) => {
+        const ps = Array.isArray(params) ? params : [params];
+        const t = new Date(ps[0].axisValue);
+        const row = oee_q.find(r => new Date(r.quarter).getTime() === t.getTime());
+        if (!row) return '';
+        const pc = (x) => (x * 100).toFixed(1) + '%';
+        return ['<b>Q' + (Math.floor(t.getUTCMonth() / 3) + 1) + ' ' + t.getUTCFullYear() + '</b>',
+                ps[0].marker + ' OEE: ' + pc(row.oee),
+                'Availability: ' + pc(row.availability),
+                'Performance: ' + pc(row.performance),
+                'Quality: ' + pc(row.quality)].join('<br/>');
+    }}}}>
+    <Bar y=oee fillColor='#236aa4' />
 </Chart>
 
 ## Schedule Attainment
@@ -111,7 +157,10 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 <Details title="Definitions">
 
 - **Schedule attainment:** batches started in their planned week ÷ batches planned. Target 95% [mock].
-- **Yield:** output ÷ standard batch (12,000 kg).
+- **OEE:** availability × performance × quality, fermenters only; planned shutdowns and idle time with no demand are excluded.
+- **Availability:** batch run time ÷ (run time + downtime: late starts and a fermenter out of service).
+- **Performance:** output ÷ standard batch (12,000 kg), i.e. yield.
+- **Quality:** good output ÷ output (the contaminated batch was scrapped).
 - **Yield loss:** standard − actual output, at standard cost.
 - **Utilization:** batches started ÷ batches the fermenters could run that month.
 - Batch outcomes and causes are [mock].

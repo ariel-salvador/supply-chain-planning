@@ -31,6 +31,13 @@ lines12 as (
     where date_order > (select max(date_order) from pps.purchase_lines) - interval 12 month
 ),
 latest as (select * from pps.sop_monthly order by month desc limit 1),
+fc12 as (
+    select d.month, d.ordered_kg as a, d.forecast_kg as plan, b.stat_forecast_kg as stat
+    from pps.demand_monthly d join pps.forecast_backtest b on b.month = d.month and b.lag = 1
+    where d.month > (select max(month) from pps.demand_monthly) - interval 12 month
+),
+oee12 as (select * from pps.oee_base where d > (select max(d) from pps.oee_base where produced > 0) - interval 12 month),
+mm4 as (select * from pps.margin_mix where quarter > (select max(quarter) from pps.margin_mix) - interval 12 month),
 t as (select * from pps.targets)
 select
     (select otif_ttm from pps.kpis)                                              as otif,
@@ -57,4 +64,10 @@ select
     (select count(*) from pps.plan_material_actions where status in ('Expedite', 'Order now')) as orders_now,
     (select cash_to_cash from latest)                                             as cash_to_cash,
     (select target from t where kpi = 'cash_to_cash_days')                        as cash_to_cash_target,
+    1 - (select sum(abs(a - stat)) / sum(a) from fc12)                             as stat_accuracy,
+    1 - (select sum(abs(a - plan)) / sum(a) from fc12)                             as plan_accuracy_same_months,
+    (select sum(run_h) / (sum(run_h) + sum(down_h)) * sum(produced) / sum(standard)
+            * (sum(produced) - sum(scrapped)) / sum(produced) from oee12)          as oee,
+    (select 1 - sum(cogs_usd) / sum(revenue_usd) from mm4 where pack = '25 kg bag') as gm_bag,
+    (select 1 - sum(cogs_usd) / sum(revenue_usd) from mm4 where pack = 'Bulk bag')  as gm_bulk,
     (select month from latest)                                                    as as_of

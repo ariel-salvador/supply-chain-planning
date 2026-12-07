@@ -194,6 +194,25 @@ def monday(label: str) -> pd.Timestamp:
     return pd.Timestamp(str(label).split("/")[0])
 
 
+def stat_forecast_backtest(tables: Dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Monthly customer orders (by promised date, whole history months, as demand_monthly)
+    and the statistical forecast's rolling backtest at lags 1-3."""
+    from ppsim.forecasting import backtest
+
+    fc = tables["fact_forecast"]
+    hist = pd.to_datetime(fc.loc[fc["horizon"] == "history", "week"])
+    first, last = hist.min(), hist.max()
+    s = tables["fact_sales"].copy()
+    s["date_promised"] = pd.to_datetime(s["date_promised"])
+    s = s[s["date_promised"] < last + pd.Timedelta(days=7)]
+    monthly = s.groupby(s["date_promised"].dt.to_period("M"))["qty_ordered"].sum()
+    monthly = monthly[(monthly.index >= first.to_period("M")) & (monthly.index < last.to_period("M"))]
+    bt = backtest(monthly.sort_index())
+    for col in ("origin", "month"):
+        bt[col] = bt[col].dt.to_timestamp()
+    return bt.rename(columns={"forecast": "stat_forecast_kg", "actual": "ordered_kg"})
+
+
 def plan_tables(res, state: PlanState) -> Dict[str, pd.DataFrame]:
     cfg = res.cfg
     root = cfg.demand.item
@@ -265,6 +284,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     res = run(cfg, state=state, offline=True)
     out = plan_tables(res, state)
     out["plan_scenarios"] = scenarios(cfg, state, tables.get("fact_pipeline"))
+    out["forecast_backtest"] = stat_forecast_backtest(tables)
 
     # the buyer's view: purchased, stocked materials against their ERP kanban levels
     from ppsim import sourcing as src
