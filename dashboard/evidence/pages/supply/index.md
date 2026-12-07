@@ -40,7 +40,7 @@ from (select max(month) as max_month from pps.plan_sop)
 ```sql actions
 select week, 'Fermenters over capacity' as exception,
        printf('%.0f fermenter hours needed vs %.0f available', load_h, capacity_h) as detail,
-       'Start the extra batch the following week, or add a shift; check stock stays above safety stock' as action
+       'Move one batch start to the following week; stock dips into safety stock briefly' as action
 from pps.plan_rccp where version = 'plan' and overloaded
 union all
 select week, 'Stock below safety stock',
@@ -55,7 +55,7 @@ union all
 select (select min(month) from pps.plan_scenarios where scenario = '+ weighted pipeline' and utilization >= 0.95),
        'Pipeline pushes fermenters above 95%',
        printf('%.0f%% peak with the weighted pipeline', 100 * (select max(utilization) from pps.plan_scenarios where scenario = '+ weighted pipeline')),
-       'Decide on extra shifts or a fourth fermenter before late-2027 deals close'
+       'Decide on a fourth fermenter before late-2027 deals close'
 where (select max(utilization) from pps.plan_scenarios where scenario = '+ weighted pipeline') >= 0.95
 order by week
 ```

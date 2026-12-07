@@ -46,7 +46,7 @@ queries:
 
 ## Supply Planning
 - The 2027 plan peaks at {v.peak_plan} of fermenter capacity; the weighted pipeline pushes it to {v.peak_weighted}.
-- Weeks over capacity in the near term: {v.weeks_over_capacity}. Add a shift or move a batch.
+- Weeks over capacity in the near term: {v.weeks_over_capacity}. Move one batch start a week later.
 
 ## Production Planning
 - {v.attainment} of batches started on plan against a {v.attainment_target} target; the most common cause of a late start was {v.top_late_reason}.
