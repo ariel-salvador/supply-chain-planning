@@ -31,18 +31,21 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
 7. [x] ~~**Case-study landing page**~~ (published 2026-12-01, PR #19): site home, plain industry terms.
 8. [ ] **Tableau Public** once the account exists.
 9. [ ] *(tabled by the user, 2026-11-30)* **Demo database (`pps_demo`)**: work happens in `pps_live` only for now; rehearsals and `make odoo-demo` are optional.
-10. [ ] *(tabled, 2026-11-30)* **Operations agent**: an AI agent that runs the plant's
-    weekly cycle in `pps_live` so the data keeps moving like a real system. Each week:
-    take new customer orders, confirm and ship them, invoice, receive and pay supplier
-    bills, release reorder-point POs, run MRP and the MPS for the coming months, record
-    batches and utility bills, then extract and refresh the dashboard. Portfolio value:
-    shows agent design (tools, guardrails, scheduling, audit trail) as well as planning.
-    Design questions: build on the history generator's rules, so the agent drives
-    the same simulation forward one week at a time, or have it decide like a planner
-    (LLM + tools over the Odoo API); schedule (Claude Code scheduled task or GitHub Actions
-    vs. on demand); guardrails (append-only `pps-bot`, backup before each run, per-week
-    run log and a human review step); how it handles exceptions (late supplier, short
-    stock, demand spike).
+10. [ ] **Operations agent** (un-tabled 2026-12-06; scope below, decisions pending): keeps
+    `pps_live` moving as if people run the plant. Each run catches the ERP up from the last
+    simulated day to today: customer orders, deliveries, invoices and payments; MRP/kanban
+    POs, receipts, supplier bills and payments; batch starts and finishes; monthly utility
+    bills; CRM moves; a monthly re-forecast and weekly plan versions (feeds group 2's
+    forecast-by-lag and plan-stability KPIs). Then extract and rebuild the dashboard.
+    - **Core:** the history generator turned into a step function (day t → t+1, saved
+      random state), run as `ppsim operate --until today`, same rules as the history.
+    - **Guardrails:** backup before each run, append-only `pps-bot`, idempotent run log,
+      dry-run mode, `check_history.py` after each run, stop on any failed check.
+    - **Optional LLM layer:** Claude (Agent SDK) as the planner on exceptions (short stock,
+      late supplier, demand spike) using tools over the engine and ERP, writing a daily
+      planner's log shown on the dashboard.
+    - **Open decisions:** real-time clock vs accelerated; daily auto-publish vs manual;
+      runs on the Mac (Odoo is local Docker; Mac must be on) vs hosting Odoo in the cloud.
 11. [x] ~~**Bulk-bag SKU**~~ (done 2026-12-02, ADR 0026): second SKU, same powder in 1,000 kg bulk bags; export-label SKU dropped by the user. Earlier note: **More SKUs, channels and regions**: today one finished
     product (25 kg bags of rBLG powder) and five customers, so demand KPIs are by customer
     only. Candidates: pack sizes (25 kg bags vs 500 kg totes), grades (isolate vs
@@ -61,6 +64,15 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
     a one-page buyer write-up (which suppliers to dual-source and why). ~3 h/week for 6–8
     weeks. Week 1 is a go/no-go on data coverage: many consumable/polymer suppliers are not
     FDA-inspected, so the category may need to shift to one the data covers.
+14. [ ] **Dashboard improvements** (agreed 2026-12-06; do in this order, next session):
+    1. *Credibility:* pull hard-coded numbers (Analysis notes, home findings) from data;
+       fermenter chart as utilization %; phone-width check; live-site load time.
+    2. *Planning skills:* statistical forecast (exponential smoothing), FVA vs it and
+       accuracy by lag; plan stability in the frozen zone; fermenter OEE; margin by
+       customer and SKU (cost to serve).
+    3. *Data realism:* inventory aging and shelf life (FEFO, E&O); QA holds and rejects
+       with release cycle time; keep data current (operations agent, #10).
+    4. *Behind the scenes:* GitHub Actions checks (#12); KPI catalog status; README pass.
 
 ## P1
 - [x] ~~Bioreactor working volume~~: 80 % final / 50 % initial (Humbird 2011). Batch = 12,000 kg rBLG.
