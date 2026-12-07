@@ -73,6 +73,9 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
     3. *Data realism:* inventory aging and shelf life (FEFO, E&O); QA holds and rejects
        with release cycle time; keep data current (operations agent, #10).
        Also: lumpier bulk-bag demand so SKU accuracy differs (today both ~86%).
+       Also (user, 2026-12-07): SKU margins move in lockstep (~3 pts apart). Add volume-tier
+       and per-customer contract pricing (negotiated at different dates), and show margin at
+       actual cost (yield, batch losses, price variance) next to standard cost.
        Group 2 done 2026-12-07 except frozen-zone plan stability (needs plan versions, #10).
     4. *Behind the scenes:* GitHub Actions checks (#12); KPI catalog status; README pass.
 
