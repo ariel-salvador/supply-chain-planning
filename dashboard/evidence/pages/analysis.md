@@ -1,30 +1,61 @@
 ---
 sidebar_position: 99
 title: Analysis notes
+queries:
+  - findings.sql
 ---
 
-<small>Takeaways as of November 2026.</small>
+<script>
+    $: f = findings?.[0] ?? {};
+    $: v = {
+        as_of: fmt(f.as_of, 'mmmm yyyy'),
+        otif: fmt(f.otif, 'pct1'),
+        otif_target: fmt(f.otif_target, 'pct0'),
+        gross_margin: fmt(f.gross_margin, 'pct1'),
+        gross_margin_target: fmt(f.gross_margin_target, 'pct0'),
+        utilization: fmt(f.utilization, 'pct0'),
+        forecast_accuracy: fmt(f.forecast_accuracy, 'pct0'),
+        bias: fmt(f.bias, 'pct1'),
+        launch_lead_weeks: fmt(f.launch_lead_weeks, 'num0'),
+        peak_plan: fmt(f.peak_plan, 'pct0'),
+        peak_weighted: fmt(f.peak_weighted, 'pct0'),
+        weeks_over_capacity: fmt(f.weeks_over_capacity, 'num0'),
+        attainment: fmt(f.attainment, 'pct1'),
+        attainment_target: fmt(f.attainment_target, 'pct0'),
+        yield_loss_usd: fmt(f.yield_loss_usd, 'usd0k'),
+        glucose_share: fmt(f.glucose_share, 'pct0'),
+        buying_var_usd: fmt(f.buying_var_usd, 'usd1k'),
+        orders_now: fmt(f.orders_now, 'num0'),
+        cash_to_cash: fmt(f.cash_to_cash, 'num0'),
+        cash_to_cash_target: fmt(f.cash_to_cash_target, 'num0'),
+        least_accurate_customer: f.least_accurate_customer ?? '',
+        top_late_reason: f.top_late_reason ?? '',
+        top_loss_cause: f.top_loss_cause ?? '',
+    };
+</script>
 
-## S&OP summary
-- Service is near its 95% target; margin is under 30% because of bulk and key-account discounts.
-- Fermenters ran at 61% of capacity: room to grow.
+<small>Data through {v.as_of}.</small>
 
-## Demand planning
-- The plan is 86% accurate with almost no bias; the distributor is the hardest account to forecast.
-- The CRM showed the beverage launch eight weeks before the orders came.
+## S&OP Summary
+- On time in full is {v.otif} against a {v.otif_target} target; gross margin is {v.gross_margin} against {v.gross_margin_target}, held down by bulk and key-account discounts.
+- Fermenters ran at {v.utilization} of capacity over the last 12 months: room to grow.
 
-## Supply planning
-- The 2027 plan fits three fermenters (peak 81%); the weighted pipeline pushes it to 97%.
-- One week runs over capacity in the near term: add a shift or move a batch.
+## Demand Planning
+- The plan is {v.forecast_accuracy} accurate with {v.bias} bias; the {v.least_accurate_customer} is the hardest account to forecast.
+- The CRM showed the beverage launch {v.launch_lead_weeks} weeks before the orders came.
 
-## Production planning
-- 94% of batches started on plan, just under target; repairs and late materials caused most slips.
-- Lost output cost $204k in the last 12 months, mostly from foaming.
+## Supply Planning
+- The 2027 plan peaks at {v.peak_plan} of fermenter capacity; the weighted pipeline pushes it to {v.peak_weighted}.
+- Weeks over capacity in the near term: {v.weeks_over_capacity}. Add a shift or move a batch.
 
-## Materials & suppliers
-- Glucose is 80% of material spend; nearly all price variance is the corn market.
-- Three consumables need ordering now.
+## Production Planning
+- {v.attainment} of batches started on plan against a {v.attainment_target} target; the most common cause of a late start was {v.top_late_reason}.
+- Yield loss cost {v.yield_loss_usd} in the last 12 months, mostly from {v.top_loss_cause}.
 
-## Inventory & working capital
-- The bulk-bag SKU needed 30% more safety stock to hold service.
-- Cash-to-cash is 25 days, inside its 30-day target.
+## Materials & Suppliers
+- Glucose is {v.glucose_share} of material spend; nearly all price variance is the corn market (buying added {v.buying_var_usd}).
+- {v.orders_now} materials need ordering now.
+
+## Inventory & Working Capital
+- The bulk-bag SKU needed about 30% more safety stock to hold service (risk pooling).
+- Cash-to-cash is {v.cash_to_cash} days against a {v.cash_to_cash_target}-day target.

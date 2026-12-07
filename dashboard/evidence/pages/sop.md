@@ -3,6 +3,11 @@ title: S&OP summary
 sidebar_position: 0
 ---
 
+<script>
+    $: late_text = (late_orders ? Array.from(late_orders) : []).map(r => r.outcome.replace(/^late:\s*/i, '').toLowerCase() + ' (' + r.orders + ')').join(', ');
+    $: latest_text = fmt(tiles?.[0]?.latest_month, 'mmmm yyyy');
+</script>
+
 <!--
 Section 1 of 6 (Overview). Design: docs/dashboard/kpi-catalog.md, knowledge/topics/supply-chain-kpis-and-dashboards.md.
 Each visual carries its analytics type: Descriptive (what happened), Diagnostic (why),
@@ -77,23 +82,27 @@ select * from pps.exceptions
 select outcome, count(*) as orders from pps.service_monthly where not on_time group by 1 order by 2 desc
 ```
 
-Mock plant · data through <Value data={tiles} column=latest_month fmt='mmmm yyyy' />
+Mock plant · data through {latest_text}
 
 ## S&OP Scorecard
 
 <div><small>Descriptive · last 12 months · green = better than target</small></div>
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={tiles_gap} value=otif title="Customer on time in full" fmt=pct1 comparison=otif_gap comparisonTitle="vs target" comparisonFmt=pct1 />
 <BigValue data={tiles_gap} value=forecast_accuracy title="Forecast accuracy" fmt=pct1 comparison=forecast_accuracy_gap comparisonTitle="vs target" comparisonFmt=pct1 link="/demand" />
 <BigValue data={tiles_gap} value=gross_margin title="Gross margin" fmt=pct1 comparison=gross_margin_gap comparisonTitle="vs target" comparisonFmt=pct1 link="/materials/price-variance" />
 <BigValue data={tiles_gap} value=cash_to_cash title="Cash-to-cash days" fmt=num1 comparison=cash_to_cash_gap comparisonTitle="vs target" comparisonFmt=num1 downIsGood=true link="/inventory" />
+</div>
 
 <div><small>Click a tile to open its section</small></div>
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={sections} value=peak_load title="Supply · peak load" fmt=pct0 link="/supply" />
 <BigValue data={sections} value=supply_actions title="Supply · plan exceptions" fmt=num0 link="/supply" />
 <BigValue data={sections} value=attainment title="Production · on plan" fmt=pct1 link="/production" />
 <BigValue data={sections} value=orders_now title="Materials · order now" fmt=num0 link="/materials" />
+</div>
 
 ## Service, Inventory and Margin Trends
 
@@ -141,8 +150,7 @@ Mock plant · data through <Value data={tiles} column=latest_month fmt='mmmm yyy
 <Details title="Definitions and targets">
 
 - **On time in full:** orders delivered by the promised week (all orders ship whole). Late orders since 2023:
-  <Value data={late_orders} column=outcome row=0 /> (<Value data={late_orders} column=orders row=0 />),
-  <Value data={late_orders} column=outcome row=1 /> (<Value data={late_orders} column=orders row=1 />).
+  {late_text}.
 - **Forecast accuracy:** 1 − Σ|orders − forecast| ÷ Σ orders, monthly.
 - **Gross margin:** (revenue − standard cost of goods sold) ÷ revenue.
 - **Days of inventory:** month-end inventory ÷ daily cost of goods sold (last 3 months).

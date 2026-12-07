@@ -31,7 +31,7 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
 7. [x] ~~**Case-study landing page**~~ (published 2026-12-01, PR #19): site home, plain industry terms.
 8. [ ] **Tableau Public** once the account exists.
 9. [ ] *(tabled by the user, 2026-11-30)* **Demo database (`pps_demo`)**: work happens in `pps_live` only for now; rehearsals and `make odoo-demo` are optional.
-10. [ ] **Operations agent** (un-tabled 2026-12-06; scope below, decisions pending): keeps
+10. [ ] *(tabled again 2026-12-06, until the dashboard is polished)* **Operations agent** (scope below, decisions pending): keeps
     `pps_live` moving as if people run the plant. Each run catches the ERP up from the last
     simulated day to today: customer orders, deliveries, invoices and payments; MRP/kanban
     POs, receipts, supplier bills and payments; batch starts and finishes; monthly utility

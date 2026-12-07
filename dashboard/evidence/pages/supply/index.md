@@ -62,10 +62,12 @@ order by week
 
 <div><small>Forward plan from current ERP stock, orders and the 2027 demand plan</small></div>
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={tiles} value=load_13w title="Fermenter load, next 13 weeks" fmt=pct0 link="/supply/master-schedule" />
 <BigValue data={tiles} value=peak_month_util title="Peak month, 2027" fmt=pct0 comparison=peak_month comparisonTitle="" link="/supply/scenarios" />
 <BigValue data={tiles} value=min_stock_t title="Lowest projected stock (t)" fmt=num1 comparison=min_stock_vs_ss comparisonTitle="t above safety stock" comparisonFmt=num1 link="/supply/master-schedule" />
 <BigValue data={tiles} value=open_actions title="Planner actions" fmt=num0 link="/supply/master-schedule" />
+</div>
 
 ## S&OP Plan: Demand, Production and Capacity
 

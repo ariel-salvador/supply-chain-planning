@@ -82,11 +82,13 @@ from pps.plan_2027
 
 <div><small>Last 12 months · forecast = the annual demand plan</small></div>
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={acc_spark} value=accuracy_12m title="Forecast accuracy" fmt=pct1 sparkline=month sparklineType=line
     comparison=accuracy_gap comparisonTitle="vs 85% target" comparisonFmt=pct1 link="/demand/accuracy" />
 <BigValue data={tiles} value=bias_12m title="Bias (+ = over-forecast)" fmt=pct1 link="/demand/accuracy" />
 <BigValue data={tiles} value=tracking_signal title="Tracking signal (±4)" fmt=num1 link="/demand/accuracy" />
 <BigValue data={tiles} value=fva_latest title="Value added vs naive forecast, 2026" fmt=pct1 link="/demand/accuracy" />
+</div>
 
 ## Demand Trend: Orders vs Forecast
 

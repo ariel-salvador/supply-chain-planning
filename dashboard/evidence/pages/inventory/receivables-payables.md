@@ -29,8 +29,10 @@ select (select sum(open_usd) from ${ar}) as ar_usd, (select sum(open_usd) from $
 
 <small>Open items today. Customers pay on 30-day terms.</small>
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={totals} value=ar_usd title="Open receivables" fmt=usd0k />
 <BigValue data={totals} value=ap_usd title="Open payables" fmt=usd0k />
+</div>
 
 ## Cash-to-Cash Components: DIO, DSO, DPO
 
