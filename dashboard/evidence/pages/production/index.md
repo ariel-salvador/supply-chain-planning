@@ -33,7 +33,7 @@ from ${monthly}
 ```
 
 ```sql util
-select month, batches_started, capacity_batches as capacity,
+select month, batches_started / nullif(capacity_batches, 0) as utilization,
        case when month = '2025-08-01' then 'Shutdown + glucose outage'
             when month(month) = 8 then 'Planned shutdown'
             when month = '2025-03-01' then 'Contamination: fermenter down'
@@ -58,27 +58,29 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 
 <div><small>Fermentation, last 12 months</small></div>
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={tiles} value=attainment title="Schedule attainment" fmt=pct1 comparison=attainment_gap comparisonTitle="vs 95% target" comparisonFmt=pct1 link="/production/batch-log" />
 <BigValue data={tiles} value=yield_pct title="Yield vs standard batch" fmt=pct1 link="/production/batch-log" />
 <BigValue data={tiles} value=lost_usd_k title="Yield loss ($k)" fmt=num0 link="/production/batch-log" />
 <BigValue data={tiles} value=utilization title="Fermenter utilization" fmt=pct0 link="/production/batch-log" />
+</div>
 
 ## Fermenter Utilization
 
-<small>Descriptive · monthly · hover a month for events</small>
+<small>Descriptive · batches started ÷ capacity · hover a month for events</small>
 
-<Chart data={util} x=month yAxisTitle="batches" title="Batches started vs fermenter capacity"
+<Chart data={util} x=month yFmt=pct0 yMax=1 title="Fermenter utilization by month"
     echartsOptions={{tooltip: {formatter: (params) => {
         const ps = Array.isArray(params) ? params : [params];
         const t = new Date(ps[0].axisValue);
         const row = util.find(r => new Date(r.month).getTime() === t.getTime());
-        const out = ['<b>' + t.toLocaleDateString('en-US', {month: 'short', year: 'numeric', timeZone: 'UTC'}) + '</b>'];
-        ps.forEach(p => out.push(p.marker + ' ' + p.seriesName + ': ' + Math.round(Array.isArray(p.value) ? p.value[1] : p.value)));
+        const v = Array.isArray(ps[0].value) ? ps[0].value[1] : ps[0].value;
+        const out = ['<b>' + t.toLocaleDateString('en-US', {month: 'short', year: 'numeric', timeZone: 'UTC'}) + '</b>',
+                     ps[0].marker + ' Utilization: ' + Math.round(v * 100) + '%'];
         if (row && row.event) out.push('<i>' + row.event + '</i>');
         return out.join('<br/>');
     }}}}>
-    <Bar y=batches_started fillColor='#236aa4' />
-    <Line y=capacity lineColor='#e8590c' lineType=dashed />
+    <Bar y=utilization fillColor='#236aa4' />
 </Chart>
 
 ## Schedule Attainment
@@ -111,7 +113,7 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 - **Schedule attainment:** batches started in their planned week ÷ batches planned. Target 95% [mock].
 - **Yield:** output ÷ standard batch (12,000 kg).
 - **Yield loss:** standard − actual output, at standard cost.
-- **Utilization:** batches started ÷ fermenter capacity.
+- **Utilization:** batches started ÷ batches the fermenters could run that month.
 - Batch outcomes and causes are [mock].
 
 </Details>

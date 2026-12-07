@@ -68,10 +68,12 @@ select (select sum(value_usd) from ${weekly} where week = (select max(week) from
 
 <div><small>At standard cost · days over the last 3 months</small></div>
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={tiles} value=value_usd title="Inventory value" fmt=usd0k />
 <BigValue data={tiles} value=dio title="Days of inventory" fmt=num0 comparison=dio_gap comparisonTitle="days vs 25 target" comparisonFmt=num0 downIsGood=true />
 <BigValue data={tiles} value=cash_to_cash title="Cash-to-cash (days)" fmt=num0 comparison=c2c_gap comparisonTitle="days vs 30 target" comparisonFmt=num0 downIsGood=true link="/inventory/receivables-payables" />
 <BigValue data={tiles} value=ar_past_due title="Receivables past due" fmt=usd0k link="/inventory/receivables-payables" />
+</div>
 
 ## Inventory Value by Category
 

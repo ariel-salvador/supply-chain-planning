@@ -1,6 +1,21 @@
 ---
 title: End-to-end supply chain planning
+queries:
+  - findings.sql
 ---
+
+<script>
+    $: f = findings?.[0] ?? {};
+    $: g = facts?.[0] ?? {};
+    $: v = {
+        first_month: fmt(g.first_month, 'mmmm yyyy'),
+        last_month: fmt(g.last_month, 'mmmm yyyy'),
+        launch_lead_weeks: fmt(f.launch_lead_weeks, 'num0'),
+        peak_plan: fmt(f.peak_plan, 'pct0'),
+        peak_weighted: fmt(f.peak_weighted, 'pct0'),
+        buying_var_usd: fmt(f.buying_var_usd, 'usd1k'),
+    };
+</script>
 
 ```sql facts
 select
@@ -18,10 +33,12 @@ select
 A supply chain planning system for a fictional plant that makes whey protein by
 fermentation. It runs on an ERP, a planning engine I wrote, and this dashboard.
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={facts} value=months title="Months of history" fmt=num0 />
 <BigValue data={facts} value=revenue_ttm title="Revenue, last 12 months" fmt=usd1m />
 <BigValue data={facts} value=batches title="Batches produced" fmt=num0 />
 <BigValue data={facts} value=opportunities title="CRM opportunities" fmt=num0 />
+</div>
 
 ## Planning process
 
@@ -48,10 +65,10 @@ Process overview: [Manufacturing process](/process).
 
 ## Key findings
 
-- **Demand:** the CRM showed a customer launch eight weeks before the orders came. [Demand planning](/demand)
-- **Capacity:** the 2027 plan fits three fermenters; the weighted pipeline pushes the peak to 97%. [Scenarios](/supply/scenarios)
-- **Price variance:** nearly all of it is the corn market; buying added $4k. [Price variance](/materials/price-variance)
-- **SKU mix:** the bulk-bag SKU needed 30% more safety stock to hold service. [Inventory](/inventory)
+- **Demand:** the CRM showed a customer launch {v.launch_lead_weeks} weeks before the orders came. [Demand planning](/demand)
+- **Capacity:** the 2027 plan peaks at {v.peak_plan} of fermenter capacity; the weighted pipeline pushes it to {v.peak_weighted}. [Scenarios](/supply/scenarios)
+- **Price variance:** nearly all of it is the corn market; buying added {v.buying_var_usd}. [Price variance](/materials/price-variance)
+- **SKU mix:** the bulk-bag SKU needed about 30% more safety stock to hold service. [Inventory](/inventory)
 
 ## Data
 
@@ -59,5 +76,5 @@ Process overview: [Manufacturing process](/process).
 - **Real:** commodity prices (FRED, EIA) and process parameters from published studies.
 - Every number traces to a cited, estimated or mock source. Commentary: [Analysis notes](/analysis).
 
-<small>Data from <Value data={facts} column=first_month fmt='mmmm yyyy' /> to <Value data={facts} column=last_month fmt='mmmm yyyy' />.
+<small>Data from {v.first_month} to {v.last_month}.
 Code and sources: github.com/ariel-salvador/supply-chain-planning.</small>

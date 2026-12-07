@@ -52,9 +52,11 @@ select sum(premium_usd) as premium_usd, sum(qty_received) as kg, sum(ppv_usd) as
 
 <div><small>Diagnostic · market move vs buying decisions</small></div>
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={split_tiles} value=total_usd title="Total price variance" fmt=usd0k />
 <BigValue data={split_tiles} value=market_usd title="Market variance" fmt=usd0k />
 <BigValue data={split_tiles} value=buying_usd title="Buying variance" fmt=usd0k />
+</div>
 
 <BarChart data={split} x=year y={['market', 'buying']} type=stacked sort=false yFmt=usd0k
     colorPalette={['#236aa4', '#e8590c']} title="Price variance by year: market vs buying" />
@@ -71,9 +73,11 @@ select sum(premium_usd) as premium_usd, sum(qty_received) as kg, sum(ppv_usd) as
 
 <small>Diagnostic · backup supplier's price vs the preferred mill's</small>
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={outage_total} value=premium_usd title="Premium paid to the backup" fmt=usd0k />
 <BigValue data={outage_total} value=ppv_usd title="Variance vs standard" fmt=usd0k />
 <BigValue data={outage_total} value=kg title="Glucose bought in the outage (kg)" fmt=num0 />
+</div>
 
 <DataTable data={outage}>
     <Column id=order_ref title="PO" />

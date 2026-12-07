@@ -44,6 +44,8 @@ process parameters are cited, and demand is mock. This repo will be **public**.
 - **Captions are a few words** ("Diagnostic · last 3 months"); definitions are one line;
   notes are one or two bullets per section, each a finding with its number.
 - Four KPI tiles per row. No cute phrasing.
+- **Numbers in prose come from data** (`dashboard/evidence/queries/findings.sql`, formatted
+  in a page `<script>`), never typed in, so text can't drift from the charts.
 
 ## Layout
 

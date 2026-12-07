@@ -38,10 +38,12 @@ from pps.pipeline where deal_type = 'New business'
 
 <div><small>Descriptive · new business only · mock deals</small></div>
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={pipe_tiles} value=open_deals title="Open deals" />
 <BigValue data={pipe_tiles} value=open_tonnes fmt=num0 title="Open volume (t/yr)" />
 <BigValue data={pipe_tiles} value=weighted_tonnes fmt=num0 title="Probability-weighted (t/yr)" />
 <BigValue data={pipe_tiles} value=win_rate fmt=pct0 title="Win rate (closed deals)" />
+</div>
 
 <FunnelChart data={open_funnel} nameCol=stage valueCol=deals showPercent=true legend=false
     title="Open deals by stage" />

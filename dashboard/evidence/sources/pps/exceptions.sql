@@ -50,7 +50,7 @@ reorder as (   -- Odoo's replenishment view: forecast below the reorder point (k
 ), capacity as (   -- fermenters over capacity in the forward plan
     select 'Supply planning' as section,
            'Fermenters over capacity, week of ' || strftime(week, '%d %b %Y') as exception,
-           'Move a batch start a week later or add a shift' as action,
+           'Move one batch start a week later' as action,
            (load_h - capacity_h) / load_h * (select sum(planned_mps) / count(*) filter (where planned_mps > 0) from plan_mps)
              * (select std_usd_per_uom from std where item = 'BLG-PWD') as value_usd
     from plan_rccp where version = 'plan' and overloaded

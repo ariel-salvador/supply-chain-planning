@@ -50,10 +50,12 @@ select
 
 <div><small>Forward plan vs reorder levels · supplier figures last 12 months</small></div>
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={tiles} value=covered_share title="Covered by open orders, 4 weeks" fmt=pct0 />
 <BigValue data={tiles} value=order_now title="Orders to place this week" fmt=num0 />
 <BigValue data={tiles} value=supplier_otif title="Supplier on time in full" fmt=pct1 link="/materials/suppliers" />
 <BigValue data={tiles} value=ppv_usd title="Price variance vs standard" fmt=usd0k link="/materials/price-variance" />
+</div>
 
 ## Purchase Recommendations
 

@@ -40,7 +40,7 @@ from (select max(month) as max_month from pps.plan_sop)
 ```sql actions
 select week, 'Fermenters over capacity' as exception,
        printf('%.0f fermenter hours needed vs %.0f available', load_h, capacity_h) as detail,
-       'Start the extra batch the following week, or add a shift; check stock stays above safety stock' as action
+       'Move one batch start to the following week; stock dips into safety stock briefly' as action
 from pps.plan_rccp where version = 'plan' and overloaded
 union all
 select week, 'Stock below safety stock',
@@ -55,17 +55,19 @@ union all
 select (select min(month) from pps.plan_scenarios where scenario = '+ weighted pipeline' and utilization >= 0.95),
        'Pipeline pushes fermenters above 95%',
        printf('%.0f%% peak with the weighted pipeline', 100 * (select max(utilization) from pps.plan_scenarios where scenario = '+ weighted pipeline')),
-       'Decide on extra shifts or a fourth fermenter before late-2027 deals close'
+       'Decide on a fourth fermenter before late-2027 deals close'
 where (select max(utilization) from pps.plan_scenarios where scenario = '+ weighted pipeline') >= 0.95
 order by week
 ```
 
 <div><small>Forward plan from current ERP stock, orders and the 2027 demand plan</small></div>
 
+<div class="grid grid-cols-2 lg:grid-cols-4">
 <BigValue data={tiles} value=load_13w title="Fermenter load, next 13 weeks" fmt=pct0 link="/supply/master-schedule" />
 <BigValue data={tiles} value=peak_month_util title="Peak month, 2027" fmt=pct0 comparison=peak_month comparisonTitle="" link="/supply/scenarios" />
 <BigValue data={tiles} value=min_stock_t title="Lowest projected stock (t)" fmt=num1 comparison=min_stock_vs_ss comparisonTitle="t above safety stock" comparisonFmt=num1 link="/supply/master-schedule" />
 <BigValue data={tiles} value=open_actions title="Planner actions" fmt=num0 link="/supply/master-schedule" />
+</div>
 
 ## S&OP Plan: Demand, Production and Capacity
 
