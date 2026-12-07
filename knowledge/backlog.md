@@ -54,6 +54,13 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
     run `pytest` and `scripts/pre_push_check.py` on every pull request so the guardrails run
     on GitHub, not only locally. Open: how the deny-list scan runs in CI without committing
     the list (a repository secret, or skip that step in CI).
+13. [ ] **Second project: supplier risk scorecard** (scoped 2026-12-06; **review 2027-01-06**,
+    after a month of applications). Separate repo and site. Public FDA data (enforcement
+    reports, inspections, warning letters, drug shortages) for one biopharma material
+    category; Excel (Power Query) scoring model + Tableau Public dashboard (covers #8) +
+    a one-page buyer write-up (which suppliers to dual-source and why). ~3 h/week for 6–8
+    weeks. Week 1 is a go/no-go on data coverage: many consumable/polymer suppliers are not
+    FDA-inspected, so the category may need to shift to one the data covers.
 
 ## P1
 - [x] ~~Bioreactor working volume~~: 80 % final / 50 % initial (Humbird 2011). Batch = 12,000 kg rBLG.
