@@ -131,6 +131,7 @@ from pps.plan_2027
 - **Bias:** Σ(forecast − orders) ÷ Σ orders; positive = over-forecast.
 - **Tracking signal:** Σ(orders − forecast) ÷ mean |orders − forecast|, last 12 months; beyond ±4, re-fit.
 - **Value added:** plan accuracy minus the naive "same month last year" forecast's.
+- **Statistical forecast:** Holt-Winters exponential smoothing (seasonal, damped trend), refit each month on the orders known then.
 - **Pipeline:** each open deal adds its annual volume ÷ 12 per month after expected close,
   weighted by win probability. Renewals are already in the plan.
 
