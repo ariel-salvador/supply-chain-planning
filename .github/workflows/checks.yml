@@ -1,0 +1,37 @@
+# Tests and the public-repo safety check on every pull request and push to main (#12).
+# The deny-list stays private: it comes from the optional repository secret PPS_DENYLIST
+# (one term per line). Without the secret that scan is skipped with a warning; the
+# checker never prints the list.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Write deny-list from secret (if set)
+        env:
+          DENYLIST: ${{ secrets.PPS_DENYLIST }}
+        run: |
+          if [ -n "$DENYLIST" ]; then
+            umask 077
+            printf '%s\n' "$DENYLIST" > "$RUNNER_TEMP/denylist.txt"
+            echo "PPS_DENYLIST=$RUNNER_TEMP/denylist.txt" >> "$GITHUB_ENV"
+          fi
+      - name: Pre-push check (tests, assumptions, secrets and personal-info scan)
+        run: python scripts/pre_push_check.py --all

@@ -8,7 +8,7 @@ research recommends for an end-to-end planning dashboard, with where our data st
 **Type:** D descriptive · Dg diagnostic · P predictive · Rx prescriptive.
 **Status:** ✅ live · 🟢 data ready (marts or engine output), not yet shown · 🟡 needs a
 small addition (extract column, engine export, derived calc) · 🔴 needs new data or
-modelling. Targets for the mock case are [mock]/[estimate]; external benchmarks appear only
+modelling · ⚪ not built on purpose (reason in the note). Targets for the mock case are [mock]/[estimate]; external benchmarks appear only
 as dated context.
 
 ## Dashboard structure (decided 2026-11-29)
@@ -103,6 +103,7 @@ pages: `demand/accuracy` and `demand/pipeline`.
 | Fermenter utilisation and load vs capacity (RCCP) | D, P, Dg | ✅ | forward: `plan_rccp` (ADR 0024), Supply page; history: `production_monthly`, Production page |
 | Batch yield, short and lost batches, lost output by cause | D, Dg | ✅ | `production_batches` (ADR 0025), Production page + Batch log |
 | Schedule attainment (batches started in their planned week) and late-start reasons | D, Dg | ✅ | MO planned vs actual start (ADR 0025), Production page |
+| QA right first time and retests by cause (powder lots) | D, Dg | ✅ | `qa_release` (ADR 0027), Production page |
 | MPS grid with demand / planning time fences | D | ✅ | `plan_mps`, Supply › Master schedule |
 | ATP by week | P | ✅ | `plan_mps`, Supply › Master schedule |
 | ATP by SKU (planning-bill split) | P | ✅ | `plan_mps_sku` (ADR 0026), Supply › Master schedule |
@@ -128,7 +129,7 @@ pages: `demand/accuracy` and `demand/pipeline`.
 | Health stratification (below SS, healthy, excess) | Dg | ✅ | latest on hand vs kanban levels, Inventory page |
 | Carrying cost at a stated rate | D | 🟢 | `mock_carrying_cost_rate` (20%) × value |
 | Recommended safety stock and order quantity | Rx | ✅ | kanban levels from `supplier_perf.reorder_levels` |
-| Aging / E&O | Dg | 🔴 | no lots or expiry modelled |
+| Aging / E&O | Dg | ⚪ | not built: powder turns in 2–3 weeks against a shelf life over a year, so aging would show everything fresh (ADR 0027) |
 
 ## 6. Purchasing / supplier scorecard (buyer, monthly)
 
@@ -163,9 +164,10 @@ pages: `demand/accuracy` and `demand/pipeline`.
 | Gross margin by quarter, list vs paid vs standard | D | ✅ | Finance page |
 | Receivables and payables by age | Dg | ✅ | Inventory › Receivables & payables |
 | Cash-to-cash and its parts (DIO, DSO, DPO) | Dg | ✅ | Inventory page + Receivables & payables |
-| Margin bridge from standard (PPV, yield / scrap, volume) | Dg | 🟡 | PPV ✅, scrap cost 🟢, volume variance needs a budget volume |
+| Margin bridge from standard (PPV, yield / scrap, volume) | Dg | ✅ | `margin_actual` (ADR 0027): standard vs actual cost by year, Customer profitability page; volume variance needs a budget volume |
 | Projected working capital from the plan | P | 🟡 | engine plan; needs export |
-| Gross margin by SKU and customer | D | ✅ | `margin_mix`; S&OP page (SKU) and Customer profitability page |
+| Gross margin by SKU and customer | D | ✅ | `margin_mix`, `margin_actual`; contract and volume-tier pricing (ADR 0027); S&OP page (SKU) and Customer profitability page |
+| Price realization (below list, by customer) | Dg | ✅ | `margin_actual`, Customer profitability page |
 | Cost to serve by customer | Dg | 🔴 | no freight / service costs modelled (gross margin by customer is live) |
 
 ## 9. Control tower / exceptions (all planners, daily)

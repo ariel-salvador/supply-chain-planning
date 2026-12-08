@@ -4,16 +4,19 @@
 --   yield variance      = (standard output - actual output) x standard cost, per fermentation batch;
 --                         a contaminated batch is lost whole; batches over standard count
 --                         as favourable
--- Actual COGS = standard COGS + both variances. Whole quarters only.
+-- Actual COGS = standard COGS + both variances. list_revenue_usd = the same kg at the 25 kg
+-- bag list price on the order date (price realization). Whole quarters only.
 with sales as (
     select date_trunc('quarter', f.date_delivered)                       as quarter,
            f.customer_name                                               as customer,
            case when f.product_code = 'BLG-PWD' then '25 kg bag' else 'Bulk bag' end as pack,
            sum(f.qty_delivered)                                          as kg,
            sum(f.qty_delivered * f.price_unit)                           as revenue_usd,
-           sum(f.qty_delivered * s.std_usd_per_uom)                      as std_cogs_usd
+           sum(f.qty_delivered * s.std_usd_per_uom)                      as std_cogs_usd,
+           sum(f.qty_delivered * l.list_price)                           as list_revenue_usd
     from fact_sales f
     join dim_standard_cost s on s.item = f.product_code and s.year = year(f.date_delivered)
+    asof left join dim_price_list l on f.date_order >= l.valid_from    -- 25 kg bag list price when ordered
     where f.date_delivered is not null
     group by 1, 2, 3
 ), ppv as (
@@ -34,7 +37,7 @@ with sales as (
 ), q as (
     select quarter, sum(kg) as q_kg from sales group by 1
 )
-select s.quarter, s.customer, s.pack, s.kg, s.revenue_usd, s.std_cogs_usd,
+select s.quarter, s.customer, s.pack, s.kg, s.revenue_usd, s.list_revenue_usd, s.std_cogs_usd,
        coalesce(ppv.ppv_usd, 0) * s.kg / q.q_kg        as ppv_usd,
        coalesce(yv.yield_var_usd, 0) * s.kg / q.q_kg   as yield_var_usd,
        s.std_cogs_usd + (coalesce(ppv.ppv_usd, 0) + coalesce(yv.yield_var_usd, 0)) * s.kg / q.q_kg as actual_cogs_usd
