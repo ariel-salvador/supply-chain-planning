@@ -1,50 +1,46 @@
 # Status (handoff)
 
-_Last updated: 2026-12-01 · branch **`mvp-polish`** (PRs #12–#20 merged) · repo
-**`ariel-salvador/supply-chain-planning`**, public. The old repo
+_Last updated: 2026-12-08 · branch **`data-realism`** (not pushed; PR #26 merged and
+published) · repo **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
 ## Current state
-- **Engine** M1–M6 merged (S&OP → MPS → MRP → purchasing → RCCP → sourcing). History:
-  [`CHANGELOG.md`](../CHANGELOG.md).
-- **ERP** (ADR 0017): `pps_live` is the system of record (append-only `pps-bot`, guarded
-  restore/install, backups); `pps_demo` is disposable and used for rehearsals.
-- **`pps_live` today** (rebuilt 2026-12-01 with ADR 0025): history 2023-01-02 → 2026-11-22:
-  667 sales orders, 304 POs, 686 MOs, 138 monthly utility bills, invoices, payments, 247
-  CRM opportunities; 10 suppliers (7 + 3 utilities); 21 products. All
-  `check_history.py` checks pass (stock per item, revenue, spend, dates, CRM, plans).
-- **Demand plan in the ERP** (ADR 0022): Manufacturing › Planning › Demand forecast;
-  FY2023–FY2027 plan versions, weekly by customer; FY2027 = 1,676 t [mock].
-- **CRM funnel** (ADR 0023): New → Qualified → Sampling → Proposition → Negotiation →
-  Won; 247 opportunities (46 open new-business deals); Sales pipeline on the Demand page.
-- **Dashboard** (Evidence) published at https://ariel-salvador.github.io/supply-chain-planning/
-  (not yet shared): S&OP summary, How the plant works, Demand, Supply, Production,
-  Materials, Inventory, Analysis. Republished 2026-11-30 from the saved marts; queries
-  now use history weeks only (the forecast runs 104 weeks forward).
-- **Process guide** `docs/process/production-process-guide.md`: up- and downstream timings,
-  BOM by phase, utilities.
+- **Engine** M1–M6 merged (S&OP → MPS → MRP → purchasing → RCCP → sourcing), plus a
+  Holt-Winters statistical forecast with a backtest by lag. 276 tests pass.
+- **ERP** (ADR 0017): `pps_live` is the system of record (append-only `pps-bot`).
+  **Rebuilt 2026-12-08** with ADR 0027 (contract pricing, volume tiers, lumpy co-packer
+  orders, QA release holds): history 2023-01-02 → 2026-11-22, 667 sales orders, 322 POs,
+  1,020 MOs, 247 CRM opportunities. All `check_history.py` checks pass. Backup of the
+  previous state: `backups/pps_live-20261208T090246Z.zip`.
+- **Dashboard** (Evidence) live at https://ariel-salvador.github.io/supply-chain-planning/
+  with groups 1–2 (credibility fixes, planning KPIs). Group 3–4 changes are local only.
 
-## Done this block (2026-11-30)
-- **ADR 0021, utilities and consumables in the BOM** (code done, tests pass): CSL,
-  antifoam, Tween 80, SO₂, NaOH, HNO₃, MF membranes, filter cloths (stocked, kanban,
-  bought on POs); electricity, natural gas, water (metered, billed monthly by 3 fictional
-  utilities, priced on BLS power PPI / Henry Hub). Standard cost $10.2–11.3/kg, margin
-  26–29% [mock plant]. Feedstock-only cost and forward buys exclude utilities.
-- Dashboard forward-week fix; guide and process page show all inputs in the BOM.
+## Done this block (2026-12-07 → 08)
+- Group 2 published (PR #26): statistical forecast and FVA, accuracy by lag, OEE,
+  margin by SKU and customer.
+- Group 3 (ADR 0027): contract and volume-tier pricing, lumpy bulk orders, QA release
+  with retests; margin at actual cost (`margin_actual`), price realization, Quality
+  Release section; analysis notes from data. Aging/E&O not built (powder turns in weeks).
+- Group 4: README rewritten; KPI catalog statuses; `.github/workflows/checks.yml` (tests
+  + pre-push check on every PR; deny-list from optional secret `PPS_DENYLIST`).
+- New numbers: OTIF 92.9% (was 95.9%), gross margin 25.4% (24.4% at actual), bulk-bag
+  accuracy 84% vs 86% for 25 kg bags, QA right first time 93%.
 
 ## In progress
-- **MVP live (2026-12-02):** bulk-bag SKU and the user's review fixes published (PR #20);
-  all 17 live pages checked (load, data, no fresh console errors; landing readable on a
-  phone). The user is sharing the link in applications.
+- Waiting for the user's review of groups 3–4 in the local preview, then push, merge,
+  publish.
 
 ## Next 3 steps
-1. Watch for feedback from shares; small polish as it comes.
-2. Optional: market vs buying price variance split; to-do #5 Google Sheets.
-3. Tableau (#8) waits for the user's account; tabled #9 demo database, #10 operations agent.
+1. User review → push `data-realism`, PR, merge, publish.
+2. Decide the CI email allowlist (`support@evidence.dev` in `scripts/publish_evidence.py`
+   fails the `--all` scan); otherwise the new GitHub check fails.
+3. Then: tabled items (#10 operations agent, #13 second project review 2027-01-06, #8 Tableau).
 
 ## Open questions
-- Powder lead time: downstream + QA is ~9–10 days vs 1 week in the plan (backlog).
-- Utility and consumable rates are partly estimates or mocks (ADR 0021); SIP steam has no
-  published figure.
+- SKU margin lines still run fairly parallel (gap 3–4 pts): corn was stable in 2025–26,
+  so contract lag adds little. More spread would need stronger price swings or bigger
+  tier steps; ask the user.
+- OTIF now sits below its 95% target: keep (it's the story QA holds and lumpy orders
+  tell) or raise bulk safety stock?
+- Utility and consumable rates are partly estimates or mocks (ADR 0021).
 - Company name keeps "(fictional)" until a new invented name is chosen (on hold).
-- Tableau waits for the user's Tableau Public account. See `knowledge/backlog.md`.
