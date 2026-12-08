@@ -38,6 +38,9 @@ fc12 as (
 ),
 oee12 as (select * from pps.oee_base where d > (select max(d) from pps.oee_base where produced > 0) - interval 12 month),
 mm4 as (select * from pps.margin_mix where quarter > (select max(quarter) from pps.margin_mix) - interval 12 month),
+ma4 as (select * from pps.margin_actual where quarter > (select max(quarter) from pps.margin_actual) - interval 12 month),
+qa12 as (select * from pps.qa_release where date_finished > (select max(date_finished) from pps.qa_release) - interval 12 month),
+sku12 as (select * from pps.demand_sku_monthly where month > (select max(month) from pps.demand_sku_monthly) - interval 12 month),
 t as (select * from pps.targets)
 select
     (select otif_ttm from pps.kpis)                                              as otif,
@@ -57,7 +60,7 @@ select
     (select sum(lost_usd) from ferm12)                                            as yield_loss_usd,
     (select lower(late_reason) from ferm12 where late_reason <> ''
       group by 1 order by count(*) desc, 1 limit 1)                               as top_late_reason,
-    (select lower(issue) from ferm12 where issue <> '' group by 1 order by sum(lost_kg) desc, 1 limit 1) as top_loss_cause,
+    (select replace(lower(issue), 'ph ', 'pH ') from ferm12 where issue <> '' group by 1 order by sum(lost_kg) desc, 1 limit 1) as top_loss_cause,
     (select sum(spend_usd) filter (where product_code = 'GLUCOSE') / sum(spend_usd) from lines12) as glucose_share,
     (select sum(buying_var_usd) from pps.ppv_split)                               as buying_var_usd,
     (select sum(market_var_usd) / sum(ppv_usd) from pps.ppv_split)                as market_share_of_ppv,
@@ -70,4 +73,9 @@ select
             * (sum(produced) - sum(scrapped)) / sum(produced) from oee12)          as oee,
     (select 1 - sum(cogs_usd) / sum(revenue_usd) from mm4 where pack = '25 kg bag') as gm_bag,
     (select 1 - sum(cogs_usd) / sum(revenue_usd) from mm4 where pack = 'Bulk bag')  as gm_bulk,
+    (select 1 - sum(actual_cogs_usd) / sum(revenue_usd) from ma4)                  as gm_actual,
+    (select avg(right_first_time::int) from qa12)                                  as right_first_time,
+    (select count(*) filter (where not right_first_time) from qa12)                as qa_retests,
+    (select 1 - sum(abs(ordered_kg - plan_kg)) / sum(ordered_kg) from sku12 where pack = '25 kg bag') as acc_bag,
+    (select 1 - sum(abs(ordered_kg - plan_kg)) / sum(ordered_kg) from sku12 where pack = 'Bulk bag')  as acc_bulk,
     (select month from latest)                                                    as as_of

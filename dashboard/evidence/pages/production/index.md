@@ -146,12 +146,11 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 
 <small>Diagnostic · powder lots, by quarter · a failed test means a retest and a week's hold</small>
 
-<Grid cols=2>
-    <BarChart data={qa_q} x=quarter y=right_first_time yFmt=pct0 yMin=0.7 yMax=1 sort=false colorPalette={['#236aa4']}
-        title="Right first time" />
-    <BarChart data={qa_causes} x=cause y=lots swapXY=true sort=false colorPalette={['#e8590c']}
-        title="Retests by cause, all years" />
-</Grid>
+<BarChart data={qa_q} x=quarter y=right_first_time yFmt=pct0 yMin=0.7 yMax=1 sort=false colorPalette={['#236aa4']}
+    title="Right first time" />
+
+<BarChart data={qa_causes} x=cause y=lots swapXY=true sort=false colorPalette={['#e8590c']}
+    title="Retests by cause, all years" />
 
 ## Schedule Attainment
 

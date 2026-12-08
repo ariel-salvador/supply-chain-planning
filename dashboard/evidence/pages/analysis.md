@@ -35,17 +35,23 @@ queries:
         least_accurate_customer: f.least_accurate_customer ?? '',
         top_late_reason: f.top_late_reason ?? '',
         top_loss_cause: f.top_loss_cause ?? '',
+        gm_actual: fmt(f.gm_actual, 'pct1'),
+        fva_pts: f.stat_accuracy == null ? '-' : fmt((f.plan_accuracy_same_months - f.stat_accuracy) * 100, 'num1'),
+        right_first_time: fmt(f.right_first_time, 'pct0'),
+        qa_retests: fmt(f.qa_retests, 'num0'),
+        acc_bag: fmt(f.acc_bag, 'pct0'),
+        acc_bulk: fmt(f.acc_bulk, 'pct0'),
     };
 </script>
 
 <small>Data through {v.as_of}.</small>
 
 ## S&OP Summary
-- On time in full is {v.otif} against a {v.otif_target} target; gross margin is {v.gross_margin} against {v.gross_margin_target}: bulk bags earn {v.gm_bulk} against {v.gm_bag} for 25 kg bags.
+- On time in full is {v.otif} against a {v.otif_target} target; gross margin is {v.gross_margin} against {v.gross_margin_target}: bulk bags earn {v.gm_bulk} against {v.gm_bag} for 25 kg bags. At actual cost the margin is {v.gm_actual}.
 - Fermenters ran at {v.utilization} of capacity over the last 12 months: room to grow.
 
 ## Demand Planning
-- The plan is {v.forecast_accuracy} accurate with {v.bias} bias; a statistical forecast scored {v.stat_accuracy} over the same months, so the plan adds no value over it.
+- The plan is {v.forecast_accuracy} accurate with {v.bias} bias ({v.acc_bulk} for bulk bags, {v.acc_bag} for 25 kg bags); a statistical forecast scored {v.stat_accuracy}, so the plan adds {v.fva_pts} points over it.
 - The CRM showed the beverage launch {v.launch_lead_weeks} weeks before the orders came.
 
 ## Supply Planning
@@ -54,7 +60,7 @@ queries:
 
 ## Production Planning
 - {v.attainment} of batches started on plan against a {v.attainment_target} target; the most common cause of a late start was {v.top_late_reason}.
-- OEE is {v.oee}; yield loss cost {v.yield_loss_usd} in the last 12 months, mostly from {v.top_loss_cause}.
+- OEE is {v.oee}; yield loss cost {v.yield_loss_usd} in the last 12 months, mostly from {v.top_loss_cause}. {v.right_first_time} of powder lots passed QA first time.
 
 ## Materials & Suppliers
 - Glucose is {v.glucose_share} of material spend; nearly all price variance is the corn market (buying added {v.buying_var_usd}).
