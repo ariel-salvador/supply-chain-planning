@@ -37,10 +37,7 @@ published) · repo **`ariel-salvador/supply-chain-planning`**, public. The old r
 3. Then: tabled items (#10 operations agent, #13 second project review 2027-01-06, #8 Tableau).
 
 ## Open questions
-- SKU margin lines still run fairly parallel (gap 3–4 pts): corn was stable in 2025–26,
-  so contract lag adds little. More spread would need stronger price swings or bigger
-  tier steps; ask the user.
-- OTIF now sits below its 95% target: keep (it's the story QA holds and lumpy orders
-  tell) or raise bulk safety stock?
+- Decided 2026-12-09 (user): keep SKU margins as they are (3–4 pts apart; revisit later)
+  and keep OTIF below its 95% target as part of the story.
 - Utility and consumable rates are partly estimates or mocks (ADR 0021).
 - Company name keeps "(fictional)" until a new invented name is chosen (on hold).
