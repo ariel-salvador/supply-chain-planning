@@ -33,5 +33,7 @@ jobs:
             printf '%s\n' "$DENYLIST" > "$RUNNER_TEMP/denylist.txt"
             echo "PPS_DENYLIST=$RUNNER_TEMP/denylist.txt" >> "$GITHUB_ENV"
           fi
-      - name: Pre-push check (tests, assumptions, secrets and personal-info scan)
-        run: python scripts/pre_push_check.py --all
+      - name: Tests
+        run: python -m pytest -q -o addopts=
+      - name: Pre-push check (assumptions, secrets and personal-info scan)
+        run: python scripts/pre_push_check.py --all --no-tests
