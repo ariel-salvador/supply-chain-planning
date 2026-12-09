@@ -1,7 +1,6 @@
 # Status (handoff)
 
-_Last updated: 2026-12-08 · branch **`data-realism`** (not pushed; PR #26 merged and
-published) · repo **`ariel-salvador/supply-chain-planning`**, public. The old repo
+_Last updated: 2026-12-09 · groups 1–4 merged and published (PRs #26, #27) · repo **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
 ## Current state
@@ -13,7 +12,7 @@ published) · repo **`ariel-salvador/supply-chain-planning`**, public. The old r
   1,020 MOs, 247 CRM opportunities. All `check_history.py` checks pass. Backup of the
   previous state: `backups/pps_live-20261208T090246Z.zip`.
 - **Dashboard** (Evidence) live at https://ariel-salvador.github.io/supply-chain-planning/
-  with groups 1–2 (credibility fixes, planning KPIs). Group 3–4 changes are local only.
+  with groups 1–4 (published 2026-12-09). GitHub check (tests + safety scan) runs on every PR.
 
 ## Done this block (2026-12-07 → 08)
 - Group 2 published (PR #26): statistical forecast and FVA, accuracy by lag, OEE,
@@ -27,14 +26,12 @@ published) · repo **`ariel-salvador/supply-chain-planning`**, public. The old r
   accuracy 84% vs 86% for 25 kg bags, QA right first time 93%.
 
 ## In progress
-- Waiting for the user's review of groups 3–4 in the local preview, then push, merge,
-  publish.
+- Nothing open.
 
 ## Next 3 steps
-1. User review → push `data-realism`, PR, merge, publish.
-2. Decide the CI email allowlist (`support@evidence.dev` in `scripts/publish_evidence.py`
-   fails the `--all` scan); otherwise the new GitHub check fails.
-3. Then: tabled items (#10 operations agent, #13 second project review 2027-01-06, #8 Tableau).
+1. Feedback on the published dashboard; small polish as it comes.
+2. Optional: add the deny-list as the `PPS_DENYLIST` repository secret so CI runs that scan too.
+3. Tabled: #10 operations agent, #13 second project (review 2027-01-06), #8 Tableau.
 
 ## Open questions
 - Decided 2026-12-09 (user): keep SKU margins as they are (3–4 pts apart; revisit later)
