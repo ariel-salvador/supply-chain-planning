@@ -53,7 +53,7 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
     distributor; domestic vs export). Unlocks SKU-level accuracy, ABC×XYZ by SKU, and a
     "declining core vs growing niche" demand-trend view. Promotions don't apply to a B2B
     ingredient; the equivalent is customer launch events, already shown as lift vs plan.
-12. [ ] **Automated checks (GitHub Actions)** (raised 2026-12-03; the user will circle back):
+12. [x] **Automated checks (GitHub Actions)** (workflow added 2026-12-08; open: allowlist `support@evidence.dev` or the `--all` scan fails) (raised 2026-12-03; the user will circle back):
     run `pytest` and `scripts/pre_push_check.py` on every pull request so the guardrails run
     on GitHub, not only locally. Open: how the deny-list scan runs in CI without committing
     the list (a repository secret, or skip that step in CI).
@@ -64,7 +64,7 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
     a one-page buyer write-up (which suppliers to dual-source and why). ~3 h/week for 6–8
     weeks. Week 1 is a go/no-go on data coverage: many consumable/polymer suppliers are not
     FDA-inspected, so the category may need to shift to one the data covers.
-14. [ ] **Dashboard improvements** (agreed 2026-12-06; do in this order, next session):
+14. [ ] **Dashboard improvements** (groups 1–2 published; 3–4 built 2026-12-08 on `data-realism`, ADR 0027, awaiting review) (agreed 2026-12-06; do in this order, next session):
     1. *Credibility:* pull hard-coded numbers (Analysis notes, home findings) from data;
        fermenter chart as utilization %; phone-width check; live-site load time.
     2. *Planning skills:* statistical forecast (exponential smoothing), FVA vs it and

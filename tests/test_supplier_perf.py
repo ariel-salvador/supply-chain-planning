@@ -10,9 +10,17 @@ import math
 import numpy as np
 import pandas as pd
 import pytest
+from pathlib import Path
 
 from ppsim import supplier_perf as perf
 from ppsim.pipeline import run
+
+
+# Uses the local FRED download (data/raw is gitignored, and FRED/IMF series can't be
+# committed), so it is skipped on a fresh checkout such as CI.
+needs_fred_cache = pytest.mark.skipif(
+    not any((Path(__file__).resolve().parents[1] / "data" / "raw" / "fred").glob("*.csv")),
+    reason="FRED cache not downloaded (run scripts/fetch_data.py)")
 
 
 @pytest.fixture
@@ -147,6 +155,7 @@ def test_forward_buy_needs_a_price_index(res, sourcing_cfg):
     assert perf.forward_buy(sourcing_cfg, res.awards, res.should_cost, res.usage, pd.DataFrame()).empty
 
 
+@needs_fred_cache
 def test_blg_forward_buy_only_covers_items_with_a_linked_series():
     r = run("products/blg_whey_protein.yaml", offline=True)
     assert set(r.forward_buy["item"]) == {"GLUCOSE"}       # NATGAS is indexed but metered, not stockable

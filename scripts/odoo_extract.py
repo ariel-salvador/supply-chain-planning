@@ -224,7 +224,8 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
          "origin": "origin"},
         script_uids, demo), ["date_order", "date_planned", "date_received"], ["product", "vendor"], "date_planned")
 
-    shop = [f for f in ("x_pps_planned_start", "x_pps_issue", "x_pps_late_reason")      # ADR 0025
+    shop = [f for f in ("x_pps_planned_start", "x_pps_issue", "x_pps_late_reason",      # ADR 0025
+                        "x_pps_qa_released", "x_pps_qa_result")                         # ADR 0027
             if f in o.call("mrp.production", "fields_get", attributes=["type"])]
     mos = o.search_read("mrp.production", [], ["name", "product_id", "product_qty", "qty_produced", "date_start",
                                                "date_finished", "state", "origin", "bom_id", "create_uid", *key, *shop])
@@ -237,8 +238,9 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
             mo[f] = mo[f].where(mo[f] != False, None)                            # Odoo sends False for empty
         mo = mo.drop(columns=[c for c in ("create_uid", PPS_KEY, "bom_id") if c in mo]).rename(
             columns={"id": "mo_id", "name": "mo_ref", "product_id": "product", "x_pps_planned_start": "planned_start",
-                     "x_pps_issue": "issue", "x_pps_late_reason": "late_reason"})
-    t["fact_production"] = finish(mo, ["date_start", "date_finished"] + (["planned_start"] if "planned_start" in mo else []),
+                     "x_pps_issue": "issue", "x_pps_late_reason": "late_reason",
+                     "x_pps_qa_released": "qa_released", "x_pps_qa_result": "qa_result"})
+    t["fact_production"] = finish(mo, ["date_start", "date_finished"] + [c for c in ("planned_start", "qa_released") if c in mo],
                                   ["product"], "date_start")
 
     quants = o.search_read("stock.quant", [["location_id.usage", "=", "internal"]],

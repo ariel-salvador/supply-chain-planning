@@ -19,7 +19,7 @@ import math
 import operator
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Set, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 import yaml
 
@@ -301,6 +301,8 @@ class CustomerProfile:
     pay_days: float     # average days from invoice to payment
     discount: float = 0.0  # off the list price
     sku: str = ""       # the finished SKU it buys (ADR 0026); "" = the demand item
+    contract_month: int = 0   # month its yearly contract price is set (ADR 0027); 0 = pays the list price
+    order_cv: float = 0.0     # order-to-order size variation (ADR 0027)
 
 
 @dataclass(frozen=True)
@@ -349,6 +351,11 @@ class ProductionVariation:
     shutdown_month: int
     shutdown_weeks: int
     shutdown_prebuild_weeks: int
+    qa_release_days: float = 0.0          # QA hold on a finished powder lot (ADR 0027); 0 = none
+    qa_release_cv: float = 0.0
+    qa_retest_rate: float = 0.0           # lots that fail a test and are retested
+    qa_retest_days: float = 0.0           # extra hold for a retest
+    qa_retest_causes: Tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -407,6 +414,8 @@ class HistorySpec:
     rush_order_share: float = 0.0     # orders placed one week before due
     ship_hold_rate: float = 0.0       # shipments held one week
     sku_discount: Dict[str, float] = field(default_factory=dict)   # list-price discount by SKU (ADR 0026)
+    contract_months: int = 12         # contract price term (ADR 0027)
+    volume_tiers: Tuple[Tuple[float, float], ...] = ()   # (min order kg, discount), ascending (ADR 0027)
     events: Tuple[HistoryEvent, ...] = ()
     production: Optional[ProductionVariation] = None
 
@@ -940,7 +949,11 @@ def _load_history(h: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, 
             pay_days=r.planning(_req(cp, "pay_days", w), f"{w}.pay_days"),
             discount=r.planning(cp.get("discount"), f"{w}.discount"),
             sku=str(cp.get("sku", "")),
+            contract_month=int(cp.get("contract_month", 0)),   # calendar month: structural
+            order_cv=r.planning(cp.get("order_cv"), f"{w}.order_cv"),
         )
+        if not 0 <= profiles[cid].contract_month <= 12:
+            raise ConfigError(f"{w}.contract_month: must be 1-12 (or 0 for list price)")
         sku = profiles[cid].sku
         if sku and (sku not in items or items[sku].type != "finished"):
             raise ConfigError(f"{w}.sku: {sku!r} is not a finished item")
@@ -990,7 +1003,18 @@ def _load_history(h: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, 
         rush_order_share=r.planning(h.get("rush_order_share"), f"{where}.rush_order_share"),
         ship_hold_rate=r.planning(h.get("ship_hold_rate"), f"{where}.ship_hold_rate"),
         sku_discount={str(k): r.planning(v, f"{where}.sku_discount.{k}") for k, v in (h.get("sku_discount") or {}).items()},
+        contract_months=(_whole(r.planning(h["contract_months"], f"{where}.contract_months"), f"{where}.contract_months")
+                         or 12) if h.get("contract_months") else 12,
+        volume_tiers=_volume_tiers(h.get("volume_tiers") or [], r, f"{where}.volume_tiers"),
     )
+
+
+def _volume_tiers(raw: Sequence[Mapping[str, Any]], r: "_Resolver", where: str) -> Tuple[Tuple[float, float], ...]:
+    tiers = tuple((r.planning(_req(t, "min_kg", f"{where}[{i}]"), f"{where}[{i}].min_kg"),
+                   r.planning(_req(t, "discount", f"{where}[{i}]"), f"{where}[{i}].discount")) for i, t in enumerate(raw))
+    if any(b[0] <= a[0] for a, b in zip(tiers, tiers[1:])):
+        raise ConfigError(f"{where}: min_kg must increase")
+    return tiers
 
 
 def _load_crm(c: Mapping[str, Any], r: "_Resolver", customers: Mapping[str, Any], start: str, end: str) -> CrmSpec:
@@ -1042,7 +1066,14 @@ def _load_production(p: Mapping[str, Any], r: "_Resolver") -> ProductionVariatio
         ferm_time_cv=num("ferm_time_cv"), dsp_time_cv=num("dsp_time_cv"), late_start_rate=num("late_start_rate"),
         late_causes=causes("late_causes"), shutdown_month=whole("shutdown_month"), shutdown_weeks=whole("shutdown_weeks"),
         shutdown_prebuild_weeks=whole("shutdown_prebuild_weeks"),
+        qa_release_days=r.planning(p.get("qa_release_days"), f"{where}.qa_release_days"),
+        qa_release_cv=r.planning(p.get("qa_release_cv"), f"{where}.qa_release_cv"),
+        qa_retest_rate=r.planning(p.get("qa_retest_rate"), f"{where}.qa_retest_rate"),
+        qa_retest_days=r.planning(p.get("qa_retest_days"), f"{where}.qa_retest_days"),
+        qa_retest_causes=tuple(str(x) for x in (p.get("qa_retest_causes") or [])),
     )
+    if pv.qa_retest_rate and not pv.qa_retest_causes:
+        raise ConfigError(f"{where}: list at least one QA retest cause")
     if not (0 < pv.short_yield_low <= pv.short_yield_high < 1) or not (1 <= pv.shutdown_month <= 12):
         raise ConfigError(f"{where}: need 0 < short_yield_low <= short_yield_high < 1 and a month 1-12")
     if not pv.short_causes or not pv.late_causes:

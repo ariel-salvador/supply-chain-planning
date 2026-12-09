@@ -151,6 +151,13 @@ mock_event_spike_uplift,Demand uplift of the spiking customer during the spike,0
 mock_reprice_every_months,How often the powder list price is reset from current input costs,3,month,,,mock pricing policy (ADR 0018),,,low,mock,blg_whey_protein
 mock_discount_key_account,Price discount for the two largest (weekly) accounts,0.03,fraction,,,mock pricing policy (ADR 0018),,,low,mock,blg_whey_protein
 mock_discount_distributor,Price discount for the distributor (resale margin),0.06,fraction,,,mock pricing policy (ADR 0018),,,low,mock,blg_whey_protein
+mock_contract_term_months,Term of a customer's fixed contract price,12,month,,,mock pricing policy (ADR 0027),,,low,mock,blg_whey_protein
+mock_tier1_min_kg,Order size that earns the first volume discount,5000,kg,,,mock pricing policy (ADR 0027),,,low,mock,blg_whey_protein
+mock_tier1_discount,Volume discount for orders of 5 t or more,0.015,fraction,,,mock pricing policy (ADR 0027),,,low,mock,blg_whey_protein
+mock_tier2_min_kg,Order size that earns the second volume discount,10000,kg,,,mock pricing policy (ADR 0027),,,low,mock,blg_whey_protein
+mock_tier2_discount,Volume discount for orders of 10 t or more,0.03,fraction,,,mock pricing policy (ADR 0027),,,low,mock,blg_whey_protein
+mock_order_cv_beverage,Order-to-order size variation of the beverage customer (bulk bags),0.10,fraction,,,mock customer behaviour (ADR 0027),,,low,mock,blg_whey_protein
+mock_order_cv_copacker,Order-to-order size variation of the co-packer (campaign runs),0.45,fraction,,,mock customer behaviour (ADR 0027),,,low,mock,blg_whey_protein
 mock_lot_bulk_tanker_kg,Bulk sweetener delivered per road tanker (order lot),25000,kg,,,mock shipping lot (ADR 0019),,,low,mock,blg_whey_protein
 mock_lot_bags_per_pallet,Empty multiwall bags per pallet (order lot),1000,unit,,,mock shipping lot (ADR 0019),,,low,mock,blg_whey_protein
 mock_sup_exp_price_index,Express distributor quote as a multiple of the should-cost target price,1.09,fraction,,,mock RFQ quote (ADR 0019; equal to the premium archetype),,,low,mock,blg_whey_protein
@@ -161,7 +168,7 @@ mock_sup_exp_otif,Express distributor on-time in-full rate,0.97,fraction,,,mock 
 mock_sup_exp_lt_sigma,Express distributor lead time standard deviation,0.25,week,,,mock supplier performance record (ADR 0019),,,low,mock,blg_whey_protein
 mock_sup_exp_short_ship_rate,Express distributor share of deliveries short-shipped,0.02,fraction,,,mock supplier performance record (ADR 0019),,,low,mock,blg_whey_protein
 mock_rush_order_share,Share of customer orders placed only one week before delivery (inside the lead time),0.10,fraction,,,mock order book (history),,,low,mock,blg_whey_protein
-mock_ship_hold_rate,Share of shipments held one week (carrier no-show or quality release),0.03,fraction,,,mock outbound performance (history),,,low,mock,blg_whey_protein
+mock_ship_hold_rate,Share of shipments held one week by a carrier no-show (QA holds are modelled per lot; ADR 0027),0.015,fraction,,,mock outbound performance (history),,,low,mock,blg_whey_protein
 mock_event_contamination_down_weeks,Weeks a fermenter is offline for the sterility investigation after a contamination,2,week,,,mock event (history),,,low,mock,blg_whey_protein
 mock_target_otif,Dashboard target: customer on-time in-full,0.95,fraction,,,mock KPI target set from the plant's own capability (topics/supply-chain-kpis-and-dashboards),,,low,mock,blg_whey_protein
 mock_target_forecast_accuracy,Dashboard target: monthly forecast accuracy (1 - WMAPE),0.85,fraction,,,mock KPI target set from the plant's own capability,,,low,mock,blg_whey_protein
@@ -196,6 +203,10 @@ seed_lab_stage_time,Lab inoculum stage (spore soak or shake flask) before the se
 spray_feed_solids,Solids in UF/DF concentrate fed to the spray dryer,0.25,fraction,,,"estimate: protein isolates are typically dried from ~25% concentrate because viscosity limits higher solids (secondary, spray-drying reference)",,2026-11-30,low,estimate,blg_whey_protein
 mock_dryer_evaporation_kg_h,Spray dryer water evaporation capacity,2000,kg/h,,,mock: large dairy-scale dryer (no rBLG plant figure published),,,low,mock,
 mock_qa_release_days,QA testing and release hold for a finished powder lot,7,day,,,mock: hold-and-test for pathogens is standard practice (FDA Salmonella guidance; dairy hygienic-separation framework) but no published duration,,,low,mock,
+mock_qa_release_days_routine,Days from powder lot finished to QA release when every test passes first time,4,day,,,mock: lots released in time for the next week's shipments; hold-and-test is standard practice (see mock_qa_release_days),,,low,mock,blg_whey_protein
+mock_qa_release_cv,Variation in routine QA release time,0.15,fraction,,,mock (ADR 0027),,,low,mock,blg_whey_protein
+mock_qa_retest_rate,Share of powder lots that fail a test and are retested before release,0.08,fraction,,,mock (ADR 0027),,,low,mock,blg_whey_protein
+mock_qa_retest_days,Extra QA hold for a retest,7,day,,,mock: a repeat sample and test cycle (ADR 0027),,,low,mock,blg_whey_protein
 mock_sip_steam_kg_per_m3,Steam per sterilisation (SIP) per m3 of fermenter,50,kg/m3,,,mock: no published figure found; batch SIP heats vessel and medium to ~121 C,,,low,mock,blg_whey_protein
 mock_filter_press_cycles,Filter press cycles per fermentation batch (fill-filter-squeeze-discharge),6,cycle,,,mock equipment sizing (process guide),,,low,mock,
 mock_filter_press_cycle_h,Hours per filter press cycle,2.5,h,1,3,"estimate: EPA biosolids plate-and-frame press data give 1-3 h dewatering per cycle (sludge, not fermentation broth)",https://19january2021snapshot.epa.gov/sites/static/files/documents/BiosolidsTechSheetPlatePress.pdf,2026-11-30,low,estimate,

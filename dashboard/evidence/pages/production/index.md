@@ -37,6 +37,19 @@ select sum(run_h) / (sum(run_h) + sum(down_h)) * sum(produced) / sum(standard)
 from ${oee_base} where d > (select max(date_start) from ${ferm}) - interval 12 month
 ```
 
+```sql qa_q
+select date_trunc('quarter', date_finished) as quarter,
+       avg(release_days)                     as release_days,
+       avg(right_first_time::int)            as right_first_time
+from pps.qa_release
+where date_finished < (select date_trunc('quarter', max(date_finished)) from pps.qa_release)   -- whole quarters
+group by 1 order by 1
+```
+
+```sql qa_causes
+select retest_cause as cause, count(*) as lots from pps.qa_release where retest_cause <> '' group by 1 order by 2 desc
+```
+
 ```sql tiles
 with last12 as (
     select * from ${ferm} where date_start > (select max(date_start) from ${ferm}) - interval 12 month
@@ -129,6 +142,16 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
     <Bar y=oee fillColor='#236aa4' />
 </Chart>
 
+## Quality Release
+
+<small>Diagnostic · powder lots, by quarter · a failed test means a retest and a week's hold</small>
+
+<BarChart data={qa_q} x=quarter y=right_first_time yFmt=pct0 yMin=0.7 yMax=1 sort=false colorPalette={['#236aa4']}
+    title="Right first time" />
+
+<BarChart data={qa_causes} x=cause y=lots swapXY=true sort=false colorPalette={['#e8590c']}
+    title="Retests by cause, all years" />
+
 ## Schedule Attainment
 
 <small>Descriptive · batches started in their planned week, by quarter</small>
@@ -162,6 +185,8 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 - **Performance:** output ÷ standard batch (12,000 kg), i.e. yield.
 - **Quality:** good output ÷ output (the contaminated batch was scrapped).
 - **Yield loss:** standard − actual output, at standard cost.
+- **Right first time:** powder lots released by QA without a retest ÷ lots made.
+- **QA release time:** lot finished to QA release, about 4 days, plus a week for a retest.
 - **Utilization:** batches started ÷ batches the fermenters could run that month.
 - Batch outcomes and causes are [mock].
 

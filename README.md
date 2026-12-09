@@ -2,51 +2,48 @@
 
 **[▶ Live dashboard](https://ariel-salvador.github.io/supply-chain-planning/)**: demand, supply, production, materials and inventory planning for a mock precision-fermentation plant, built on its ERP data.
 
-**The problem:** a manufacturer has to turn a demand forecast into a plan it can actually
-run: how much to make each week, which materials to buy and from whom, and whether the
-plant has the capacity. Then it has to execute that plan in an ERP and measure how it went.
+**The problem:** a manufacturer has to turn a demand forecast into a plan it can run:
+how much to make each week, which materials to buy and from whom, and whether the plant
+has the capacity. Then it has to run that plan in an ERP and measure how it went.
 
-**What I built:** an end-to-end planning system for a mock precision-fermentation plant
-making whey protein:
-- **Python planning engine:** S&OP → MPS → MRP → rough-cut capacity → purchasing →
-  supplier sourcing. Product-agnostic: each product is one config file.
-- **Odoo 19 ERP:** the same plant as products, BOMs, vendors, reorder rules,
-  manufacturing and purchase orders, seeded by script and compared with the engine.
-- **In progress:** Odoo becomes the system of record (my own transactions plus scripted
-  history), feeding a KPI dashboard (see [status](docs/status.md)).
+**What I built:** an end-to-end planning system for a mock plant that makes whey protein
+by precision fermentation:
+- **Planning engine (Python):** S&OP → master schedule → MRP → rough-cut capacity →
+  purchasing → supplier sourcing. Product-agnostic: each product is one config file.
+- **ERP (Odoo):** the system of record. Four years of orders, production, purchasing,
+  invoices, payments and a CRM pipeline, with disruptions: yield swings, a contaminated
+  batch, a supplier outage, QA retests, a surprise customer launch.
+- **Dashboard (Evidence):** KPIs for each planning step, from demand accuracy to
+  cash-to-cash, read from the ERP and re-planned from its current position.
 
-**What it shows** [estimate, mock demand]:
+**What it shows** [mock demand, real commodity prices]:
 - Leveling fermentation batches cuts peak fermenter load from **119% to 89%** of capacity.
 - The cheapest supplier quote is **not** the lowest total cost on **9 of 9** purchased
-  items, once freight, duty, MOQ carrying cost and quality are counted.
-- Odoo's reorder rules and the engine's MRP agree on quantities within **7–9%**, but
-  Odoo orders the whole 26-week need up front while MRP phases it week by week
-  ([comparison](docs/odoo/comparison.md)).
+  items once freight, duty, MOQ carrying cost and quality are counted.
+- Nearly all purchase price variance is the corn market, not buying decisions; the
+  dashboard splits the two.
 
 **Integrity rules:** no personal information and no company's internal data. Every
 number lives in [`knowledge/assumptions.csv`](knowledge/assumptions.csv), labeled
-`cited` (public source + locator), `estimate` or `mock`, and the loader rejects
-process math resting on anything uncited. Demand is mock. Feedstock prices are real
-(IMF series via FRED).
+`cited` (public source + locator), `estimate` or `mock`, and the loader rejects process
+math resting on anything uncited. Feedstock prices are real (FRED).
 
-**Jump to:** [Hands-on ERP](#hands-on-erp) · [Sourcing](#sourcing) ·
-[Case 1 at a glance](#case-1-at-a-glance-per-kg-of-powder) ·
-[Decisions (ADRs)](docs/decisions/) · [How this was built](#how-this-was-built) ·
-[Changelog](CHANGELOG.md)
+**Jump to:** [Dashboard](#dashboard) · [Sourcing](#sourcing) ·
+[Case 1 at a glance](#case-1-at-a-glance-per-kg-of-powder) · [ERP](#erp) ·
+[Decisions (ADRs)](docs/decisions/) · [How this was built](#how-this-was-built)
 
-## Status
+## Dashboard
 
-| Milestone | Scope | State |
-|---|---|---|
-| **M1** | FRED data pull, mock demand generator, BOM, basic MRP table | ✅ done |
-| **M2** | S&OP (monthly, aggregate) → MPS (weekly), ATP, time fences | ✅ done |
-| **M3** | Purchasing: PO schedule, feedstock spend vs. FRED history, price scenarios | ✅ done |
-| **M4** | RCCP: batch starts vs. reactors, pull-forward leveling | ✅ done (fermenters; DSP throughput still unsourced) |
-| **M5** | Static chart report (local HTML: S&OP, MPS, RCCP, purchasing, feedstock cost) | ✅ done (public version: see status) |
-| **M6** | Sourcing: supplier master, should-cost, RFQ scoring and award, TCO, supplier scorecard, single/dual source and forward-buy scenarios | ✅ done (Odoo mirror verified) |
-| **ERP** | Case 1 in Odoo 19 Community: BOM → reorder rules → MO/PO, compared with the engine | ✅ built |
+| Section | Key metrics |
+|---|---|
+| Demand planning | Forecast accuracy and bias, tracking signal, forecast value added, accuracy by lag, customer and SKU |
+| Supply planning | S&OP, master schedule, rough-cut capacity, scenarios, planner action messages |
+| Production | Schedule attainment, OEE, yield loss by cause, QA right first time |
+| Materials and suppliers | Reorder points, supplier OTIF, price variance (market vs buying) |
+| Inventory and working capital | Days of inventory, receivables, payables, cash-to-cash |
+| S&OP summary | OTIF, gross margin by SKU and customer, standard vs actual cost |
 
-Details: [`docs/status.md`](docs/status.md) · map of all docs: [`INDEX.md`](INDEX.md).
+Status and next steps: [`docs/status.md`](docs/status.md) · map of all docs: [`INDEX.md`](INDEX.md).
 
 ## Quick start
 
@@ -115,11 +112,11 @@ so; commodity prices stay cited. Concepts and vocabulary:
 
 Process background: [`knowledge/topics/precision-fermentation-process.md`](knowledge/topics/precision-fermentation-process.md).
 
-## Hands-on ERP
+## ERP
 
-Case 1 also runs in **Odoo 19 Community** (local Docker). It's seeded from the same
-`product.yaml` through Odoo's JSON-2 API, so there's no manual data entry and the
-company, vendors and customer are fictional. One command rebuilds it from scratch:
+Case 1 runs in **Odoo** (local Docker), seeded from the same `product.yaml` through
+Odoo's API, so there's no manual data entry and the company, vendors and customers are
+fictional. A disposable demo copy rebuilds from scratch with one command:
 
 ```bash
 make odoo-demo    # reset → up → init → seed → run scheduler → compare (~1 min)
@@ -159,10 +156,10 @@ I designed this project and made the decisions; I wrote the code with
 - **Every design choice is recorded** as an [ADR](docs/decisions/) (context, decision,
   alternatives, consequences). That's where my reasoning is, in my words.
 - **Numbers are verified, not assumed:** parameters trace to cited sources or carry a
-  `mock` label, the engine has 170 hand-checkable tests, and the Odoo demo is checked
-  against the engine's own MRP.
-- **Guardrails are automated:** `scripts/pre_push_check.py` runs the tests, audits
-  citations, and blocks pushes containing personal emails, phone numbers, API keys,
+  `mock` label, the engine has about 280 hand-checkable tests, and every ERP rebuild is
+  checked for stock balance, revenue, spend and dates.
+- **Guardrails are automated:** `scripts/pre_push_check.py` (locally and on every pull
+  request) runs the tests, audits citations, and blocks pushes containing personal emails, phone numbers, API keys,
   private terms or non-noreply commit identities.
 - **The AI workflow is part of the repo:** [`CLAUDE.md`](CLAUDE.md) and the skills
   in `.claude/skills/` are the instructions I gave it; commits it co-wrote carry a

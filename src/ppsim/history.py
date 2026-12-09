@@ -22,7 +22,9 @@ every document the ERP should hold, plus the stock flows and KPIs that check it:
 - **prices**: purchased items linked to a cited index (FRED) are bought at that month's
   should-cost target times the supplier's quote index; the rest at the mock base with
   the configured price drift. **Standard costs** are rolled every January from the
-  December prices; the selling price is standard cost / (1 - target margin), set yearly;
+  December prices; the list price is cost / (1 - target margin), reset every few months.
+  Contract customers pay the list price of their contract's start month for the term; all
+  pay their account discount and an order-size (volume tier) discount (ADR 0027);
 - **finance**: invoices on shipment, customer payments after their usual days-to-pay,
   vendor bills paid on terms. Anything that would be paid after ``end`` stays open.
 
@@ -157,6 +159,35 @@ def list_prices(cfg: ProductConfig, prices: pd.DataFrame, vendor_of: Dict[str, s
 
 def list_price_on(table: pd.DataFrame, when: pd.Timestamp) -> float:
     return float(table[table["valid_from"] <= when]["list_price"].iloc[-1])
+
+
+def contract_start(when: pd.Timestamp, month: int, term: int) -> pd.Timestamp:
+    """Start of the contract in force on ``when``: terms of ``term`` months, renewing in
+    ``month`` (ADR 0027)."""
+    m = pd.Timestamp(year=when.year, month=month, day=1)
+    while m > when:
+        m -= pd.DateOffset(months=term)
+    while m + pd.DateOffset(months=term) <= when:
+        m += pd.DateOffset(months=term)
+    return m
+
+
+def base_price(table: pd.DataFrame, when: pd.Timestamp, contract_month: int, term: int) -> float:
+    """What a customer pays before discounts: its contract price (the list price when the
+    contract started, held for the term), or the current list price if it buys spot."""
+    if not contract_month:
+        return list_price_on(table, when)
+    start = contract_start(when, contract_month, term)
+    return list_price_on(table, max(start, table["valid_from"].iloc[0]))
+
+
+def tier_discount(tiers, qty_kg: float) -> float:
+    """Order-size discount: the highest tier whose minimum the order reaches."""
+    d = 0.0
+    for min_kg, disc in tiers:
+        if qty_kg + 1e-9 >= min_kg:
+            d = disc
+    return d
 
 
 # ---------------------------------------------------------------------------
@@ -321,6 +352,7 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
     orders = []
     customer_dem = np.zeros(T + extra)
     rng_orders = np.random.default_rng([h.seed, 5])     # rush orders and shipment holds
+    rng_size = np.random.default_rng([h.seed, 7])       # order-size variation (ADR 0027)
     for k, (cid, p) in enumerate(h.customers.items()):
         offset = k % p.every_weeks
         for due in range(offset, T + lead, p.every_weeks):
@@ -330,6 +362,8 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
                 customer_dem[d] += p.share * dem[d] * (1 + spike[cid][d])
             sku = p.sku or root
             unit = pack_kg[sku]
+            if p.order_cv:                                  # lumpy buyers: mean-one lognormal size noise
+                raw *= float(np.exp(rng_size.normal(-p.order_cv ** 2 / 2, p.order_cv)))
             qty = round(raw / unit) * unit
             rush = bool(rng_orders.random() < h.rush_order_share)
             hold = bool(rng_orders.random() < h.ship_hold_rate)
@@ -339,12 +373,15 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
             if placed_week > T - 1 or qty <= 0:
                 continue
             due_monday = weeks[0] + pd.Timedelta(weeks=due)
+            base = base_price(plist, placed, p.contract_month, h.contract_months)
+            listed = round(base * (1 - h.sku_discount.get(sku, 0.0)), 2)
+            tier = tier_discount(h.volume_tiers, qty)
             orders.append({
                 "key": f"hist:so:{cid}:{due_monday.date()}", "customer": cid, "due_week": due,
                 "date_order": at(placed, ORDER_DAY), "date_promised": at(due_monday, SHIP_DAY),
                 "qty": float(qty), "sku": sku,
-                "list_price": round(list_price_on(plist, placed) * (1 - h.sku_discount.get(sku, 0.0)), 2),
-                "price_unit": round(list_price_on(plist, placed) * (1 - h.sku_discount.get(sku, 0.0)) * (1 - p.discount), 2),
+                "list_price": listed, "tier_discount": tier,
+                "price_unit": round(listed * (1 - p.discount) * (1 - tier), 2),
                 "spike": bool(spike[cid][due] > 0), "rush": rush, "hold": hold, "placed_week": placed_week,
             })
     orders.sort(key=lambda o: (o["due_week"], o["key"]))
@@ -360,6 +397,8 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
     rng_pay = np.random.default_rng([h.seed, 3])
     rng_drift = np.random.default_rng([h.seed, 4])
     rng_prod = np.random.default_rng([h.seed, 6])       # shop-floor variation (ADR 0025)
+    rng_qa = np.random.default_rng([h.seed, 8])         # QA release of powder lots (ADR 0027)
+    held: List[Tuple[pd.Timestamp, str, float, int]] = []   # (release time, SKU, kg, week made) not yet released
     slipped: List[dict] = []                            # planned starts waiting for next week
     quote = {(q.item, q.supplier): q for q in quotes.itertuples()}
     runner_up = {i: quotes[(quotes["item"] == i) & (quotes["rank"] == 2)]["supplier"].iloc[0]
@@ -419,23 +458,38 @@ def simulate(cfg: ProductConfig, prices: pd.DataFrame, quotes: pd.DataFrame, awa
                     meter(monday, used)
                     root_out += kg
                     sku_out[sku] += kg
+                    finished = at(monday, 0) + pd.Timedelta(hours=round(hours, 1))
+                    released, qa_result = finished, ""
+                    if pv is not None and pv.qa_release_days:     # QA hold until the lot is released (ADR 0027)
+                        days = pv.qa_release_days * float(np.clip(rng_qa.normal(1, pv.qa_release_cv), 0.6, 1.5))
+                        qa_result = "Released"
+                        if rng_qa.random() < pv.qa_retest_rate:
+                            days += pv.qa_retest_days
+                            qa_result = "Retest: " + pv.qa_retest_causes[int(rng_qa.integers(len(pv.qa_retest_causes)))]
+                        released = finished + pd.Timedelta(hours=round(days * 24.0, 1))
+                        held.append((released, sku, kg, t))
                     batches.append({"key": f"hist:mo:{sku}:{b['batch']}", "product": sku, "batch": b["batch"],
                                     "qty": kg, "standard_qty": root_batch * frac, "date_start": at(monday, 0),
-                                    "date_finished": at(monday, 0) + pd.Timedelta(hours=round(hours, 1)),
+                                    "date_finished": finished, "qa_released": released if qa_result else pd.NaT,
+                                    "qa_result": qa_result,
                                     "planned_start": at(monday, 0), "late_reason": "", "week": t, "scrapped": False,
                                     "issue": "", "consumes": used})
             else:
                 still.append(b)
         waiting_mid = still
 
-        # 3. ship whole orders, first due first, from powder made in earlier weeks
+        # 3. ship whole orders, first due first, from powder made in earlier weeks and
+        #    released by QA by the shipping day
+        ship_at = at(monday, SHIP_DAY)
+        held = [x for x in held if x[0] > ship_at]
+        on_hold = {sku: sum(kg for _, k, kg, w in held if k == sku and w < t) for sku in skus}   # this week's lots aren't stocked yet
         shipped = on_time = due_qty = 0.0
         for o in list(unshipped):
             if o["due_week"] > t:
                 break
             if o["hold"] and t == o["due_week"]:
-                continue                                # carrier no-show / quality hold: ships next week
-            if stock[o["sku"]] + 1e-9 < o["qty"]:
+                continue                                # carrier no-show: ships next week
+            if stock[o["sku"]] - on_hold[o["sku"]] + 1e-9 < o["qty"]:
                 break                                   # first-in-line waits; nothing jumps the queue
             stock[o["sku"]] -= o["qty"]
             f[o["sku"]]["shipped"] += o["qty"]

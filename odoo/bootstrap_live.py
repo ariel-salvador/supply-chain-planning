@@ -72,7 +72,9 @@ if "crm.lead" in env:
 mo_model = env["ir.model"]._get("mrp.production")
 for name, label, ttype in (("x_pps_planned_start", "Planned start", "datetime"),
                            ("x_pps_issue", "Batch issue", "char"),
-                           ("x_pps_late_reason", "Late-start reason", "char")):
+                           ("x_pps_late_reason", "Late-start reason", "char"),
+                           ("x_pps_qa_released", "QA released", "datetime"),       # ADR 0027
+                           ("x_pps_qa_result", "QA result", "char")):
     if not env["ir.model.fields"].search([("model_id", "=", mo_model.id), ("name", "=", name)]):
         env["ir.model.fields"].create({"model_id": mo_model.id, "name": name, "field_description": label,
                                        "ttype": ttype, "copied": False})

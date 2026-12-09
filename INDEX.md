@@ -37,6 +37,8 @@ One line per doc: what it is, and when to read it. Start with `docs/status.md`.
 - `docs/decisions/0024-plan-from-the-erp-position.md`: re-plan from the ERP's stock, open orders and demand plan; forward plan and scenarios in the marts.
 - `docs/decisions/0025-shop-floor-variation.md`: batch yields, short batches, durations, late starts and a yearly shutdown in the history and the ERP.
 - `docs/decisions/0026-bulk-bag-sku.md`: proposed second SKU: the same powder in 1,000 kg bulk bags (design for approval).
+- `docs/decisions/0027-pricing-order-variability-qa-release.md`: contract and volume-tier pricing, lumpy bulk orders, QA release holds, margin at actual cost.
+- `.github/workflows/checks.yml`: CI: tests and the pre-push check on every pull request.
 - `docs/process/production-process-guide.md`: the production process for planners: flowchart, phases and times, BOM by phase and per kg, utilities, batch timeline, planning implications.
 - `docs/odoo/README.md`: Odoo demo: run it, config→Odoo mapping, screens, lessons.
 - `docs/odoo/comparison.md`: generated Odoo vs engine plan comparison.

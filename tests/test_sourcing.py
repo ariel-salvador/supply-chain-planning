@@ -8,11 +8,19 @@ bidders s1/s2/s3 quote 1.0x / 0.8x / 1.2x of it = 13.20 / 10.56 / 15.84.
 import numpy as np
 import pandas as pd
 import pytest
+from pathlib import Path
 
 from ppsim import sourcing as src
 from ppsim.config import ConfigError, load_config, parse_config
 from ppsim.pipeline import run
 from conftest import BLG
+
+
+# Uses the local FRED download (data/raw is gitignored, and FRED/IMF series can't be
+# committed), so it is skipped on a fresh checkout such as CI.
+needs_fred_cache = pytest.mark.skipif(
+    not any((Path(__file__).resolve().parents[1] / "data" / "raw" / "fred").glob("*.csv")),
+    reason="FRED cache not downloaded (run scripts/fetch_data.py)")
 
 
 @pytest.fixture
@@ -71,6 +79,7 @@ def test_should_cost_prefers_a_linked_price_index(sourcing_cfg):
     assert "index" in sc.loc["B", "material_basis"]
 
 
+@needs_fred_cache
 def test_blg_should_cost_uses_the_cited_corn_index_when_prices_are_available():
     res = run(BLG, offline=True)
     basis = res.should_cost.loc["GLUCOSE", "material_basis"]

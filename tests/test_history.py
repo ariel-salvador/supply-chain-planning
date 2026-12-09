@@ -11,6 +11,7 @@ import yaml
 
 from conftest import BLG
 from ppsim import history as H
+from ppsim.history import contract_start, tier_discount
 from ppsim.config import ConfigError, load_config
 from ppsim.pipeline import run
 
@@ -154,7 +155,7 @@ def test_spike_orders_are_flagged_and_unforecast(case):
     before = hist.sales[(hist.sales["customer"] == ev.target) & ~hist.sales["spike"]
                         & (hist.sales["date_promised"] < pd.Timestamp(ev.start))].tail(ev.weeks)
     ratio = spiked["qty"].mean() / before["qty"].mean()
-    assert 1 + ev.size * 0.6 < ratio < 1 + ev.size * 1.5
+    assert 1 + ev.size * 0.4 < ratio < 1 + ev.size * 1.5          # order sizes vary ~10% (ADR 0027)
 
 
 def _raw():
@@ -182,8 +183,34 @@ def test_customers_pay_list_less_their_discount(case):
     s = hist.sales
     for cid, p in cfg.history.customers.items():
         rows = s[s["customer"] == cid]
-        assert np.allclose(rows["price_unit"], (rows["list_price"] * (1 - p.discount)).round(2))
+        assert np.allclose(rows["price_unit"], (rows["list_price"] * (1 - p.discount) * (1 - rows["tier_discount"])).round(2))
+        assert np.allclose(rows["tier_discount"], [tier_discount(cfg.history.volume_tiers, q) for q in rows["qty"]])
     assert s.groupby("customer")["price_unit"].mean()["c_distributor"] < s["list_price"].mean()
+
+
+def test_contract_customers_hold_their_price_for_the_term(case):
+    cfg, _, _, hist = case
+    s = hist.sales.assign(placed=hist.sales["date_order"].dt.tz_localize(None) if hist.sales["date_order"].dt.tz else hist.sales["date_order"])
+    for cid, p in cfg.history.customers.items():
+        rows = s[(s["customer"] == cid)]
+        if p.contract_month:
+            starts = rows["placed"].map(lambda d: contract_start(d, p.contract_month, cfg.history.contract_months))
+            assert (rows.groupby(starts)["list_price"].nunique() == 1).all()     # one price per contract
+        else:                                                                   # spot: the list price when placed
+            want = [round(H.list_price_on(hist.price_list, d) * (1 - cfg.history.sku_discount.get(k, 0.0)), 2)
+                    for d, k in zip(rows["placed"], rows["sku"])]
+            assert np.allclose(rows["list_price"], want)
+
+
+def test_contract_start_and_tiers_hand_check():
+    assert contract_start(pd.Timestamp("2025-03-15"), 7, 12) == pd.Timestamp("2024-07-01")
+    assert contract_start(pd.Timestamp("2025-07-01"), 7, 12) == pd.Timestamp("2025-07-01")
+    assert contract_start(pd.Timestamp("2025-12-31"), 1, 12) == pd.Timestamp("2025-01-01")
+    tiers = ((5000.0, 0.015), (10000.0, 0.03))
+    assert tier_discount(tiers, 4975) == 0.0
+    assert tier_discount(tiers, 5000) == 0.015
+    assert tier_discount(tiers, 12000) == 0.03
+    assert tier_discount((), 12000) == 0.0
 
 
 def test_mock_bases_move_with_their_cited_index():
@@ -324,3 +351,15 @@ def test_maintenance_shutdown_stops_the_plant_and_stock_is_built_ahead(case):
     for w in down.index:
         before = stock[(stock.index < w) & (stock.index >= w - pd.Timedelta(weeks=1))]
         assert before.iloc[0] > stock.mean()
+
+
+def test_powder_lots_wait_for_qa_release(case):
+    cfg, _, _, hist = case
+    pv = cfg.history.production
+    pw = hist.production[hist.production["qa_result"].fillna("") != ""]
+    assert len(pw) > 0 and set(pw["product"]) <= set(cfg.demand.skus())          # powder lots only
+    wait = (pw["qa_released"] - pw["date_finished"]).dt.total_seconds() / 86400
+    retest = pw["qa_result"].str.startswith("Retest")
+    assert (wait[~retest] >= pv.qa_release_days * 0.6 - 1e-6).all() and (wait[~retest] <= pv.qa_release_days * 1.5 + 1e-6).all()
+    assert (wait[retest] >= pv.qa_release_days * 0.6 + pv.qa_retest_days - 1e-6).all()
+    assert 0.03 < retest.mean() < 0.15                                           # about the retest rate

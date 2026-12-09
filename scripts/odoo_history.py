@@ -119,7 +119,7 @@ def actions(hist, pipeline: Optional[pd.DataFrame] = None, plans: Optional[pd.Da
     for b in hist.production.itertuples():
         data = {"product": b.product, "qty": b.qty, "date_finished": b.date_finished, "batch": b.batch,
                 "consumes": dict(b.consumes)}
-        for col in ("planned_start", "issue", "late_reason"):             # shop floor (ADR 0025)
+        for col in ("planned_start", "issue", "late_reason", "qa_released", "qa_result"):   # ADR 0025, 0027
             v = getattr(b, col, None)
             if v is not None and not (isinstance(v, float) and pd.isna(v)):
                 data[col] = v
@@ -434,9 +434,11 @@ class Writer:
                     "origin": f"Batch {d['batch']} {MOCK}", PPS_KEY: a.key}
             if pd.notna(d.get("planned_start", pd.NaT)):                  # shop floor (ADR 0025)
                 vals["x_pps_planned_start"] = dt(d["planned_start"])
-            for k in ("issue", "late_reason"):
+            for k in ("issue", "late_reason", "qa_result"):
                 if d.get(k):
                     vals[f"x_pps_{k}"] = d[k]
+            if d.get("qa_result") and pd.notna(d.get("qa_released", pd.NaT)):   # QA release (ADR 0027)
+                vals["x_pps_qa_released"] = dt(d["qa_released"])
             mid = self.create("mrp.production", vals)
             self.ids["mrp.production"][a.key] = mid
         state = self.read("mrp.production", mid, ["state"])["state"]

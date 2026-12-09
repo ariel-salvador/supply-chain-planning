@@ -678,12 +678,16 @@ history:
   ship_hold_rate: mock_ship_hold_rate           # carrier no-show / quality release: ships a week late
   sku_discount:                                 # list price by pack (ADR 0026)
     BLG-PWD-BULK: bulk_price_discount
-  customers:
-    c_brands:      {share: mock_cust_share_brands,      every_weeks: 1, pay_days: mock_pay_days_prompt, discount: mock_discount_key_account}
-    c_beverage:    {share: mock_cust_share_beverage,    every_weeks: 1, pay_days: mock_pay_days_standard, discount: mock_discount_key_account, sku: BLG-PWD-BULK}
-    c_nutrition:   {share: mock_cust_share_nutrition,   every_weeks: mock_order_every_weeks_regular, pay_days: mock_pay_days_standard}
+  contract_months: mock_contract_term_months    # contract price held for the term (ADR 0027)
+  volume_tiers:                                 # order-size discount, per order (ADR 0027)
+    - {min_kg: mock_tier1_min_kg, discount: mock_tier1_discount}
+    - {min_kg: mock_tier2_min_kg, discount: mock_tier2_discount}
+  customers:                   # contract_month: when its yearly price is set (none = pays the current list price)
+    c_brands:      {share: mock_cust_share_brands,      every_weeks: 1, pay_days: mock_pay_days_prompt, discount: mock_discount_key_account, contract_month: 1}
+    c_beverage:    {share: mock_cust_share_beverage,    every_weeks: 1, pay_days: mock_pay_days_standard, discount: mock_discount_key_account, sku: BLG-PWD-BULK, contract_month: 7, order_cv: mock_order_cv_beverage}
+    c_nutrition:   {share: mock_cust_share_nutrition,   every_weeks: mock_order_every_weeks_regular, pay_days: mock_pay_days_standard, contract_month: 4}
     c_distributor: {share: mock_cust_share_distributor, every_weeks: mock_order_every_weeks_monthly, pay_days: mock_pay_days_slow, discount: mock_discount_distributor}
-    c_copacker:    {share: mock_cust_share_copacker,    every_weeks: mock_order_every_weeks_regular, pay_days: mock_pay_days_prompt, sku: BLG-PWD-BULK}
+    c_copacker:    {share: mock_cust_share_copacker,    every_weeks: mock_order_every_weeks_regular, pay_days: mock_pay_days_prompt, sku: BLG-PWD-BULK, contract_month: 10, order_cv: mock_order_cv_copacker}
   production:                  # MOCK shop-floor variation (ADR 0025)
     yield_cv: mock_batch_yield_cv
     short_batch_rate: mock_short_batch_rate
@@ -698,6 +702,11 @@ history:
     shutdown_month: mock_shutdown_month
     shutdown_weeks: mock_shutdown_weeks
     shutdown_prebuild_weeks: mock_shutdown_prebuild_weeks
+    qa_release_days: mock_qa_release_days_routine   # QA hold on each powder lot (ADR 0027)
+    qa_release_cv: mock_qa_release_cv
+    qa_retest_rate: mock_qa_retest_rate
+    qa_retest_days: mock_qa_retest_days
+    qa_retest_causes: ["Microbiology", "Microbiology", "Moisture", "Protein content"]
   crm:                         # MOCK sales pipeline in the ERP's CRM app (ADR 0020)
     renewal_open_months: mock_crm_renewal_open_months
     renewal_close_months: mock_crm_renewal_close_months
