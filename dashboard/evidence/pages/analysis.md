@@ -41,6 +41,7 @@ queries:
         qa_retests: fmt(f.qa_retests, 'num0'),
         acc_bag: fmt(f.acc_bag, 'pct0'),
         acc_bulk: fmt(f.acc_bulk, 'pct0'),
+        ss_pooling_uplift: fmt(f.ss_pooling_uplift, 'pct0'),
     };
 </script>
 
@@ -67,5 +68,5 @@ queries:
 - {v.orders_now} materials need ordering now.
 
 ## Inventory & Working Capital
-- The bulk-bag SKU needed about 30% more safety stock to hold service (risk pooling).
+- Splitting the powder into two SKUs took {v.ss_pooling_uplift} more safety stock to hold service (risk pooling).
 - Cash-to-cash is {v.cash_to_cash} days against a {v.cash_to_cash_target}-day target.

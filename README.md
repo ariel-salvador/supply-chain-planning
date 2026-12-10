@@ -2,6 +2,8 @@
 
 **[▶ Live dashboard](https://ariel-salvador.github.io/supply-chain-planning/)**: demand, supply, production, materials and inventory planning for a mock precision-fermentation plant, built on its ERP data.
 
+[![S&OP summary: scorecard vs targets, service, inventory and margin trends, revenue and margin by SKU](docs/dashboard/sop-summary.png)](https://ariel-salvador.github.io/supply-chain-planning/sop/)
+
 **The problem:** a manufacturer has to turn a demand forecast into a plan it can run:
 how much to make each week, which materials to buy and from whom, and whether the plant
 has the capacity. Then it has to run that plan in an ERP and measure how it went.

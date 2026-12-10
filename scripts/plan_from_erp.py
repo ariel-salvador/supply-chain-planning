@@ -44,6 +44,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from ppsim.config import load_config  # noqa: E402
 from ppsim.mrp import to_long  # noqa: E402
 from ppsim.pipeline import run  # noqa: E402
+from ppsim.registry import load_registry  # noqa: E402
 from dataclasses import replace  # noqa: E402
 
 from ppsim.state import PlanState, months_through_next_year  # noqa: E402
@@ -56,6 +57,10 @@ def week_index(dates: pd.Series, start: pd.Timestamp) -> pd.Series:
     """Week bucket of each date relative to the plan start (Monday); overdue -> 0."""
     monday = pd.to_datetime(dates).dt.normalize() - pd.to_timedelta(pd.to_datetime(dates).dt.weekday, unit="D")
     return ((monday - start).dt.days // 7).clip(lower=0).astype(int)
+
+
+REG = load_registry(Path(__file__).resolve().parents[1] / "knowledge" / "assumptions.csv")
+POOLED_SS = REG["mock_pwd_safety_stock"].value if "mock_pwd_safety_stock" in REG else None   # one-stock baseline [mock]
 
 
 def build_state(tables: Dict[str, pd.DataFrame], cfg) -> PlanState:
@@ -256,6 +261,10 @@ def plan_tables(res, state: PlanState) -> Dict[str, pd.DataFrame]:
         "demand_time_fence": res.mps.dtf, "planning_time_fence": res.mps.ptf,
         "planned_at_utc": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None, microsecond=0),
         "source": "engine run from the ERP position (mock plan)",
+        # risk pooling (ADR 0026): safety stock held across the family's SKU stocks vs the
+        # single pooled stock that gave the same service before the split
+        "sku_safety_stock_kg": sum(cfg.items[s].planning.safety_stock for s in cfg.demand.skus()),
+        "pooled_safety_stock_kg": POOLED_SS,
     }])
     return out
 

@@ -14,6 +14,7 @@ queries:
         peak_plan: fmt(f.peak_plan, 'pct0'),
         peak_weighted: fmt(f.peak_weighted, 'pct0'),
         buying_var_usd: fmt(f.buying_var_usd, 'usd1k'),
+        ss_pooling_uplift: fmt(f.ss_pooling_uplift, 'pct0'),
     };
 </script>
 
@@ -68,7 +69,7 @@ Process overview: [Manufacturing process](/process).
 - **Demand:** the CRM showed a customer launch {v.launch_lead_weeks} weeks before the orders came. [Demand planning](/demand)
 - **Capacity:** the 2027 plan peaks at {v.peak_plan} of fermenter capacity; the weighted pipeline pushes it to {v.peak_weighted}. [Scenarios](/supply/scenarios)
 - **Price variance:** nearly all of it is the corn market; buying added {v.buying_var_usd}. [Price variance](/materials/price-variance)
-- **SKU mix:** the bulk-bag SKU needed about 30% more safety stock to hold service. [Inventory](/inventory)
+- **SKU mix:** splitting the powder into two SKUs took {v.ss_pooling_uplift} more safety stock to hold service. [Inventory](/inventory)
 
 ## Data
 

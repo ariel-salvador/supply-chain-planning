@@ -7,6 +7,10 @@ title: Inventory & working capital
 select * from pps.inventory_weekly
 ```
 
+```sql pool
+select sku_safety_stock_kg / 1000 as sku_t, pooled_safety_stock_kg / 1000 as pooled_t from pps.plan_meta
+```
+
 ```sql value_weekly
 select week,
        case when product_code like 'BLG-PWD%' then 'Finished powder'
@@ -124,7 +128,7 @@ select (select sum(value_usd) from ${weekly} where week = (select max(week) from
 - **Inventory value:** on hand × standard cost.
 - **Days of inventory:** inventory ÷ daily cost of goods sold; target 25 [mock].
 - **Cash-to-cash** = inventory days + receivable days − payable days; target 30 [mock].
-- **Safety stock:** two SKU stocks need about 30% more than one for the same service (risk pooling).
+- **Safety stock:** two SKU stocks hold <Value data={pool} column=sku_t fmt=num0 /> t vs <Value data={pool} column=pooled_t fmt=num0 /> t for one pooled stock at the same service (risk pooling).
 - **Turns** = usage ÷ average on hand. **Weeks of supply** = average on hand ÷ weekly use.
 
 </Details>
