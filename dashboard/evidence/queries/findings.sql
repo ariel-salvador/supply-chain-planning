@@ -78,4 +78,5 @@ select
     (select count(*) filter (where not right_first_time) from qa12)                as qa_retests,
     (select 1 - sum(abs(ordered_kg - plan_kg)) / sum(ordered_kg) from sku12 where pack = '25 kg bag') as acc_bag,
     (select 1 - sum(abs(ordered_kg - plan_kg)) / sum(ordered_kg) from sku12 where pack = 'Bulk bag')  as acc_bulk,
+    (select sku_safety_stock_kg / pooled_safety_stock_kg - 1 from pps.plan_meta)  as ss_pooling_uplift,
     (select month from latest)                                                    as as_of

@@ -4,6 +4,31 @@ How the project grew, one entry per merged milestone. Work before 2026-11-24 hap
 a private repository; its commits carried over unchanged (same dates and messages), and
 these entries summarise the pull requests that merged them.
 
+## 2026-12-09: Realistic pricing, QA release, margin at actual cost; CI checks
+- Four customers buy on yearly contracts renewing in different months; orders of 5 t and
+  10 t earn volume discounts; the co-packer orders in campaigns, so bulk bags are harder to
+  forecast; every powder lot waits for QA release and some are retested (ADR 0027).
+  `pps_live` rebuilt; all checks pass.
+- Customer profitability shows margin at standard and actual cost, the variance bridge by
+  year and price below list; Production gains a Quality Release section.
+- README rewritten; KPI catalog statuses; GitHub Actions runs the tests and the
+  public-repo safety check on every pull request.
+
+## 2026-12-08: Planning KPIs
+- Statistical forecast (Holt-Winters) with forecast value added and accuracy by lag;
+  fermenter OEE; revenue and gross margin by SKU; customer profitability page.
+
+## 2026-12-07: Credibility fixes
+- Analysis notes and home findings computed from the data, not typed; fermenter chart as
+  utilisation with events on hover; phone-width and load-time checks.
+
+## 2026-12-04: Plain copy and industry-standard headers
+- Every page rewritten short and plain; question headers replaced with standard supply
+  chain terms; the August 2025 shutdown and glucose outage explained on hover.
+
+## 2026-12-02: Purchase price variance split
+- Price variance split into the market's share and buying's share.
+
 ## 2026-12-02: Second SKU: bulk bags
 - The same powder now sells in 25 kg bags and 1,000 kg bulk bags (beverage and co-packer
   buy bulk, 5% under the bag price). The engine plans the product family and splits it into
