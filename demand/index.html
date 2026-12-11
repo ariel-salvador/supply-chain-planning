@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="/supply-chain-planning/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="/supply-chain-planning/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/supply-chain-planning/apple-touch-icon.png" />
+		<link rel="manifest" href="/supply-chain-planning/manifest.webmanifest" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script>
+			try {
+				/** @type {'light' | 'dark' | 'system'} */
+				const savedTheme = localStorage.getItem('evidence-theme') ?? 'system';
+				const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+				const theme = savedTheme === 'system' ? (prefersDark ? 'dark' : 'light') : savedTheme;
+				document.documentElement.setAttribute('data-theme', theme);
+			} catch (e) {}
+		</script>
+		
+		<link href="/supply-chain-planning/_app/immutable/assets/0.CxtZmWHu.css" rel="stylesheet">
+		<link href="/supply-chain-planning/_app/immutable/assets/VennDiagram.BCpuTJYF.css" rel="stylesheet">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/entry/start.4eY3y8JY.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/entry.Bq3NZRip.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/scheduler.D28wGGrr.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/entry/app.LA5UPcKT.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/preload-helper.Dl3SYHUk.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/index.3rNMAWMp.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/nodes/0.Bhm551Q0.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/index.rV6zwFgL.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/VennDiagram.svelte_svelte_type_style_lang.BC_ZIkAw.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/setTrackProxy.DjIbdjlZ.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/stores.BZlE5Jc9.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/index.ddiW86nu.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/scroll.BIDXGkML.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/button.DAEmhYFn.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/AccordionItem.a-kRUZEu.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/checkRequiredProps.o_C_V3S5.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/nodes/6.Br0tsstn.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/LinkButton.sGhLfFMK.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/Details.CyP8_uAj.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/QueryViewer.CzFuQ8dO.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/BarChart.DmqhaVUc.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/getCompletedData.BXL01W2r.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/BigValue.BqCrhCLH.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/LineChart.CziQPjBs.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/ReferenceArea.C3guMUAn.js">
+		<link rel="modulepreload" href="/supply-chain-planning/_app/immutable/chunks/ReferenceLine.1E3ueh0O.js"><title>Demand planning</title><!-- HEAD_svelte-2igo1p_START --> <meta property="og:title" content="Demand planning"> <meta name="twitter:title" content="Demand planning"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@evidence_dev"> <!-- HEAD_svelte-2igo1p_END -->
+	</head>
+	<body>
+		<script>
+			
+		</script>
+		<div>
+			<!-- SvelteKit Hydrated Content -->
+			   <div class="z-[1] fixed right-0 bottom-0 mx-10 my-6 w-80"></div> <div data-sveltekit-preload-data="hover" class="antialiased"> <header class="fixed w-full top-0 z-40 flex h-12 shrink-0 justify-start items-center gap-x-4 border-b border-base-300/50 bg-base-100/90 backdrop-blur print:hidden"><div class=" max-w-7xl mx-auto px-5 sm:px-6 md:px-12 flex flex-1 items-center justify-between" style="max-width:undefinedpx;"><div class="flex gap-x-4 items-center"><button type="button" class="text-base-content hover:bg-base-200 rounded-lg p-1 -ml-1 transition-all duration-500 md:hidden"><span class="sr-only" data-svelte-h="svelte-73kebv">Open sidebar</span> <svg class="w-5 h-5" width="100%" height="100%" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M4 6l16 0"></path><path d="M4 12l16 0"></path><path d="M4 18l16 0"></path></svg></button> <a href="/supply-chain-planning/" class="text-sm font-bold text-base-content hidden md:block"><img src="/supply-chain-planning/_app/immutable/assets/wordmark-black.rfl-FBgf.png" alt="Home" class="h-5 aspect-auto block dark:hidden" href="/supply-chain-planning/"> <img src="/supply-chain-planning/_app/immutable/assets/wordmark-white.C8ZS96Ri.png" alt="Home" class="h-5 aspect-auto hidden dark:block" href="/supply-chain-planning/"></a></div> <div class="flex gap-2 text-sm items-center"> <div class="flex gap-2 items-center">   </div> <div class="relative"> <button type="button" tabindex="0" aria-controls="YFqRHuguDT" aria-expanded="false" data-state="closed" id="cKd8DGLlML" data-melt-dropdown-menu-trigger="" data-menu-trigger="" class="inline-flex items-center justify-center font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-base-content-muted disabled:pointer-events-none disabled:opacity-50 hover:text-base-content h-8 rounded-md text-xs px-1 hover:bg-base-200 shadow-base-200" aria-label="Menu" data-button-root=""><svg class="h-6 w-6" width="100%" height="100%" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></button> </div></div></div></header> <div class=" max-w-7xl print:w-[650px] print:md:w-[841px] mx-auto print:md:px-0 print:px-0 px-6 sm:px-8 md:px-12 flex justify-start" style="max-width:undefinedpx;"><div class="print:hidden">  <aside class="w-48 flex-none hidden md:flex"><div class="hidden: md:block fixed w-48 top-20 bottom-8 overflow-y-auto flex-1 text-sm pretty-scrollbar"><div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group inline-block capitalize hover:underline text-base-heading" href="/supply-chain-planning/">Home</a>  <a class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content" href="/supply-chain-planning/process">Manufacturing process  </a> <a class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content" href="/supply-chain-planning/analysis">Analysis notes  </a></div> <div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group block capitalize hover:underline text-base-heading z-10" href="/supply-chain-planning/sop">S&amp;OP summary  </a>  <a href="/supply-chain-planning/sop/profitability" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Customer profitability  </a>  </div><div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group block capitalize hover:underline text-base-heading z-10" href="/supply-chain-planning/demand">Demand planning  </a>  <a href="/supply-chain-planning/demand/accuracy" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Forecast accuracy  </a>  <a href="/supply-chain-planning/demand/pipeline" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Sales pipeline  </a>  </div><div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group block capitalize hover:underline text-base-heading z-10" href="/supply-chain-planning/supply">Supply planning  </a>  <a href="/supply-chain-planning/supply/master-schedule" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Master schedule  </a>  <a href="/supply-chain-planning/supply/scenarios" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Scenarios  </a>  </div><div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group block capitalize hover:underline text-base-heading z-10" href="/supply-chain-planning/production">Production planning  </a>  <a href="/supply-chain-planning/production/batch-log" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Batch log  </a>  </div><div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group block capitalize hover:underline text-base-heading z-10" href="/supply-chain-planning/materials">Materials planning &amp; suppliers  </a>  <a href="/supply-chain-planning/materials/suppliers" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Supplier scorecard  </a>  <a href="/supply-chain-planning/materials/price-variance" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Price variance  </a>  </div><div class="flex flex-col pb-6"><a class="sticky top-0 bg-base-100 shadow shadow-base-100 font-semibold pb-1 mb-1 group block capitalize hover:underline text-base-heading z-10" href="/supply-chain-planning/inventory">Inventory &amp; working capital  </a>  <a href="/supply-chain-planning/inventory/receivables-payables" class="group inline-block py-1 capitalize transition-all duration-100 text-base-content-muted hover:text-base-content">Receivables &amp; payables  </a>  </div></div> <div class="fixed bottom-0 text-xs py-2" data-svelte-h="svelte-fworv4"><a href="https://www.evidence.dev" class="bg-gradient-to-r inline-block antialiased font-medium">Built with Evidence</a></div></aside></div> <main class="md:pl-8 md:pr-8  mt-16 sm:mt-20 flex-grow overflow-x-hidden print:px-0 print:mt-8"><div class="print:hidden"><div class="flex items-start mt-0 whitespace-nowrap overflow-auto"><div class="inline-flex items-center text-sm capitalize gap-1 text-base-content-muted mb-2 sm:mb-4"><a href="/supply-chain-planning/" class="hover:underline">Home </a><svg class="icon icon-tabler icon-tabler-chevron-right" width="12px" height="12px" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M9 6l6 6l-6 6"></path></svg> <a href="/supply-chain-planning/demand" class="hover:underline">Demand planning</a></div></div></div> <article id="evidence-main-article" class="select-text markdown pb-10">  <h1 class="title">Demand planning</h1>    <div class="over-container svelte-1p12lev"> </div> <div class="over-container svelte-1p12lev"> </div> <div class="over-container svelte-1p12lev"> </div> <div class="over-container svelte-1p12lev"> </div> <div class="over-container svelte-1p12lev"> </div> <div class="over-container svelte-1p12lev"> </div> <div class="over-container svelte-1p12lev"> </div> <div class="over-container svelte-1p12lev"> </div> <div class="over-container svelte-1p12lev"> </div> <div class="over-container svelte-1p12lev"> </div> <div data-svelte-h="svelte-hek6se"><small>Last 12 months · forecast = the annual demand plan</small></div> <div class="grid grid-cols-2 lg:grid-cols-4">  <div class="inline-block font-sans pt-2 pb-3 pl-0 mr-3 items-center align-top" style="
+        min-width: 18%;
+        max-width: none;
+		"><p class="text-sm align-top leading-none">Forecast accuracy </p> <div class="relative text-xl font-medium mt-1.5"><a class="hover:bg-base-200" href="/supply-chain-planning/demand/accuracy">   <span style="color: ">87.2% </span></a>    <div class="inline-block align-baseline" style="width: 50px; height: 15px;"><!-- HTML_TAG_START --><svg width="50" height="15" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 50 15">
+<rect width="50" height="15" x="0" y="0" fill="none"></rect>
+<path d="M0 15.5L50 15.5" fill="none" pointer-events="visible" stroke="#d6d6d6" stroke-width="0.75" stroke-linecap="round" class="zr1-cls-4"></path>
+<g clip-path="url(#zr1-c0)">
+<path d="M1 2.3L2.4 2.1L3.8 2.1L5.2 1.9L6.6 2.1L8 2.1L9.5 2.1L10.9 1.7L12.3 1.5L13.7 1.8L15.1 1.7L16.6 1.4L18 1.7L19.4 1.9L20.8 1.9L22.1 2.2L23.6 2.1L25 2L26.4 2.3L27.8 2.6L29.3 2.6L30.7 2.4L32.1 2.4L33.5 2.4L34.9 2L36.4 1.8L37.8 1.7L39.1 1.7L40.5 1.8L41.9 1.8L43.4 1.7L44.8 1.7L46.2 1.9L47.6 2L49 1.9L49 15L47.6 15L46.2 15L44.8 15L43.4 15L41.9 15L40.5 15L39.1 15L37.8 15L36.4 15L34.9 15L33.5 15L32.1 15L30.7 15L29.3 15L27.8 15L26.4 15L25 15L23.6 15L22.1 15L20.8 15L19.4 15L18 15L16.6 15L15.1 15L13.7 15L12.3 15L10.9 15L9.5 15L8 15L6.6 15L5.2 15L3.8 15L2.4 15L1 15Z" fill="none" pointer-events="visible" fill-opacity="0.7" class="zr1-cls-6"></path>
+<path d="M1 2.3L2.4 2.1L3.8 2.1L5.2 1.9L6.6 2.1L8 2.1L9.5 2.1L10.9 1.7L12.3 1.5L13.7 1.8L15.1 1.7L16.6 1.4L18 1.7L19.4 1.9L20.8 1.9L22.1 2.2L23.6 2.1L25 2L26.4 2.3L27.8 2.6L29.3 2.6L30.7 2.4L32.1 2.4L33.5 2.4L34.9 2L36.4 1.8L37.8 1.7L39.1 1.7L40.5 1.8L41.9 1.8L43.4 1.7L44.8 1.7L46.2 1.9L47.6 2L49 1.9" fill="none" pointer-events="visible" stroke="#717171" stroke-linejoin="bevel" class="zr1-cls-7"></path>
+</g>
+<path d="M-5 -5l10 0l0 10l-10 0Z" transform="translate(5 5)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#ccc" stroke-width="0" class="zr1-cls-4"></path>
+<defs >
+<clipPath id="zr1-c0">
+<path d="M-1 -0.5l52 0l0 16l-52 0Z" fill="#000" class="zr1-cls-5"></path>
+</clipPath>
+</defs>
+<style ><![CDATA[
+.zr1-cls-4:hover {
+pointer-events:none;
+}
+.zr1-cls-5:hover {
+cursor:pointer;
+fill:rgba(0,0,0,1);
+}
+.zr1-cls-6:hover {
+cursor:pointer;
+fill:rgba(0,0,0,0);
+}
+.zr1-cls-7:hover {
+cursor:pointer;
+}
+
+]]>
+
+</style>
+</svg><!-- HTML_TAG_END --></div></div> <p class="text-xs font-sans mt-1">   <span class="m-0 text-xs font-ui inline-block rounded-md text-positive"><span style="text-align: right;"><span class="font-[system-ui]"><!-- HTML_TAG_START -->&#9650;<!-- HTML_TAG_END --></span> <span>2.2%</span> <span>vs 85% target</span></span></span></p></div>   <div class="inline-block font-sans pt-2 pb-3 pl-0 mr-3 items-center align-top" style="
+        min-width: 18%;
+        max-width: none;
+		"><p class="text-sm align-top leading-none">Bias (+ = over-forecast) </p> <div class="relative text-xl font-medium mt-1.5"><a class="hover:bg-base-200" href="/supply-chain-planning/demand/accuracy">   <span style="color: ">-0.8% </span></a> </div> </div>   <div class="inline-block font-sans pt-2 pb-3 pl-0 mr-3 items-center align-top" style="
+        min-width: 18%;
+        max-width: none;
+		"><p class="text-sm align-top leading-none">Tracking signal (±4) </p> <div class="relative text-xl font-medium mt-1.5"><a class="hover:bg-base-200" href="/supply-chain-planning/demand/accuracy">   <span style="color: ">0.7 </span></a> </div> </div>   <div class="inline-block font-sans pt-2 pb-3 pl-0 mr-3 items-center align-top" style="
+        min-width: 18%;
+        max-width: none;
+		"><p class="text-sm align-top leading-none">Value added vs naive forecast, 2026 </p> <div class="relative text-xl font-medium mt-1.5"><a class="hover:bg-base-200" href="/supply-chain-planning/demand/accuracy">   <span style="color: ">2.5% </span></a> </div> </div></div> <h2 class="markdown" id="demand-trend-orders-vs-forecast" data-svelte-h="svelte-twpxy3"><a href="#demand-trend-orders-vs-forecast">Demand Trend: Orders vs Forecast</a></h2> <small data-svelte-h="svelte-19kctu3">Descriptive · monthly orders vs plan</small>       <div role="none" class="chart-container mt-2 mb-3 svelte-19r8f8"><div role="status" class="animate-pulse"><span class="sr-only" data-svelte-h="svelte-1wtojot">Loading...</span> <div class="bg-base-100 rounded-md max-w-[100%]" style="height:237px; margin-top: 15px; margin-bottom: 31px;"></div></div>  <div class="chart-footer svelte-19r8f8"> </div> </div>  <h2 class="markdown" id="forecast-vs-actual-by-customer-last-quarter" data-svelte-h="svelte-81ybxb"><a href="#forecast-vs-actual-by-customer-last-quarter">Forecast vs Actual by Customer, Last Quarter</a></h2> <small data-svelte-h="svelte-9fq1nq">Diagnostic · last 3 months</small>     <div role="none" class="chart-container mt-2 mb-3 svelte-19r8f8"><div role="status" class="animate-pulse"><span class="sr-only" data-svelte-h="svelte-1wtojot">Loading...</span> <div class="bg-base-100 rounded-md max-w-[100%]" style="height:237px; margin-top: 15px; margin-bottom: 31px;"></div></div>  <div class="chart-footer svelte-19r8f8"> </div> </div>  <h2 class="markdown" id="event-impact-beverage-launch" data-svelte-h="svelte-1amx56g"><a href="#event-impact-beverage-launch">Event Impact: Beverage Launch</a></h2> <small data-svelte-h="svelte-153tv1h">Diagnostic · orders vs plan, with the dates the CRM opened and won the deal</small>      <div role="none" class="chart-container mt-2 mb-3 svelte-19r8f8"><div role="status" class="animate-pulse"><span class="sr-only" data-svelte-h="svelte-1wtojot">Loading...</span> <div class="bg-base-100 rounded-md max-w-[100%]" style="height:237px; margin-top: 15px; margin-bottom: 31px;"></div></div>  <div class="chart-footer svelte-19r8f8"> </div> </div>  <h2 class="markdown" id="2027-demand-plan-and-sales-pipeline" data-svelte-h="svelte-n1wkki"><a href="#2027-demand-plan-and-sales-pipeline">2027 Demand Plan and Sales Pipeline</a></h2> <small data-svelte-h="svelte-1g4k1t1">Predictive · 2027 plan plus open CRM deals</small>     <div role="none" class="chart-container mt-2 mb-3 svelte-19r8f8"><div role="status" class="animate-pulse"><span class="sr-only" data-svelte-h="svelte-1wtojot">Loading...</span> <div class="bg-base-100 rounded-md max-w-[100%]" style="height:237px; margin-top: 15px; margin-bottom: 31px;"></div></div>  <div class="chart-footer svelte-19r8f8"> </div> </div>  <div class="inline-flex w-fit max-w-full flex-col mt-2 mb-4 ml-0 mr-2"><a href="/supply-chain-planning/demand/pipeline" class="rounded-md shadow-sm overflow-auto h-8 border flex items-center py-1 font-medium px-3 text-xs truncate border-base-300 hover:bg-base-200 focus:z-10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-base-300 z-0 bg-base-100"><div><span>Sales pipeline: funnel, win rate, lost reasons</span></div></a></div>  <div class="mb-4 mt-2"><button class="text-sm text-base-content-muted cursor-pointer inline-flex gap-2 svelte-6m89aj"><span class="marker svelte-6m89aj"></span> <span>Definitions</span></button> </div></article></main> <div class="print:hidden"><aside class="hidden lg:block w-48"><div class="fixed w-48 top-20 bottom-20 pl-4 px-3 overflow-auto pretty-scrollbar"></div></aside></div></div></div>  
+			<script type="application/json" data-sveltekit-fetched data-url="/supply-chain-planning/api/customFormattingSettings.json/GET.json">{"status":200,"statusText":"","headers":{},"body":"{\"customFormattingSettings\":{\"version\":\"1.0\",\"customFormats\":[]}}"}</script>
+			<script type="application/json" data-sveltekit-fetched data-url="/supply-chain-planning/api/pagesManifest.json">{"status":200,"statusText":"","headers":{},"body":"{\"label\":\"Home\",\"href\":\"/\",\"children\":{\"analysis\":{\"label\":\"analysis\",\"href\":\"/analysis\",\"children\":{},\"frontMatter\":{\"sidebar_position\":99,\"title\":\"Analysis notes\",\"queries\":[\"findings.sql\"]},\"isTemplated\":false,\"isPage\":true},\"demand\":{\"label\":\"demand\",\"href\":\"/demand\",\"children\":{\"accuracy\":{\"label\":\"accuracy\",\"href\":\"/demand/accuracy\",\"children\":{},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Forecast accuracy\"},\"isTemplated\":false,\"isPage\":true},\"pipeline\":{\"label\":\"pipeline\",\"href\":\"/demand/pipeline\",\"children\":{},\"frontMatter\":{\"sidebar_position\":2,\"title\":\"Sales pipeline\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Demand planning\"},\"isTemplated\":false,\"isPage\":true},\"inventory\":{\"label\":\"inventory\",\"href\":\"/inventory\",\"children\":{\"receivables-payables\":{\"label\":\"receivables payables\",\"href\":\"/inventory/receivables-payables\",\"children\":{},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Receivables & payables\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"sidebar_position\":5,\"title\":\"Inventory & working capital\"},\"isTemplated\":false,\"isPage\":true},\"materials\":{\"label\":\"materials\",\"href\":\"/materials\",\"children\":{\"price-variance\":{\"label\":\"price variance\",\"href\":\"/materials/price-variance\",\"children\":{},\"frontMatter\":{\"sidebar_position\":2,\"title\":\"Price variance\"},\"isTemplated\":false,\"isPage\":true},\"suppliers\":{\"label\":\"suppliers\",\"href\":\"/materials/suppliers\",\"children\":{},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Supplier scorecard\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"sidebar_position\":4,\"title\":\"Materials planning & suppliers\"},\"isTemplated\":false,\"isPage\":true},\"process\":{\"label\":\"process\",\"href\":\"/process\",\"children\":{},\"frontMatter\":{\"sidebar_position\":90,\"title\":\"Manufacturing process\"},\"isTemplated\":false,\"isPage\":true},\"production\":{\"label\":\"production\",\"href\":\"/production\",\"children\":{\"batch-log\":{\"label\":\"batch log\",\"href\":\"/production/batch-log\",\"children\":{},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Batch log\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"sidebar_position\":3,\"title\":\"Production planning\"},\"isTemplated\":false,\"isPage\":true},\"sop\":{\"label\":\"sop\",\"href\":\"/sop\",\"children\":{\"profitability\":{\"label\":\"profitability\",\"href\":\"/sop/profitability\",\"children\":{},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Customer profitability\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"title\":\"S&OP summary\",\"sidebar_position\":0},\"isTemplated\":false,\"isPage\":true},\"supply\":{\"label\":\"supply\",\"href\":\"/supply\",\"children\":{\"master-schedule\":{\"label\":\"master schedule\",\"href\":\"/supply/master-schedule\",\"children\":{},\"frontMatter\":{\"sidebar_position\":1,\"title\":\"Master schedule\"},\"isTemplated\":false,\"isPage\":true},\"scenarios\":{\"label\":\"scenarios\",\"href\":\"/supply/scenarios\",\"children\":{},\"frontMatter\":{\"sidebar_position\":2,\"title\":\"Scenarios\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"sidebar_position\":2,\"title\":\"Supply planning\"},\"isTemplated\":false,\"isPage\":true}},\"frontMatter\":{\"title\":\"End-to-end supply chain planning\",\"queries\":[\"findings.sql\"]},\"isTemplated\":false,\"isPage\":true}"}</script>
+			<script type="application/json" data-sveltekit-fetched data-url="/supply-chain-planning/api//demand/evidencemeta.json">{"status":200,"statusText":"","headers":{},"body":"{\"queries\":[{\"id\":\"demand\",\"compiledQueryString\":\"select month, ordered_kg as customer_orders, forecast_kg as forecast from pps.demand_monthly\",\"inputQueryString\":\"select month, ordered_kg as customer_orders, forecast_kg as forecast from pps.demand_monthly\",\"compiled\":false,\"inline\":true},{\"id\":\"acc\",\"compiledQueryString\":\"with m as (\\n    select month, ordered_kg as a, forecast_kg as f, ordered_kg - forecast_kg as e from pps.demand_monthly\\n)\\nselect month,\\n       1 - abs(e) / a                                       as accuracy,\\n       1 - sum(abs(e)) over w / sum(a) over w               as accuracy_12m,\\n       sum(f - a) over w / sum(a) over w                    as bias_12m,\\n       sum(e) over w / (sum(abs(e)) over w / count(*) over w) as tracking_signal,\\n       count(*) over w                                      as months_in_window,\\n       (select target from pps.targets where kpi = 'forecast_accuracy') as target\\nfrom m\\nwindow w as (order by month rows between 11 preceding and current row)\\norder by month\",\"inputQueryString\":\"with m as (\\n    select month, ordered_kg as a, forecast_kg as f, ordered_kg - forecast_kg as e from pps.demand_monthly\\n)\\nselect month,\\n       1 - abs(e) / a                                       as accuracy,\\n       1 - sum(abs(e)) over w / sum(a) over w               as accuracy_12m,\\n       sum(f - a) over w / sum(a) over w                    as bias_12m,\\n       sum(e) over w / (sum(abs(e)) over w / count(*) over w) as tracking_signal,\\n       count(*) over w                                      as months_in_window,\\n       (select target from pps.targets where kpi = 'forecast_accuracy') as target\\nfrom m\\nwindow w as (order by month rows between 11 preceding and current row)\\norder by month\",\"compiled\":false,\"inline\":true},{\"id\":\"tsig\",\"compiledQueryString\":\"select month, tracking_signal, 4 as upper_limit, -4 as lower_limit\\nfrom (with m as (\\n    select month, ordered_kg as a, forecast_kg as f, ordered_kg - forecast_kg as e from pps.demand_monthly\\n)\\nselect month,\\n       1 - abs(e) / a                                       as accuracy,\\n       1 - sum(abs(e)) over w / sum(a) over w               as accuracy_12m,\\n       sum(f - a) over w / sum(a) over w                    as bias_12m,\\n       sum(e) over w / (sum(abs(e)) over w / count(*) over w) as tracking_signal,\\n       count(*) over w                                      as months_in_window,\\n       (select target from pps.targets where kpi = 'forecast_accuracy') as target\\nfrom m\\nwindow w as (order by month rows between 11 preceding and current row)\\norder by month) where months_in_window = 12\",\"inputQueryString\":\"select month, tracking_signal, 4 as upper_limit, -4 as lower_limit\\nfrom ${acc} where months_in_window = 12\",\"compiled\":true,\"inline\":true},{\"id\":\"fva_year\",\"compiledQueryString\":\"with m as (\\n    select month, ordered_kg as a, forecast_kg as f,\\n           lag(ordered_kg, 12) over (order by month) as n12,\\n           lag(ordered_kg, 1) over (order by month) as n1\\n    from pps.demand_monthly\\n)\\nselect cast(year(month) as varchar) as year,\\n       1 - sum(abs(a - f)) / sum(a)   as our_plan,\\n       1 - sum(abs(a - n12)) / sum(a) as same_month_last_year,\\n       1 - sum(abs(a - n1)) / sum(a)  as last_month\\nfrom m where n12 is not null\\ngroup by 1 order by 1\",\"inputQueryString\":\"with m as (\\n    select month, ordered_kg as a, forecast_kg as f,\\n           lag(ordered_kg, 12) over (order by month) as n12,\\n           lag(ordered_kg, 1) over (order by month) as n1\\n    from pps.demand_monthly\\n)\\nselect cast(year(month) as varchar) as year,\\n       1 - sum(abs(a - f)) / sum(a)   as our_plan,\\n       1 - sum(abs(a - n12)) / sum(a) as same_month_last_year,\\n       1 - sum(abs(a - n1)) / sum(a)  as last_month\\nfrom m where n12 is not null\\ngroup by 1 order by 1\",\"compiled\":false,\"inline\":true},{\"id\":\"tiles\",\"compiledQueryString\":\"select a.accuracy_12m, a.accuracy_12m - a.target as accuracy_gap, a.bias_12m, a.tracking_signal,\\n       (select count(*) from (select month, tracking_signal, 4 as upper_limit, -4 as lower_limit\\nfrom (with m as (\\n    select month, ordered_kg as a, forecast_kg as f, ordered_kg - forecast_kg as e from pps.demand_monthly\\n)\\nselect month,\\n       1 - abs(e) / a                                       as accuracy,\\n       1 - sum(abs(e)) over w / sum(a) over w               as accuracy_12m,\\n       sum(f - a) over w / sum(a) over w                    as bias_12m,\\n       sum(e) over w / (sum(abs(e)) over w / count(*) over w) as tracking_signal,\\n       count(*) over w                                      as months_in_window,\\n       (select target from pps.targets where kpi = 'forecast_accuracy') as target\\nfrom m\\nwindow w as (order by month rows between 11 preceding and current row)\\norder by month) where months_in_window = 12) where abs(tracking_signal) > 4) as ts_breaches,\\n       (select our_plan - same_month_last_year from (with m as (\\n    select month, ordered_kg as a, forecast_kg as f,\\n           lag(ordered_kg, 12) over (order by month) as n12,\\n           lag(ordered_kg, 1) over (order by month) as n1\\n    from pps.demand_monthly\\n)\\nselect cast(year(month) as varchar) as year,\\n       1 - sum(abs(a - f)) / sum(a)   as our_plan,\\n       1 - sum(abs(a - n12)) / sum(a) as same_month_last_year,\\n       1 - sum(abs(a - n1)) / sum(a)  as last_month\\nfrom m where n12 is not null\\ngroup by 1 order by 1) order by year desc limit 1) as fva_latest\\nfrom (with m as (\\n    select month, ordered_kg as a, forecast_kg as f, ordered_kg - forecast_kg as e from pps.demand_monthly\\n)\\nselect month,\\n       1 - abs(e) / a                                       as accuracy,\\n       1 - sum(abs(e)) over w / sum(a) over w               as accuracy_12m,\\n       sum(f - a) over w / sum(a) over w                    as bias_12m,\\n       sum(e) over w / (sum(abs(e)) over w / count(*) over w) as tracking_signal,\\n       count(*) over w                                      as months_in_window,\\n       (select target from pps.targets where kpi = 'forecast_accuracy') as target\\nfrom m\\nwindow w as (order by month rows between 11 preceding and current row)\\norder by month) a order by month desc limit 1\",\"inputQueryString\":\"select a.accuracy_12m, a.accuracy_12m - a.target as accuracy_gap, a.bias_12m, a.tracking_signal,\\n       (select count(*) from ${tsig} where abs(tracking_signal) > 4) as ts_breaches,\\n       (select our_plan - same_month_last_year from ${fva_year} order by year desc limit 1) as fva_latest\\nfrom ${acc} a order by month desc limit 1\",\"compiled\":true,\"inline\":true},{\"id\":\"acc_spark\",\"compiledQueryString\":\"select month, accuracy_12m, accuracy_12m - target as accuracy_gap\\nfrom (with m as (\\n    select month, ordered_kg as a, forecast_kg as f, ordered_kg - forecast_kg as e from pps.demand_monthly\\n)\\nselect month,\\n       1 - abs(e) / a                                       as accuracy,\\n       1 - sum(abs(e)) over w / sum(a) over w               as accuracy_12m,\\n       sum(f - a) over w / sum(a) over w                    as bias_12m,\\n       sum(e) over w / (sum(abs(e)) over w / count(*) over w) as tracking_signal,\\n       count(*) over w                                      as months_in_window,\\n       (select target from pps.targets where kpi = 'forecast_accuracy') as target\\nfrom m\\nwindow w as (order by month rows between 11 preceding and current row)\\norder by month) where months_in_window = 12 order by month desc\",\"inputQueryString\":\"select month, accuracy_12m, accuracy_12m - target as accuracy_gap\\nfrom ${acc} where months_in_window = 12 order by month desc\",\"compiled\":true,\"inline\":true},{\"id\":\"last_q\",\"compiledQueryString\":\"select customer, sum(plan_kg) / 1000 as forecast, sum(ordered_kg) / 1000 as orders,\\n       sum(plan_kg - ordered_kg) / sum(ordered_kg) as bias\\nfrom pps.demand_customer_monthly\\nwhere month > (select max(month) from pps.demand_customer_monthly) - interval 3 month\\ngroup by 1 order by orders desc\",\"inputQueryString\":\"select customer, sum(plan_kg) / 1000 as forecast, sum(ordered_kg) / 1000 as orders,\\n       sum(plan_kg - ordered_kg) / sum(ordered_kg) as bias\\nfrom pps.demand_customer_monthly\\nwhere month > (select max(month) from pps.demand_customer_monthly) - interval 3 month\\ngroup by 1 order by orders desc\",\"compiled\":false,\"inline\":true},{\"id\":\"launch\",\"compiledQueryString\":\"select week, ordered_kg as beverage_orders, plan_kg as beverage_plan from pps.launch_weekly\",\"inputQueryString\":\"select week, ordered_kg as beverage_orders, plan_kg as beverage_plan from pps.launch_weekly\",\"compiled\":false,\"inline\":true},{\"id\":\"launch_marks\",\"compiledQueryString\":\"select distinct deal_opened as week, 'CRM: deal opened' as label from pps.launch_weekly\\nunion all\\nselect distinct deal_won as week, 'CRM: deal won' as label from pps.launch_weekly\",\"inputQueryString\":\"select distinct deal_opened as week, 'CRM: deal opened' as label from pps.launch_weekly\\nunion all\\nselect distinct deal_won as week, 'CRM: deal won' as label from pps.launch_weekly\",\"compiled\":false,\"inline\":true},{\"id\":\"plan27\",\"compiledQueryString\":\"select month, plan_kg / 1000 as plan,\\n       weighted_new_kg / 1000 as weighted_new_business,\\n       (all_open_new_kg - weighted_new_kg) / 1000 as if_every_open_deal_wins\\nfrom pps.plan_2027\",\"inputQueryString\":\"select month, plan_kg / 1000 as plan,\\n       weighted_new_kg / 1000 as weighted_new_business,\\n       (all_open_new_kg - weighted_new_kg) / 1000 as if_every_open_deal_wins\\nfrom pps.plan_2027\",\"compiled\":false,\"inline\":true}]}"}</script>
+			<script>
+				{
+					__sveltekit_11hjz4o = {
+						base: "/supply-chain-planning",
+						assets: "/supply-chain-planning"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					const data = [null,null];
+
+					Promise.all([
+						import("/supply-chain-planning/_app/immutable/entry/start.4eY3y8JY.js"),
+						import("/supply-chain-planning/_app/immutable/entry/app.LA5UPcKT.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element, {
+							node_ids: [0, 6],
+							data,
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		
+
+			<!-- SplashScreen -->
+			<div
+				aria-disabled
+				id="__evidence_project_splash"
+				data-test-id="__evidence_project_splash"
+				style="visibility: hidden"
+			>
+				<svg width="100" height="100" viewBox="-8 -8 588 588" xmlns="http://www.w3.org/2000/svg">
+					<path
+						d="M7.19462e-05 74.3583C109.309 74.3583 195.795 86.2578 286.834 37.825C377.872 -10.6077 466.416 1.29174 573.667 1.29175L573.667 126.549C466.416 126.549 377.373 114.91 286.834 163.082C196.294 211.254 109.309 199.615 6.11417e-05 199.615L7.19462e-05 74.3583Z"
+						class="draw-path"
+					/>
+					<path
+						d="M573.669 499.31C464.36 499.31 377.874 487.411 286.835 535.843C195.797 584.276 107.252 572.377 0.0014801 572.377V447.12C107.252 447.12 196.295 458.758 286.835 410.586C377.375 362.415 464.36 374.053 573.669 374.053V499.31Z"
+						class="draw-path"
+					/>
+					<path
+						d="M452.896 186.499C395.028 187.686 341.581 194.947 286.835 224.074C211.396 264.212 136.995 262.826 52.2355 261.247C35.2696 260.931 17.8887 260.608 0.0014801 260.608V385.865C18.1032 385.865 35.6721 386.204 52.81 386.534C137.212 388.162 211.162 389.589 286.835 349.331C341.838 320.07 395.18 312.831 452.896 311.685V186.499Z"
+						class="draw-path"
+					/>
+				</svg>
+			</div>
+		</div>
+	</body>
+</html>
+
+<style>
+	#__evidence_project_splash {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100vw;
+		height: 100vh;
+		background-color: #ffffff;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		z-index: 9999;
+	}
+
+	[data-theme='dark'] #__evidence_project_splash {
+		background-color: #000000;
+	}
+
+	.draw-path {
+		fill: #000000;
+		animation: blinking-logo 2s;
+		animation-fill-mode: both;
+		animation-iteration-count: infinite;
+		animation-timing-function: ease-in-out;
+	}
+
+	[data-theme='dark'] .draw-path {
+		fill: #ffffff;
+	}
+
+	@keyframes blinking-logo {
+		0% {
+			fill-opacity: 1;
+		}
+		50% {
+			fill-opacity: 0.2;
+		}
+		100% {
+			fill-opacity: 1;
+		}
+	}
+</style>
