@@ -195,6 +195,65 @@ def material_actions(weeks: Sequence[pd.Timestamp], gross: Dict[str, np.ndarray]
     return pd.DataFrame(rows), actions.reset_index(drop=True)
 
 
+CTB_WEEKS = 4          # clear-to-build horizon (ADR 0028)
+
+
+def ctb_tables(cfg, state: PlanState, mrp: pd.DataFrame, purchases: pd.DataFrame, sales: pd.DataFrame,
+               awards: pd.DataFrame, weeks: int = CTB_WEEKS) -> Dict[str, pd.DataFrame]:
+    """Clear to build for the production orders due to start in the next ``weeks`` (ADR 0028). Pure (tested).
+
+    A build is a production order at its own level: a fermentation batch (needs the media)
+    or a powder run by SKU (needs bags and membranes). Planned orders start in their MRP
+    release week; firm orders (scheduled receipts) in week 1. Each build is checked against
+    its own purchased, stocked parts, so a part is needed in the week it is really used.
+    Supply is stock on hand plus open PO lines by promised date. Sell price is the last
+    3 months' average per SKU; a fermentation batch is valued at the powder it becomes.
+    """
+    from ppsim.ctb import Build, CTBInputs, OpenPO, clear_to_build, summary
+
+    start = pd.Timestamp(state.start)
+    made = [i for i, it in cfg.items.items() if it.type in ("finished", "intermediate")]
+    stocked = {i for i, it in cfg.items.items() if it.type == "purchased" and it.category != "utility"}
+    m = mrp[mrp["item"].isin(made) & (mrp["week"] < start + pd.Timedelta(weeks=weeks)) & (mrp["qty"] > 1e-6)]
+    firm = m[(m["row"] == "scheduled_receipts") & (m["week"] == start)]
+    planned = m[m["row"] == "planned_order_releases"]
+    builds = [Build(f"{r.item} {pd.Timestamp(r.week):%d %b} (firm)", r.item, float(r.qty), pd.Timestamp(r.week), 0)
+              for r in firm.itertuples()]
+    builds += [Build(f"{r.item} {pd.Timestamp(r.week):%d %b}", r.item, float(r.qty), pd.Timestamp(r.week), 1)
+               for r in planned.itertuples()]
+    per_unit: Dict[str, Dict[str, float]] = {}
+    for line in cfg.bom:
+        if line.parent in made and line.component in stocked:
+            per_unit.setdefault(line.parent, {})[line.component] = per_unit.get(line.parent, {}).get(line.component, 0.0) + line.qty_per
+    po = purchases.assign(open_qty=purchases["qty_ordered"] - purchases["qty_received"].fillna(0))
+    po = po[(po["open_qty"] > 1e-6) & (po["state"] != "cancel")]
+    pos = [OpenPO(r.order_ref, r.product_code, float(r.open_qty), pd.Timestamp(r.date_planned).normalize(),
+                  r.vendor_name) for r in po.itertuples()]
+    s = sales.assign(date_order=pd.to_datetime(sales["date_order"]))
+    s = s[s["date_order"] >= start - pd.DateOffset(months=3)]
+    price = ((s["qty_ordered"] * s["price_unit"]).groupby(s["product_code"]).sum()
+             / s.groupby("product_code")["qty_ordered"].sum()).to_dict()
+    mix = cfg.demand.skus()
+    for f in made:                                   # a broth batch is worth the powder it makes
+        if f not in price:
+            per = {l.parent: l.qty_per for l in cfg.bom if l.component == f and l.parent in mix}
+            if per:
+                price[f] = sum(mix[k] * price.get(k, 0.0) / per[k] for k in per) / sum(mix[k] for k in per)
+    n_sup = {i: sum(1 for sp in cfg.suppliers.values() if i in sp.supplies) for i in stocked}
+    aw = awards if awards is not None else pd.DataFrame()
+    inp = CTBInputs(builds=builds, per_unit=per_unit, on_hand=state.on_hand, pos=pos, price=price,
+                    suppliers=n_sup, description={i: cfg.items[i].name for i in stocked},
+                    supplier_name={i: aw.loc[i, "awarded_name"] for i in stocked if i in aw.index},
+                    lead_time_days={i: 7 * int(aw.loc[i, "awarded_lead_time_weeks"]) for i in stocked if i in aw.index},
+                    as_of=start)
+    b, sh = clear_to_build(inp)
+    b["uom"] = [cfg.items[p].uom for p in b["product"]]
+    b["stage"] = ["Fermentation" if cfg.items[p].type == "intermediate" else "Powder" for p in b["product"]]
+    sh["uom"] = [cfg.items[p].uom for p in sh["part"]]
+    tiles = pd.DataFrame([{**summary(b, sh), "weeks": weeks, "as_of": start}])
+    return {"plan_ctb_builds": b, "plan_ctb_shortages": sh, "plan_ctb_summary": tiles}
+
+
 def monday(label: str) -> pd.Timestamp:
     return pd.Timestamp(str(label).split("/")[0])
 
@@ -311,6 +370,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                   lot=lambda i, q: src.buyable(cfg, i, q))
     acts["uom"] = [cfg.items[i].uom for i in acts["item"]]
     out["plan_material_projection"], out["plan_material_actions"] = proj, acts
+    out.update(ctb_tables(cfg, state, out["plan_mrp"], tables["fact_purchases"], tables["fact_sales"], aw))
     with duckdb.connect(str(db)) as con:
         for name, df in out.items():
             df.to_csv(folder / f"{name}.csv", index=False)

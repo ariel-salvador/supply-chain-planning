@@ -86,6 +86,22 @@ FRED CSV ─► data/raw/ ─► feedstock prices ─► cost per kg ───�
 More: [`docs/architecture.md`](docs/architecture.md), and the decisions in
 [`docs/decisions/`](docs/decisions/).
 
+## Clear to Build
+
+The weekly materials question: can we build what's planned, and if not, what's stopping us?
+
+- **Clear to build (CTB):** a production order is clear when every purchased part on it
+  is covered by stock or open POs due by its start date.
+- **Can do:** how much the order can make now: the lowest, across its parts, of supply
+  allocated ÷ quantity per unit. The part that sets it is the **limiting part**.
+- **Allocation in order:** supply goes to orders by start date, so a part shared by two
+  orders goes to the earlier one and is never counted twice.
+- **Shortage report:** each short part, the order it blocks, the PO that fixes it and how
+  late that PO is, and the revenue at risk, so the biggest shortage gets worked first.
+- **Each step is its own order.** Fermentation batches need the media; powder runs need
+  bags and membranes. Exploding straight to the powder would check glucose a week or two
+  after it is used. ([ADR 0028](docs/decisions/0028-clear-to-build.md))
+
 ## Sourcing
 
 The planning engine decides how much to buy and when. **M6 decides who from and at what

@@ -128,3 +128,32 @@ def test_material_actions_follow_the_kanban_and_the_lead_time():
     assert a.loc["D", "status"] == "Covered" and pd.isna(a.loc["D", "first_shortage"])
     assert list(acts["status"]) == sorted(acts["status"], key=["Expedite", "Order now", "Order soon", "Covered"].index)
     assert len(proj) == 4 * 6 and proj[proj["item"] == "A"]["projected_on_hand"].iloc[0] == 35.0
+
+
+def test_ctb_checks_each_order_at_its_own_level(cfg):
+    """Fermentation batches need the media; powder runs need bags (ADR 0028)."""
+    from ppsim.state import PlanState
+    mrp = pd.DataFrame({"item": ["BLG-FERM", "BLG-PWD", "BLG-PWD", "BLG-FERM"],
+                        "row": ["planned_order_releases", "scheduled_receipts", "planned_order_releases",
+                                "planned_order_releases"],
+                        "qty": [1_000.0, 2_500.0, 500.0, 9_999.0],
+                        "week": pd.to_datetime(["2026-11-30", "2026-11-23", "2026-12-07", "2026-12-21"])})
+    state = PlanState(start="2026-11-23", forecast=np.zeros(4), on_hand={"BAG-25KG": 100.0, "MF-MEMBRANE-SET": 9.0,
+                                                                          "UFDF-MEMBRANE-SET": 9.0, "FILTER-CLOTH-SET": 9.0})
+    po = pd.DataFrame({"order_ref": ["P1"], "product_code": ["BAG-25KG"], "qty_ordered": [20.0], "qty_received": [0.0],
+                       "date_planned": pd.to_datetime(["2026-12-01"]), "state": ["purchase"], "vendor_name": ["V"]})
+    sales = pd.DataFrame({"date_order": pd.to_datetime(["2026-11-01"] * 2), "product_code": ["BLG-PWD", "BLG-PWD-BULK"],
+                          "qty_ordered": [100.0, 100.0], "price_unit": [14.0, 13.0]})
+    out = pe.ctb_tables(cfg, state, mrp, po, sales, None)
+    b = out["plan_ctb_builds"].set_index("build")
+    assert len(b) == 3                                  # the 21 Dec batch is past the 4-week horizon
+    # 25 kg bags, one per 25 kg: the firm 2,500 kg run takes the 100 on hand
+    assert b.loc["BLG-PWD 23 Nov (firm)", "ctb"]
+    # the 7 Dec run needs 20 more bags: only the P1 receipt is left
+    assert b.loc["BLG-PWD 07 Dec", "ctb"] and b.loc["BLG-PWD 07 Dec", "stage"] == "Powder"
+    ferm = b.loc["BLG-FERM 30 Nov"]
+    assert not ferm["ctb"] and ferm["stage"] == "Fermentation" and ferm["can_do_qty"] == 0
+    s = out["plan_ctb_shortages"]
+    assert "BAG-25KG" not in set(s["part"]) and "BLG-FERM" not in set(s["part"])
+    assert "GLUCOSE" in set(s[s["product"] == "BLG-FERM"]["part"])
+    assert ferm["revenue_at_risk"] > 1_000 * 13.0      # a kg of rBLG is worth more than a kg of powder

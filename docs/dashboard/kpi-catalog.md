@@ -51,7 +51,7 @@ to "what's next" → definitions collapsed, plus buttons to the drill-downs.
 | Demand planning | Forecast accuracy · Sales pipeline (built) |
 | Supply planning | Master schedule (MPS, time fences, ATP) · Scenarios |
 | Production planning | Batch log |
-| Materials & suppliers | Supplier scorecard · Price variance (incl. the glucose outage) |
+| Materials & suppliers | Clear to build · Supplier scorecard · Price variance (incl. the glucose outage) |
 | Inventory & working capital | Receivables & payables |
 
 Build order: Supply → Production → Materials and Inventory reworked to the template →
@@ -116,6 +116,8 @@ pages: `demand/accuracy` and `demand/pipeline`.
 |---|---|---|---|
 | Projected on hand vs kanban min, first shortage date, cover vs lead time | P | ✅ | `plan_material_projection` / `plan_material_actions` (ADR 0024), Materials page |
 | Covered by open orders, next 4 weeks (clear-to-build proxy) | P | ✅ | `plan_material_actions`, Materials page |
+| Clear to build % by production order, can-do qty, limiting part (next 4 weeks) | Dg | ✅ | `plan_ctb_builds` (ADR 0028), Materials › Clear to build |
+| Shortage report: part, order blocked, qty short, recovery PO, days late, revenue at risk | Rx | ✅ | `plan_ctb_shortages` (ADR 0028), Materials › Clear to build |
 | Buyer action queue (expedite, order now, order soon; order-by date, suggested qty) | Rx | ✅ | `plan_material_actions`, Materials page; reschedule in/out later |
 | Kanban min / max vs actual | Dg | ✅ | Materials › Supplier scorecard |
 | Inventory record / BOM accuracy | D | 🔴 | no cycle counts in the mock |
