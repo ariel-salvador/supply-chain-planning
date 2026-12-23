@@ -14,6 +14,7 @@ Tables
 - ``fact_purchases``: purchase order lines with order dates, vendor and state
 - ``fact_production``: manufacturing orders
 - ``fact_stock``: on-hand quantity per product and internal location (snapshot)
+- ``fact_open_receipts``: receipts still to come (pending inbound stock moves) by expected date
 - ``fact_reorder``: reorder rules with Odoo's forecast and suggested order quantity
 - ``fact_invoices``: posted customer invoices and vendor bills, with due date, amount
   still open and payment state (receivables / payables aging)
@@ -223,6 +224,16 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
         {"date_order": "date_order", "date_received": "effective_date", "vendor": "partner_id", "state": "state",
          "origin": "origin"},
         script_uids, demo), ["date_order", "date_planned", "date_received"], ["product", "vendor"], "date_planned")
+
+    # receipts still to come: pending inbound stock moves (what Odoo itself counts). A PO line
+    # short-shipped and closed without a backorder has nothing pending, so it is not supply.
+    inc = o.search_read("stock.move", [["picking_code", "=", "incoming"], ["state", "not in", ["done", "cancel"]]],
+                        ["product_id", "product_uom_qty", "date", "origin", "purchase_line_id"])
+    t["fact_open_receipts"] = finish(pd.DataFrame(inc, columns=["id", "product_id", "product_uom_qty", "date", "origin",
+                                                                  "purchase_line_id"]).rename(
+        columns={"id": "move_id", "product_id": "product", "product_uom_qty": "qty", "date": "date_expected",
+                 "origin": "order_ref", "purchase_line_id": "line"}).assign(line=lambda d: d["line"].map(m2o_id)),
+        ["date_expected"], ["product"], "date_expected")
 
     shop = [f for f in ("x_pps_planned_start", "x_pps_issue", "x_pps_late_reason",      # ADR 0025
                         "x_pps_qa_released", "x_pps_qa_result")                         # ADR 0027

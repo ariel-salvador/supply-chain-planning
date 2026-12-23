@@ -11,7 +11,7 @@ DuckDB tables), so the dashboard reads ERP actuals and the forward plan side by 
 - demand: the ERP's demand plan (``fact_forecast_plan``), weekly, through next year;
   open customer orders by promised week (firm demand inside the demand time fence);
 - stock: on hand per product in internal locations (``fact_stock``);
-- receipts: open purchase-order lines by promised week (overdue ones in week 1); fermented
+- receipts: the ERP's pending inbound moves by expected week (overdue ones in week 1); fermented
   broth on hand is work in process, so it becomes a firm powder receipt in week 1 at the
   cited yield (it is what the next downstream run turns into powder).
 
@@ -63,6 +63,23 @@ REG = load_registry(Path(__file__).resolve().parents[1] / "knowledge" / "assumpt
 POOLED_SS = REG["mock_pwd_safety_stock"].value if "mock_pwd_safety_stock" in REG else None   # one-stock baseline [mock]
 
 
+def open_receipts(tables: Dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Receipts still to come: the ERP's pending inbound moves, with the PO's vendor. Pure (tested).
+
+    Ordered minus received on a PO line is not supply: a line short-shipped and closed
+    without a backorder has nothing pending (ADR 0028). Columns: order_ref, product_code,
+    open_qty, date_planned, vendor_name.
+    """
+    r = tables["fact_open_receipts"]
+    cols = ["order_ref", "product_code", "open_qty", "date_planned", "vendor_name"]
+    if r is None or r.empty:
+        return pd.DataFrame(columns=cols)
+    vendor = tables["fact_purchases"].drop_duplicates("order_ref").set_index("order_ref")["vendor_name"]
+    out = r.rename(columns={"qty": "open_qty", "date_expected": "date_planned"})
+    out = out.assign(vendor_name=out["order_ref"].map(vendor).fillna(""))
+    return out[out["open_qty"] > 1e-6][cols].reset_index(drop=True)
+
+
 def build_state(tables: Dict[str, pd.DataFrame], cfg) -> PlanState:
     """The planning position from the marts. Pure (tested)."""
     fc = tables["fact_forecast"]
@@ -85,9 +102,7 @@ def build_state(tables: Dict[str, pd.DataFrame], cfg) -> PlanState:
     on_hand = stock.groupby("product_code")["quantity"].sum().to_dict()
 
     receipts: Dict[str, Dict[int, float]] = {}
-    po = tables["fact_purchases"]
-    po = po.assign(open_qty=po["qty_ordered"] - po["qty_received"].fillna(0))
-    po = po[po["open_qty"] > 1e-6]
+    po = open_receipts(tables)
     for (item, t), q in po.groupby(["product_code", week_index(po["date_planned"], start)])["open_qty"].sum().items():
         receipts.setdefault(item, {})[int(t)] = receipts.get(item, {}).get(int(t), 0.0) + float(q)
 
@@ -198,7 +213,7 @@ def material_actions(weeks: Sequence[pd.Timestamp], gross: Dict[str, np.ndarray]
 CTB_WEEKS = 4          # clear-to-build horizon (ADR 0028)
 
 
-def ctb_tables(cfg, state: PlanState, mrp: pd.DataFrame, purchases: pd.DataFrame, sales: pd.DataFrame,
+def ctb_tables(cfg, state: PlanState, mrp: pd.DataFrame, receipts: pd.DataFrame, sales: pd.DataFrame,
                awards: pd.DataFrame, weeks: int = CTB_WEEKS) -> Dict[str, pd.DataFrame]:
     """Clear to build for the production orders due to start in the next ``weeks`` (ADR 0028). Pure (tested).
 
@@ -206,7 +221,7 @@ def ctb_tables(cfg, state: PlanState, mrp: pd.DataFrame, purchases: pd.DataFrame
     or a powder run by SKU (needs bags and membranes). Planned orders start in their MRP
     release week; firm orders (scheduled receipts) in week 1. Each build is checked against
     its own purchased, stocked parts, so a part is needed in the week it is really used.
-    Supply is stock on hand plus open PO lines by promised date. Sell price is the last
+    Supply is stock on hand plus receipts still to come (``open_receipts``). Sell price is the last
     3 months' average per SKU; a fermentation batch is valued at the powder it becomes.
     """
     from ppsim.ctb import Build, CTBInputs, OpenPO, clear_to_build, summary
@@ -225,8 +240,7 @@ def ctb_tables(cfg, state: PlanState, mrp: pd.DataFrame, purchases: pd.DataFrame
     for line in cfg.bom:
         if line.parent in made and line.component in stocked:
             per_unit.setdefault(line.parent, {})[line.component] = per_unit.get(line.parent, {}).get(line.component, 0.0) + line.qty_per
-    po = purchases.assign(open_qty=purchases["qty_ordered"] - purchases["qty_received"].fillna(0))
-    po = po[(po["open_qty"] > 1e-6) & (po["state"] != "cancel")]
+    po = receipts
     pos = [OpenPO(r.order_ref, r.product_code, float(r.open_qty), pd.Timestamp(r.date_planned).normalize(),
                   r.vendor_name) for r in po.itertuples()]
     s = sales.assign(date_order=pd.to_datetime(sales["date_order"]))
@@ -339,7 +353,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not db.exists():
         raise SystemExit(f"{db} not found: run `make dashboard-extract` first")
     names = ["fact_forecast", "fact_forecast_plan", "fact_sales", "fact_stock", "fact_purchases", "fact_pipeline",
-             "fact_reorder"]
+             "fact_reorder", "fact_open_receipts"]
     with duckdb.connect(str(db), read_only=True) as con:
         have = set(con.execute("select table_name from information_schema.tables").df()["table_name"])
         missing = [n for n in names if n not in have]
@@ -370,7 +384,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                   lot=lambda i, q: src.buyable(cfg, i, q))
     acts["uom"] = [cfg.items[i].uom for i in acts["item"]]
     out["plan_material_projection"], out["plan_material_actions"] = proj, acts
-    out.update(ctb_tables(cfg, state, out["plan_mrp"], tables["fact_purchases"], tables["fact_sales"], aw))
+    out.update(ctb_tables(cfg, state, out["plan_mrp"], open_receipts(tables), tables["fact_sales"], aw))
     with duckdb.connect(str(db)) as con:
         for name, df in out.items():
             df.to_csv(folder / f"{name}.csv", index=False)

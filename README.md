@@ -100,7 +100,12 @@ The weekly materials question: can we build what's planned, and if not, what's s
   late that PO is, and the revenue at risk, so the biggest shortage gets worked first.
 - **Each step is its own order.** Fermentation batches need the media; powder runs need
   bags and membranes. Exploding straight to the powder would check glucose a week or two
-  after it is used. ([ADR 0028](docs/decisions/0028-clear-to-build.md))
+  after it is used.
+- **Checked against Odoo.** The same 12 orders in Odoo: every order Odoo called "Not
+  Available" was short in CTB, with the same quantities. Odoo says "Expected" where CTB
+  says clear when stock is still on a PO or in an earlier batch: Odoo reserves what is
+  on the shelf now, CTB plans across orders. The check also caught a bug: short-shipped
+  PO lines had been counted as supply still to come. ([ADR 0028](docs/decisions/0028-clear-to-build.md))
 
 ## Sourcing
 

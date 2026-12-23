@@ -97,7 +97,8 @@ def check(o: Odoo, hist, cfg) -> List[str]:
         f"open receivables: odoo {len(ar)} / {ar['amount_residual'].sum():,.2f} vs ledger {len(want_open)} / "
         f"{want_open['amount'].sum():,.2f}")
     # every finished manufacturing order consumed all its inputs (none cancelled)
-    cancelled = o.search_read("stock.move", [["raw_material_production_id", "!=", False], ["state", "=", "cancel"]], ["id"])
+    cancelled = o.search_read("stock.move", [["raw_material_production_id.state", "=", "done"], ["state", "=", "cancel"]],
+                              ["id"])
     say(not cancelled, f"no cancelled component moves on manufacturing orders ({len(cancelled)} found)")
     # CRM pipeline (ADR 0020)
     pipe = getattr(hist, "pipeline", None)

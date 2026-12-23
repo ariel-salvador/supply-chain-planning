@@ -53,7 +53,7 @@ from pps.plan_ctb_builds
 <BigValue data={tiles} value=ctb_pct title="Clear to build" fmt=pct0 />
 <BigValue data={tiles} value=short_lines title="Short part lines" fmt=num0 />
 <BigValue data={tiles} value=short_inside_lead_time title="Short inside lead time" fmt=num0 />
-<BigValue data={tiles} value=revenue_at_risk title="Revenue at risk" fmt=usd0k />
+<BigValue data={tiles} value=revenue_at_risk title="Revenue at risk" fmt=usd1m />
 </div>
 
 {#if n.short_orders > 0}

@@ -37,10 +37,18 @@ def tables():
         "fact_stock": pd.DataFrame({"product_code": ["BLG-PWD", "BLG-FERM", "GLUCOSE", "GLUCOSE"],
                                     "location_name": ["WH/Stock", "WH/Stock", "WH/Stock", "Partners/Vendors"],
                                     "quantity": [60_000.0, 36_000.0, 500_000.0, 1.0]}),
-        "fact_purchases": pd.DataFrame({"product_code": ["GLUCOSE", "GLUCOSE", "NH3"],
-                                        "date_planned": pd.to_datetime(["2026-12-03", "2026-11-10", "2026-11-12"]),
-                                        "qty_ordered": [250_000.0, 250_000.0, 1_000.0],
-                                        "qty_received": [0.0, 100_000.0, 1_000.0]}),
+        "fact_purchases": pd.DataFrame({"order_ref": ["P1", "P2", "P3", "P4"],
+                                        "product_code": ["GLUCOSE", "GLUCOSE", "NH3", "NH3"],
+                                        "date_planned": pd.to_datetime(["2026-12-03", "2026-11-10", "2026-11-12",
+                                                                        "2026-11-16"]),
+                                        "qty_ordered": [250_000.0, 250_000.0, 1_000.0, 500.0],
+                                        "qty_received": [0.0, 100_000.0, 1_000.0, 0.0],
+                                        "vendor_name": ["Mill", "Mill", "Chem", "Chem"]}),
+        # pending inbound moves: P2 was short-shipped and closed (no backorder), so only P1
+        # and the overdue P4 are still to come
+        "fact_open_receipts": pd.DataFrame({"order_ref": ["P1", "P4"], "product_code": ["GLUCOSE", "NH3"],
+                                            "qty": [250_000.0, 500.0],
+                                            "date_expected": pd.to_datetime(["2026-12-03", "2026-11-16"])}),
     }
 
 
@@ -50,9 +58,10 @@ def test_state_starts_the_week_after_the_actuals(cfg):
     assert st.forecast[0] == 30_000.0 and len(st.forecast) == 68          # weekly totals from the start
     assert st.orders == {0: 5_000.0, 1: 7_000.0}                          # open orders only, by promised week
     assert st.on_hand == {"BLG-PWD": 60_000.0, "GLUCOSE": 500_000.0}      # internal stock; broth is WIP
-    # open PO lines by promised week; an overdue line lands in week 0; received lines drop out
-    assert st.receipts["GLUCOSE"] == {1: 250_000.0, 0: 150_000.0}
-    assert "NH3" not in st.receipts
+    # pending receipts by expected week; an overdue one lands in week 0; a PO line short-shipped
+    # and closed without a backorder is not supply (ADR 0028)
+    assert st.receipts["GLUCOSE"] == {1: 250_000.0}
+    assert st.receipts["NH3"] == {0: 500.0}
     # fermented broth becomes a firm powder receipt at the cited yield
     per = next(b.qty_per for b in cfg.bom if b.parent == "BLG-PWD" and b.component == "BLG-FERM")
     wip = sum(st.receipts[k][0] for k in cfg.demand.skus())                      # packed into SKUs by mix
@@ -140,8 +149,8 @@ def test_ctb_checks_each_order_at_its_own_level(cfg):
                         "week": pd.to_datetime(["2026-11-30", "2026-11-23", "2026-12-07", "2026-12-21"])})
     state = PlanState(start="2026-11-23", forecast=np.zeros(4), on_hand={"BAG-25KG": 100.0, "MF-MEMBRANE-SET": 9.0,
                                                                           "UFDF-MEMBRANE-SET": 9.0, "FILTER-CLOTH-SET": 9.0})
-    po = pd.DataFrame({"order_ref": ["P1"], "product_code": ["BAG-25KG"], "qty_ordered": [20.0], "qty_received": [0.0],
-                       "date_planned": pd.to_datetime(["2026-12-01"]), "state": ["purchase"], "vendor_name": ["V"]})
+    po = pd.DataFrame({"order_ref": ["P1"], "product_code": ["BAG-25KG"], "open_qty": [20.0],
+                       "date_planned": pd.to_datetime(["2026-12-01"]), "vendor_name": ["V"]})
     sales = pd.DataFrame({"date_order": pd.to_datetime(["2026-11-01"] * 2), "product_code": ["BLG-PWD", "BLG-PWD-BULK"],
                           "qty_ordered": [100.0, 100.0], "price_unit": [14.0, 13.0]})
     out = pe.ctb_tables(cfg, state, mrp, po, sales, None)
@@ -157,3 +166,9 @@ def test_ctb_checks_each_order_at_its_own_level(cfg):
     assert "BAG-25KG" not in set(s["part"]) and "BLG-FERM" not in set(s["part"])
     assert "GLUCOSE" in set(s[s["product"] == "BLG-FERM"]["part"])
     assert ferm["revenue_at_risk"] > 1_000 * 13.0      # a kg of rBLG is worth more than a kg of powder
+
+
+def test_open_receipts_carry_the_vendor():
+    r = pe.open_receipts(tables())
+    assert list(r["order_ref"]) == ["P1", "P4"] and list(r["vendor_name"]) == ["Mill", "Chem"]
+    assert pe.open_receipts({**tables(), "fact_open_receipts": pd.DataFrame()}).empty
