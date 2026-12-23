@@ -94,6 +94,11 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
 - [ ] P2: a public source for the bulk-bag vs 25 kg price difference per kg (USDA DMN prices bags and totes together); bulk-bag material price.
 
 ## P2
+
+- **check_history pins to live FRED prices** (found 2026-12-22): the ledger rebuild
+  downloads FRED when the cache is stale, and FRED revises recent months, so "purchases
+  billed 2026" fails ($1.9k on Aug–Nov 2026 bills) though Odoo is unchanged. Save the
+  price snapshot used to write the history and check against it.
 - [ ] Behm 0.223 g/g: total protein or rBLG only? (ADR 0004; total, now supported by the Humbird cross-check.)
 - [ ] Offline time: Behm 24 h vs Humbird 48 h. Is there a source for modern CIP/SIP turnaround at 300 m³?
 - [ ] Plant uptime for a food-grade protein plant (Humbird's 96 % is for an ethanol biorefinery).

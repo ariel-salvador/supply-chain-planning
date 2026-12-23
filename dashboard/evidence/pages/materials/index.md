@@ -93,6 +93,7 @@ select
 <BarChart data={ppv_quarter} x=quarter y=ppv_usd series=material_group type=stacked yFmt=usd0k
     colorPalette={['#236aa4', '#e8590c', '#8dacbf']} title="Purchase price variance by quarter" />
 
+<LinkButton url='/materials/clear-to-build'>Clear to build</LinkButton>
 <LinkButton url='/materials/suppliers'>Supplier scorecard</LinkButton>
 <LinkButton url='/materials/price-variance'>Price variance</LinkButton>
 
