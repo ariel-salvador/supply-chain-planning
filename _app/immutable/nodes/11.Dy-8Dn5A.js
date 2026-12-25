@@ -1,0 +1,188 @@
+import{s as vt,d as f,i as c,a as ct,b as p,c as _,h as Mt,e as U,f as ut,g as rt,j as b,k as C,l as bt,m as $t,o as Tt,n as Ut,p as Ct,q as at,r as Bt,t as Ot,u as At}from"../chunks/scheduler.ChytSHg8.js";import{S as St,i as Et,d as L,t as v,a as g,c as mt,m as I,b as G,e as P,g as ft}from"../chunks/index.BKUYN56O.js";import{D as Rt,C as lt}from"../chunks/VennDiagram.svelte_svelte_type_style_lang.GjUTtMNS.js";import{w as qt}from"../chunks/entry.DHBQT60R.js";import{e as Ht,s as zt,Q as dt,p as Lt,a as wt,r as yt,C as It}from"../chunks/inferColumnTypes.Cz1uOigh.js";import{h as et}from"../chunks/setTrackProxy.Cyfckp0w.js";import{p as Gt}from"../chunks/stores.CeLgbWgs.js";import{D as Pt}from"../chunks/Details.KkN39hjx.js";import{Q as ht}from"../chunks/getCompletedData.DFse3VoJ.js";import{B as Qt}from"../chunks/BarChart.CZG47emo.js";import{p as Nt}from"../chunks/profile.BW8tN6E9.js";function Wt(d){let a,i=u.title+"",t;return{c(){a=C("h1"),t=At(i),this.h()},l(n){a=U(n,"H1",{class:!0});var o=Bt(a);t=Ot(o,i),o.forEach(f),this.h()},h(){p(a,"class","title")},m(n,o){c(n,a,o),ct(a,t)},p:at,d(n){n&&f(a)}}}function Kt(d){return{c(){this.h()},l(a){this.h()},h(){document.title="Evidence"},m:at,p:at,d:at}}function Jt(d){let a,i,t,n,o;return document.title=a=u.title,{c(){i=b(),t=C("meta"),n=b(),o=C("meta"),this.h()},l(r){i=_(r),t=U(r,"META",{property:!0,content:!0}),n=_(r),o=U(r,"META",{name:!0,content:!0}),this.h()},h(){var r,l;p(t,"property","og:title"),p(t,"content",((r=u.og)==null?void 0:r.title)??u.title),p(o,"name","twitter:title"),p(o,"content",((l=u.og)==null?void 0:l.title)??u.title)},m(r,l){c(r,i,l),c(r,t,l),c(r,n,l),c(r,o,l)},p(r,l){l&0&&a!==(a=u.title)&&(document.title=a)},d(r){r&&(f(i),f(t),f(n),f(o))}}}function jt(d){var o,r;let a,i,t=(u.description||((o=u.og)==null?void 0:o.description))&&Vt(),n=((r=u.og)==null?void 0:r.image)&&Xt();return{c(){t&&t.c(),a=b(),n&&n.c(),i=ut()},l(l){t&&t.l(l),a=_(l),n&&n.l(l),i=ut()},m(l,h){t&&t.m(l,h),c(l,a,h),n&&n.m(l,h),c(l,i,h)},p(l,h){var y,$;(u.description||(y=u.og)!=null&&y.description)&&t.p(l,h),($=u.og)!=null&&$.image&&n.p(l,h)},d(l){l&&(f(a),f(i)),t&&t.d(l),n&&n.d(l)}}}function Vt(d){let a,i,t,n,o;return{c(){a=C("meta"),i=b(),t=C("meta"),n=b(),o=C("meta"),this.h()},l(r){a=U(r,"META",{name:!0,content:!0}),i=_(r),t=U(r,"META",{property:!0,content:!0}),n=_(r),o=U(r,"META",{name:!0,content:!0}),this.h()},h(){var r,l,h;p(a,"name","description"),p(a,"content",u.description??((r=u.og)==null?void 0:r.description)),p(t,"property","og:description"),p(t,"content",((l=u.og)==null?void 0:l.description)??u.description),p(o,"name","twitter:description"),p(o,"content",((h=u.og)==null?void 0:h.description)??u.description)},m(r,l){c(r,a,l),c(r,i,l),c(r,t,l),c(r,n,l),c(r,o,l)},p:at,d(r){r&&(f(a),f(i),f(t),f(n),f(o))}}}function Xt(d){let a,i,t;return{c(){a=C("meta"),i=b(),t=C("meta"),this.h()},l(n){a=U(n,"META",{property:!0,content:!0}),i=_(n),t=U(n,"META",{name:!0,content:!0}),this.h()},h(){var n,o;p(a,"property","og:image"),p(a,"content",wt((n=u.og)==null?void 0:n.image)),p(t,"name","twitter:image"),p(t,"content",wt((o=u.og)==null?void 0:o.image))},m(n,o){c(n,a,o),c(n,i,o),c(n,t,o)},p:at,d(n){n&&(f(a),f(i),f(t))}}}function kt(d){let a,i;return a=new ht({props:{queryID:"phases",queryResult:d[0]}}),{c(){P(a.$$.fragment)},l(t){G(a.$$.fragment,t)},m(t,n){I(a,t,n),i=!0},p(t,n){const o={};n[0]&1&&(o.queryResult=t[0]),a.$set(o)},i(t){i||(g(a.$$.fragment,t),i=!0)},o(t){v(a.$$.fragment,t),i=!1},d(t){L(a,t)}}}function xt(d){let a,i;return a=new ht({props:{queryID:"gantt",queryResult:d[1]}}),{c(){P(a.$$.fragment)},l(t){G(a.$$.fragment,t)},m(t,n){I(a,t,n),i=!0},p(t,n){const o={};n[0]&2&&(o.queryResult=t[1]),a.$set(o)},i(t){i||(g(a.$$.fragment,t),i=!0)},o(t){v(a.$$.fragment,t),i=!1},d(t){L(a,t)}}}function Ft(d){let a,i;return a=new ht({props:{queryID:"bom",queryResult:d[2]}}),{c(){P(a.$$.fragment)},l(t){G(a.$$.fragment,t)},m(t,n){I(a,t,n),i=!0},p(t,n){const o={};n[0]&4&&(o.queryResult=t[2]),a.$set(o)},i(t){i||(g(a.$$.fragment,t),i=!0)},o(t){v(a.$$.fragment,t),i=!1},d(t){L(a,t)}}}function Dt(d){let a,i;return a=new ht({props:{queryID:"bom_view",queryResult:d[3]}}),{c(){P(a.$$.fragment)},l(t){G(a.$$.fragment,t)},m(t,n){I(a,t,n),i=!0},p(t,n){const o={};n[0]&8&&(o.queryResult=t[3]),a.$set(o)},i(t){i||(g(a.$$.fragment,t),i=!0)},o(t){v(a.$$.fragment,t),i=!1},d(t){L(a,t)}}}function Yt(d){let a,i,t,n,o,r,l,h,y,$;return a=new lt({props:{id:"phase",title:"Phase"}}),t=new lt({props:{id:"input",title:"Input"}}),o=new lt({props:{id:"per_batch",title:"Per batch",align:"right"}}),l=new lt({props:{id:"unit",title:"Unit"}}),y=new lt({props:{id:"status",title:"In the model's BOM"}}),{c(){P(a.$$.fragment),i=b(),P(t.$$.fragment),n=b(),P(o.$$.fragment),r=b(),P(l.$$.fragment),h=b(),P(y.$$.fragment)},l(m){G(a.$$.fragment,m),i=_(m),G(t.$$.fragment,m),n=_(m),G(o.$$.fragment,m),r=_(m),G(l.$$.fragment,m),h=_(m),G(y.$$.fragment,m)},m(m,w){I(a,m,w),c(m,i,w),I(t,m,w),c(m,n,w),I(o,m,w),c(m,r,w),I(l,m,w),c(m,h,w),I(y,m,w),$=!0},p:at,i(m){$||(g(a.$$.fragment,m),g(t.$$.fragment,m),g(o.$$.fragment,m),g(l.$$.fragment,m),g(y.$$.fragment,m),$=!0)},o(m){v(a.$$.fragment,m),v(t.$$.fragment,m),v(o.$$.fragment,m),v(l.$$.fragment,m),v(y.$$.fragment,m),$=!1},d(m){m&&(f(i),f(n),f(r),f(h)),L(a,m),L(t,m),L(o,m),L(l,m),L(y,m)}}}function Zt(d){let a,i=`Process numbers come from Behm et al. 2022 (open access) and NREL / Humbird et al. 2011;
+downstream timing, QA release and sterilisation steam are estimates or mocks where nothing
+is published. The full guide, with every phase, input, timing and its source, is in the
+repository: docs/process/production-process-guide.md.`;return{c(){a=C("p"),a.textContent=i,this.h()},l(t){a=U(t,"P",{class:!0,"data-svelte-h":!0}),rt(a)!=="svelte-klktsd"&&(a.textContent=i),this.h()},h(){p(a,"class","markdown")},m(t,n){c(t,a,n)},p:at,d(t){t&&f(a)}}}function te(d){let a,i,t,n,o,r,l,h,y,$,m="From sugar to whey protein powder: one batch, in phases. Mock plant, published process data.",w,O,J='<svg role="img" aria-label="Process flow from lab inoculum through fermentation, filtration and drying to released powder" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" font-family="Inter, Helvetica, Arial, sans-serif"><defs><marker id="pa" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#45a1bf"></path></marker></defs><rect x="14" y="46" width="154" height="80" rx="10" fill="#ffffff" stroke="#45a1bf" stroke-width="2"></rect><text x="91.0" y="80" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">Lab inoculum</text><text x="91.0" y="103" text-anchor="middle" font-size="12" fill="#334155">2–3 days</text><line x1="169" y1="86.0" x2="179" y2="86.0" stroke="#45a1bf" stroke-width="2" marker-end="url(#pa)"></line><rect x="182" y="46" width="154" height="80" rx="10" fill="#ffffff" stroke="#45a1bf" stroke-width="2"></rect><text x="259.0" y="80" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">Seed train</text><text x="259.0" y="103" text-anchor="middle" font-size="12" fill="#334155">0.3 → 3 → 30 m³ · 6 d</text><line x1="337" y1="86.0" x2="347" y2="86.0" stroke="#45a1bf" stroke-width="2" marker-end="url(#pa)"></line><rect x="350" y="46" width="154" height="80" rx="10" fill="#ffffff" stroke="#e8590c" stroke-width="3"></rect><text x="427.0" y="80" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">Main fermentation</text><text x="427.0" y="103" text-anchor="middle" font-size="12" fill="#334155">300 m³ · 5 days</text><line x1="505" y1="86.0" x2="515" y2="86.0" stroke="#45a1bf" stroke-width="2" marker-end="url(#pa)"></line><rect x="518" y="46" width="154" height="80" rx="10" fill="#ffffff" stroke="#45a1bf" stroke-width="2"></rect><text x="595.0" y="80" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">Filter press</text><text x="595.0" y="103" text-anchor="middle" font-size="12" fill="#334155">removes fungus · ≤ 24 h</text><line x1="673" y1="86.0" x2="683" y2="86.0" stroke="#45a1bf" stroke-width="2" marker-end="url(#pa)"></line><rect x="686" y="46" width="154" height="80" rx="10" fill="#ffffff" stroke="#45a1bf" stroke-width="2"></rect><text x="763.0" y="80" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">Filtration</text><text x="763.0" y="103" text-anchor="middle" font-size="12" fill="#334155">MF + UF/DF · ~1 day</text><line x1="841" y1="86.0" x2="851" y2="86.0" stroke="#45a1bf" stroke-width="2" marker-end="url(#pa)"></line><rect x="854" y="46" width="154" height="80" rx="10" fill="#ffffff" stroke="#45a1bf" stroke-width="2"></rect><text x="931.0" y="80" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">Spray dry + bag</text><text x="931.0" y="103" text-anchor="middle" font-size="12" fill="#334155">~19 h · 25 kg bags</text><line x1="1009" y1="86.0" x2="1019" y2="86.0" stroke="#45a1bf" stroke-width="2" marker-end="url(#pa)"></line><rect x="1022" y="46" width="154" height="80" rx="10" fill="#ffffff" stroke="#45a1bf" stroke-width="2"></rect><text x="1099.0" y="80" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">QA hold + release</text><text x="1099.0" y="103" text-anchor="middle" font-size="12" fill="#334155">~7 days</text><text x="427.0" y="32" text-anchor="middle" font-size="13" font-weight="600" fill="#e8590c">Capacity constraint: 3 fermenters, 144 h per batch</text><rect x="144.0" y="218" width="104" height="52" rx="8" fill="#ffffff" stroke="#8dacbf" stroke-width="1.5"></rect><text x="196.0" y="240" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Glucose</text><text x="196.0" y="258" text-anchor="middle" font-size="11" fill="#334155">~60 t per batch</text><line x1="196.0" y1="218" x2="427.0" y2="131" stroke="#8dacbf" stroke-width="1.5" marker-end="url(#pa)"></line><rect x="258.0" y="218" width="104" height="52" rx="8" fill="#ffffff" stroke="#8dacbf" stroke-width="1.5"></rect><text x="310.0" y="240" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Ammonia</text><text x="310.0" y="258" text-anchor="middle" font-size="11" fill="#334155">N source + pH</text><line x1="310.0" y1="218" x2="427.0" y2="131" stroke="#8dacbf" stroke-width="1.5" marker-end="url(#pa)"></line><rect x="372.0" y="218" width="104" height="52" rx="8" fill="#ffffff" stroke="#8dacbf" stroke-width="1.5"></rect><text x="424.0" y="240" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Nutrients</text><text x="424.0" y="258" text-anchor="middle" font-size="11" fill="#334155">salts, corn steep</text><line x1="424.0" y1="218" x2="427.0" y2="131" stroke="#8dacbf" stroke-width="1.5" marker-end="url(#pa)"></line><rect x="486.0" y="218" width="104" height="52" rx="8" fill="#ffffff" stroke="#8dacbf" stroke-width="1.5"></rect><text x="538.0" y="240" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Antifoam</text><text x="538.0" y="258" text-anchor="middle" font-size="11" fill="#334155">corn oil</text><line x1="538.0" y1="218" x2="427.0" y2="131" stroke="#8dacbf" stroke-width="1.5" marker-end="url(#pa)"></line><text x="144.0" y="294" font-size="12" fill="#64748b">Inputs to each fermentation batch</text><rect x="635.0" y="218" width="150" height="52" rx="8" fill="#ffffff" stroke="#8dacbf" stroke-dasharray="4 3"></rect><text x="710.0" y="240" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Fungal biomass</text><text x="710.0" y="258" text-anchor="middle" font-size="11" fill="#334155">by-product, sold as feed</text><line x1="595.0" y1="128" x2="710.0" y2="215" stroke="#8dacbf" stroke-dasharray="4 3" stroke-width="1.5" marker-end="url(#pa)"></line></svg>',j,E,nt='<a href="#how-long-does-one-batch-take">How long does one batch take?</a>',q,A,V="Descriptive · days, day 0 = main fermenter inoculated",X,H,Y,T,N='<a href="#what-does-one-batch-consume">What does one batch consume?</a>',W,Q,ot="Descriptive · per fermenter batch: 240 m³ broth → 12 t protein → 13.6 t powder",Z,B,z,S,tt,R=typeof u<"u"&&u.title&&u.hide_title!==!0&&Wt();function st(e,s){return typeof u<"u"&&u.title?Jt:Kt}let it=st()(d),K=typeof u=="object"&&jt(),k=d[0]&&kt(d),x=d[1]&&xt(d),F=d[2]&&Ft(d),D=d[3]&&Dt(d);return H=new Qt({props:{data:d[1],x:"phase",y:["wait_days","days"],swapXY:"true",type:"stacked",sort:"false",colorPalette:["rgba(0,0,0,0)","#236aa4"],legend:"false",xAxisTitle:"false",yAxisTitle:"days from lab start",title:"One batch: about 25 days from vial to released powder; 6 days in the fermenter"}}),B=new Rt({props:{data:d[3],rows:"12",$$slots:{default:[Yt]},$$scope:{ctx:d}}}),S=new Pt({props:{title:"Sources and the full guide",$$slots:{default:[Zt]},$$scope:{ctx:d}}}),{c(){R&&R.c(),a=b(),it.c(),i=C("meta"),t=C("meta"),K&&K.c(),n=ut(),o=b(),k&&k.c(),r=b(),x&&x.c(),l=b(),F&&F.c(),h=b(),D&&D.c(),y=b(),$=C("p"),$.textContent=m,w=b(),O=C("div"),O.innerHTML=J,j=b(),E=C("h2"),E.innerHTML=nt,q=b(),A=C("small"),A.textContent=V,X=b(),P(H.$$.fragment),Y=b(),T=C("h2"),T.innerHTML=N,W=b(),Q=C("small"),Q.textContent=ot,Z=b(),P(B.$$.fragment),z=b(),P(S.$$.fragment),this.h()},l(e){R&&R.l(e),a=_(e);const s=Mt("svelte-2igo1p",document.head);it.l(s),i=U(s,"META",{name:!0,content:!0}),t=U(s,"META",{name:!0,content:!0}),K&&K.l(s),n=ut(),s.forEach(f),o=_(e),k&&k.l(e),r=_(e),x&&x.l(e),l=_(e),F&&F.l(e),h=_(e),D&&D.l(e),y=_(e),$=U(e,"P",{class:!0,"data-svelte-h":!0}),rt($)!=="svelte-165a0od"&&($.textContent=m),w=_(e),O=U(e,"DIV",{"data-svelte-h":!0}),rt(O)!=="svelte-1kwrph5"&&(O.innerHTML=J),j=_(e),E=U(e,"H2",{class:!0,id:!0,"data-svelte-h":!0}),rt(E)!=="svelte-1mmtiy1"&&(E.innerHTML=nt),q=_(e),A=U(e,"SMALL",{"data-svelte-h":!0}),rt(A)!=="svelte-13s618g"&&(A.textContent=V),X=_(e),G(H.$$.fragment,e),Y=_(e),T=U(e,"H2",{class:!0,id:!0,"data-svelte-h":!0}),rt(T)!=="svelte-1h2imvs"&&(T.innerHTML=N),W=_(e),Q=U(e,"SMALL",{"data-svelte-h":!0}),rt(Q)!=="svelte-1e89huk"&&(Q.textContent=ot),Z=_(e),G(B.$$.fragment,e),z=_(e),G(S.$$.fragment,e),this.h()},h(){p(i,"name","twitter:card"),p(i,"content","summary_large_image"),p(t,"name","twitter:site"),p(t,"content","@evidence_dev"),p($,"class","markdown"),p(E,"class","markdown"),p(E,"id","how-long-does-one-batch-take"),p(T,"class","markdown"),p(T,"id","what-does-one-batch-consume")},m(e,s){R&&R.m(e,s),c(e,a,s),it.m(document.head,null),ct(document.head,i),ct(document.head,t),K&&K.m(document.head,null),ct(document.head,n),c(e,o,s),k&&k.m(e,s),c(e,r,s),x&&x.m(e,s),c(e,l,s),F&&F.m(e,s),c(e,h,s),D&&D.m(e,s),c(e,y,s),c(e,$,s),c(e,w,s),c(e,O,s),c(e,j,s),c(e,E,s),c(e,q,s),c(e,A,s),c(e,X,s),I(H,e,s),c(e,Y,s),c(e,T,s),c(e,W,s),c(e,Q,s),c(e,Z,s),I(B,e,s),c(e,z,s),I(S,e,s),tt=!0},p(e,s){typeof u<"u"&&u.title&&u.hide_title!==!0&&R.p(e,s),it.p(e,s),typeof u=="object"&&K.p(e,s),e[0]?k?(k.p(e,s),s[0]&1&&g(k,1)):(k=kt(e),k.c(),g(k,1),k.m(r.parentNode,r)):k&&(ft(),v(k,1,1,()=>{k=null}),mt()),e[1]?x?(x.p(e,s),s[0]&2&&g(x,1)):(x=xt(e),x.c(),g(x,1),x.m(l.parentNode,l)):x&&(ft(),v(x,1,1,()=>{x=null}),mt()),e[2]?F?(F.p(e,s),s[0]&4&&g(F,1)):(F=Ft(e),F.c(),g(F,1),F.m(h.parentNode,h)):F&&(ft(),v(F,1,1,()=>{F=null}),mt()),e[3]?D?(D.p(e,s),s[0]&8&&g(D,1)):(D=Dt(e),D.c(),g(D,1),D.m(y.parentNode,y)):D&&(ft(),v(D,1,1,()=>{D=null}),mt());const gt={};s[0]&2&&(gt.data=e[1]),H.$set(gt);const pt={};s[0]&8&&(pt.data=e[3]),s[1]&32&&(pt.$$scope={dirty:s,ctx:e}),B.$set(pt);const _t={};s[1]&32&&(_t.$$scope={dirty:s,ctx:e}),S.$set(_t)},i(e){tt||(g(k),g(x),g(F),g(D),g(H.$$.fragment,e),g(B.$$.fragment,e),g(S.$$.fragment,e),tt=!0)},o(e){v(k),v(x),v(F),v(D),v(H.$$.fragment,e),v(B.$$.fragment,e),v(S.$$.fragment,e),tt=!1},d(e){e&&(f(a),f(o),f(r),f(l),f(h),f(y),f($),f(w),f(O),f(j),f(E),f(q),f(A),f(X),f(Y),f(T),f(W),f(Q),f(Z),f(z)),R&&R.d(e),it.d(e),f(i),f(t),K&&K.d(e),f(n),k&&k.d(e),x&&x.d(e),F&&F.d(e),D&&D.d(e),L(H,e),L(B,e),L(S,e)}}}const u={title:"How the plant works"};function ee(d,a,i){let t,n;bt(d,Gt,M=>i(22,t=M)),bt(d,yt,M=>i(28,n=M));let{data:o}=a,{data:r={},customFormattingSettings:l,__db:h,inputs:y}=o;$t(yt,n="4e6f6798cdd10515a1e86a71fd88cd37",n);let $=Ht(qt(y));Tt($.subscribe(M=>y=M)),Ut(It,{getCustomFormats:()=>l.customFormats||[]});const m=(M,it)=>Nt(h.query,M,{query_name:it});zt(m),t.params,Ct(()=>!0);let w={initialData:void 0,initialError:void 0},O=et`select * from (values
+    ('1 Lab inoculum',        -10, 3,  'Upstream'),
+    ('2 Seed train (3 stages)', -7, 6, 'Upstream'),
+    ('3 Main fermentation',     0, 5,  'Fermenter (constraint)'),
+    ('4 Turnaround',            5, 1,  'Fermenter (constraint)'),
+    ('5 Filter press (15 h)',   5.0, 0.63, 'Downstream'),
+    ('6 Microfiltration (10 h)', 5.63, 0.42, 'Downstream'),
+    ('7 UF / DF (15 h)',        6.04, 0.62, 'Downstream'),
+    ('8 Spray dry + bag (19 h)', 6.67, 0.8, 'Downstream'),
+    ('9 QA hold + release',     7.46, 7,  'Release')
+) t(phase, start_day, days, area)`,J=`select * from (values
+    ('1 Lab inoculum',        -10, 3,  'Upstream'),
+    ('2 Seed train (3 stages)', -7, 6, 'Upstream'),
+    ('3 Main fermentation',     0, 5,  'Fermenter (constraint)'),
+    ('4 Turnaround',            5, 1,  'Fermenter (constraint)'),
+    ('5 Filter press (15 h)',   5.0, 0.63, 'Downstream'),
+    ('6 Microfiltration (10 h)', 5.63, 0.42, 'Downstream'),
+    ('7 UF / DF (15 h)',        6.04, 0.62, 'Downstream'),
+    ('8 Spray dry + bag (19 h)', 6.67, 0.8, 'Downstream'),
+    ('9 QA hold + release',     7.46, 7,  'Release')
+) t(phase, start_day, days, area)`;r.phases_data&&(r.phases_data instanceof Error?w.initialError=r.phases_data:w.initialData=r.phases_data,r.phases_columns&&(w.knownColumns=r.phases_columns));let j,E=!1;const nt=dt.createReactive({callback:M=>{i(0,j=M)},execFn:m},{id:"phases",...w});nt(J,{noResolve:O,...w}),globalThis[Symbol.for("phases")]={get value(){return j}};let q={initialData:void 0,initialError:void 0},A=et`select phase, start_day + 10 as wait_days, days, area from (select * from (values
+    ('1 Lab inoculum',        -10, 3,  'Upstream'),
+    ('2 Seed train (3 stages)', -7, 6, 'Upstream'),
+    ('3 Main fermentation',     0, 5,  'Fermenter (constraint)'),
+    ('4 Turnaround',            5, 1,  'Fermenter (constraint)'),
+    ('5 Filter press (15 h)',   5.0, 0.63, 'Downstream'),
+    ('6 Microfiltration (10 h)', 5.63, 0.42, 'Downstream'),
+    ('7 UF / DF (15 h)',        6.04, 0.62, 'Downstream'),
+    ('8 Spray dry + bag (19 h)', 6.67, 0.8, 'Downstream'),
+    ('9 QA hold + release',     7.46, 7,  'Release')
+) t(phase, start_day, days, area))`,V=`select phase, start_day + 10 as wait_days, days, area from (select * from (values
+    ('1 Lab inoculum',        -10, 3,  'Upstream'),
+    ('2 Seed train (3 stages)', -7, 6, 'Upstream'),
+    ('3 Main fermentation',     0, 5,  'Fermenter (constraint)'),
+    ('4 Turnaround',            5, 1,  'Fermenter (constraint)'),
+    ('5 Filter press (15 h)',   5.0, 0.63, 'Downstream'),
+    ('6 Microfiltration (10 h)', 5.63, 0.42, 'Downstream'),
+    ('7 UF / DF (15 h)',        6.04, 0.62, 'Downstream'),
+    ('8 Spray dry + bag (19 h)', 6.67, 0.8, 'Downstream'),
+    ('9 QA hold + release',     7.46, 7,  'Release')
+) t(phase, start_day, days, area))`;r.gantt_data&&(r.gantt_data instanceof Error?q.initialError=r.gantt_data:q.initialData=r.gantt_data,r.gantt_columns&&(q.knownColumns=r.gantt_columns));let X,H=!1;const Y=dt.createReactive({callback:M=>{i(1,X=M)},execFn:m},{id:"gantt",...q});Y(V,{noResolve:A,...q}),globalThis[Symbol.for("gantt")]={get value(){return X}};let T={initialData:void 0,initialError:void 0},N=et`select * from (values
+    ('Fermentation', 'Glucose', 59791, 'kg', 'in BOM'),
+    ('Fermentation', 'Ammonia (nitrogen + pH control)', 1680, 'kg', 'in BOM'),
+    ('Fermentation', 'Salts: ammonium sulfate, K-phosphate, Mg-sulfate, Ca-chloride', 984, 'kg', 'in BOM'),
+    ('Fermentation', 'Corn steep liquor', 2400, 'kg', 'to add'),
+    ('Fermentation', 'Antifoam (corn oil)', 221, 'kg', 'to add'),
+    ('Fermentation', 'Tween 80 + sulfur dioxide', 192, 'kg', 'to add'),
+    ('Turnaround', 'Cleaning: caustic + nitric acid (avg)', 400, 'kg', 'to add'),
+    ('Downstream', 'Diafiltration water', 260, 'm3', 'to add'),
+    ('Downstream', 'UF/DF membrane set', 0.01, 'set', 'in BOM'),
+    ('Packaging', '25 kg bags', 545, 'bags', 'in BOM'),
+    ('Utilities', 'Electricity', 95400, 'kWh', 'to add'),
+    ('Utilities', 'Dryer heat', 187, 'GJ', 'to add')
+) t(phase, input, per_batch, unit, status)`,W=`select * from (values
+    ('Fermentation', 'Glucose', 59791, 'kg', 'in BOM'),
+    ('Fermentation', 'Ammonia (nitrogen + pH control)', 1680, 'kg', 'in BOM'),
+    ('Fermentation', 'Salts: ammonium sulfate, K-phosphate, Mg-sulfate, Ca-chloride', 984, 'kg', 'in BOM'),
+    ('Fermentation', 'Corn steep liquor', 2400, 'kg', 'to add'),
+    ('Fermentation', 'Antifoam (corn oil)', 221, 'kg', 'to add'),
+    ('Fermentation', 'Tween 80 + sulfur dioxide', 192, 'kg', 'to add'),
+    ('Turnaround', 'Cleaning: caustic + nitric acid (avg)', 400, 'kg', 'to add'),
+    ('Downstream', 'Diafiltration water', 260, 'm3', 'to add'),
+    ('Downstream', 'UF/DF membrane set', 0.01, 'set', 'in BOM'),
+    ('Packaging', '25 kg bags', 545, 'bags', 'in BOM'),
+    ('Utilities', 'Electricity', 95400, 'kWh', 'to add'),
+    ('Utilities', 'Dryer heat', 187, 'GJ', 'to add')
+) t(phase, input, per_batch, unit, status)`;r.bom_data&&(r.bom_data instanceof Error?T.initialError=r.bom_data:T.initialData=r.bom_data,r.bom_columns&&(T.knownColumns=r.bom_columns));let Q,ot=!1;const Z=dt.createReactive({callback:M=>{i(2,Q=M)},execFn:m},{id:"bom",...T});Z(W,{noResolve:N,...T}),globalThis[Symbol.for("bom")]={get value(){return Q}};let B={initialData:void 0,initialError:void 0},z=et`select phase, input, case when per_batch < 1 then printf('%.2f', per_batch) else format('{:,}', cast(round(per_batch) as bigint)) end as per_batch, unit, status from (select * from (values
+    ('Fermentation', 'Glucose', 59791, 'kg', 'in BOM'),
+    ('Fermentation', 'Ammonia (nitrogen + pH control)', 1680, 'kg', 'in BOM'),
+    ('Fermentation', 'Salts: ammonium sulfate, K-phosphate, Mg-sulfate, Ca-chloride', 984, 'kg', 'in BOM'),
+    ('Fermentation', 'Corn steep liquor', 2400, 'kg', 'to add'),
+    ('Fermentation', 'Antifoam (corn oil)', 221, 'kg', 'to add'),
+    ('Fermentation', 'Tween 80 + sulfur dioxide', 192, 'kg', 'to add'),
+    ('Turnaround', 'Cleaning: caustic + nitric acid (avg)', 400, 'kg', 'to add'),
+    ('Downstream', 'Diafiltration water', 260, 'm3', 'to add'),
+    ('Downstream', 'UF/DF membrane set', 0.01, 'set', 'in BOM'),
+    ('Packaging', '25 kg bags', 545, 'bags', 'in BOM'),
+    ('Utilities', 'Electricity', 95400, 'kWh', 'to add'),
+    ('Utilities', 'Dryer heat', 187, 'GJ', 'to add')
+) t(phase, input, per_batch, unit, status))`,S=`select phase, input, case when per_batch < 1 then printf('%.2f', per_batch) else format('{:,}', cast(round(per_batch) as bigint)) end as per_batch, unit, status from (select * from (values
+    ('Fermentation', 'Glucose', 59791, 'kg', 'in BOM'),
+    ('Fermentation', 'Ammonia (nitrogen + pH control)', 1680, 'kg', 'in BOM'),
+    ('Fermentation', 'Salts: ammonium sulfate, K-phosphate, Mg-sulfate, Ca-chloride', 984, 'kg', 'in BOM'),
+    ('Fermentation', 'Corn steep liquor', 2400, 'kg', 'to add'),
+    ('Fermentation', 'Antifoam (corn oil)', 221, 'kg', 'to add'),
+    ('Fermentation', 'Tween 80 + sulfur dioxide', 192, 'kg', 'to add'),
+    ('Turnaround', 'Cleaning: caustic + nitric acid (avg)', 400, 'kg', 'to add'),
+    ('Downstream', 'Diafiltration water', 260, 'm3', 'to add'),
+    ('Downstream', 'UF/DF membrane set', 0.01, 'set', 'in BOM'),
+    ('Packaging', '25 kg bags', 545, 'bags', 'in BOM'),
+    ('Utilities', 'Electricity', 95400, 'kWh', 'to add'),
+    ('Utilities', 'Dryer heat', 187, 'GJ', 'to add')
+) t(phase, input, per_batch, unit, status))`;r.bom_view_data&&(r.bom_view_data instanceof Error?B.initialError=r.bom_view_data:B.initialData=r.bom_view_data,r.bom_view_columns&&(B.knownColumns=r.bom_view_columns));let tt,R=!1;const st=dt.createReactive({callback:M=>{i(3,tt=M)},execFn:m},{id:"bom_view",...B});return st(S,{noResolve:z,...B}),globalThis[Symbol.for("bom_view")]={get value(){return tt}},d.$$set=M=>{"data"in M&&i(4,o=M.data)},d.$$.update=()=>{d.$$.dirty[0]&16&&i(5,{data:r={},customFormattingSettings:l,__db:h}=o,r),d.$$.dirty[0]&32&&Lt.set(Object.keys(r).length>0),d.$$.dirty[0]&4194304&&t.params,d.$$.dirty[0]&960&&(O||!E?O||(nt(J,{noResolve:O,...w}),i(9,E=!0)):nt(J,{noResolve:O})),d.$$.dirty[0]&15360&&(A||!H?A||(Y(V,{noResolve:A,...q}),i(13,H=!0)):Y(V,{noResolve:A})),d.$$.dirty[0]&245760&&(N||!ot?N||(Z(W,{noResolve:N,...T}),i(17,ot=!0)):Z(W,{noResolve:N})),d.$$.dirty[0]&3932160&&(z||!R?z||(st(S,{noResolve:z,...B}),i(21,R=!0)):st(S,{noResolve:z}))},i(7,O=et`select * from (values
+    ('1 Lab inoculum',        -10, 3,  'Upstream'),
+    ('2 Seed train (3 stages)', -7, 6, 'Upstream'),
+    ('3 Main fermentation',     0, 5,  'Fermenter (constraint)'),
+    ('4 Turnaround',            5, 1,  'Fermenter (constraint)'),
+    ('5 Filter press (15 h)',   5.0, 0.63, 'Downstream'),
+    ('6 Microfiltration (10 h)', 5.63, 0.42, 'Downstream'),
+    ('7 UF / DF (15 h)',        6.04, 0.62, 'Downstream'),
+    ('8 Spray dry + bag (19 h)', 6.67, 0.8, 'Downstream'),
+    ('9 QA hold + release',     7.46, 7,  'Release')
+) t(phase, start_day, days, area)`),i(8,J=`select * from (values
+    ('1 Lab inoculum',        -10, 3,  'Upstream'),
+    ('2 Seed train (3 stages)', -7, 6, 'Upstream'),
+    ('3 Main fermentation',     0, 5,  'Fermenter (constraint)'),
+    ('4 Turnaround',            5, 1,  'Fermenter (constraint)'),
+    ('5 Filter press (15 h)',   5.0, 0.63, 'Downstream'),
+    ('6 Microfiltration (10 h)', 5.63, 0.42, 'Downstream'),
+    ('7 UF / DF (15 h)',        6.04, 0.62, 'Downstream'),
+    ('8 Spray dry + bag (19 h)', 6.67, 0.8, 'Downstream'),
+    ('9 QA hold + release',     7.46, 7,  'Release')
+) t(phase, start_day, days, area)`),i(11,A=et`select phase, start_day + 10 as wait_days, days, area from (select * from (values
+    ('1 Lab inoculum',        -10, 3,  'Upstream'),
+    ('2 Seed train (3 stages)', -7, 6, 'Upstream'),
+    ('3 Main fermentation',     0, 5,  'Fermenter (constraint)'),
+    ('4 Turnaround',            5, 1,  'Fermenter (constraint)'),
+    ('5 Filter press (15 h)',   5.0, 0.63, 'Downstream'),
+    ('6 Microfiltration (10 h)', 5.63, 0.42, 'Downstream'),
+    ('7 UF / DF (15 h)',        6.04, 0.62, 'Downstream'),
+    ('8 Spray dry + bag (19 h)', 6.67, 0.8, 'Downstream'),
+    ('9 QA hold + release',     7.46, 7,  'Release')
+) t(phase, start_day, days, area))`),i(12,V=`select phase, start_day + 10 as wait_days, days, area from (select * from (values
+    ('1 Lab inoculum',        -10, 3,  'Upstream'),
+    ('2 Seed train (3 stages)', -7, 6, 'Upstream'),
+    ('3 Main fermentation',     0, 5,  'Fermenter (constraint)'),
+    ('4 Turnaround',            5, 1,  'Fermenter (constraint)'),
+    ('5 Filter press (15 h)',   5.0, 0.63, 'Downstream'),
+    ('6 Microfiltration (10 h)', 5.63, 0.42, 'Downstream'),
+    ('7 UF / DF (15 h)',        6.04, 0.62, 'Downstream'),
+    ('8 Spray dry + bag (19 h)', 6.67, 0.8, 'Downstream'),
+    ('9 QA hold + release',     7.46, 7,  'Release')
+) t(phase, start_day, days, area))`),i(15,N=et`select * from (values
+    ('Fermentation', 'Glucose', 59791, 'kg', 'in BOM'),
+    ('Fermentation', 'Ammonia (nitrogen + pH control)', 1680, 'kg', 'in BOM'),
+    ('Fermentation', 'Salts: ammonium sulfate, K-phosphate, Mg-sulfate, Ca-chloride', 984, 'kg', 'in BOM'),
+    ('Fermentation', 'Corn steep liquor', 2400, 'kg', 'to add'),
+    ('Fermentation', 'Antifoam (corn oil)', 221, 'kg', 'to add'),
+    ('Fermentation', 'Tween 80 + sulfur dioxide', 192, 'kg', 'to add'),
+    ('Turnaround', 'Cleaning: caustic + nitric acid (avg)', 400, 'kg', 'to add'),
+    ('Downstream', 'Diafiltration water', 260, 'm3', 'to add'),
+    ('Downstream', 'UF/DF membrane set', 0.01, 'set', 'in BOM'),
+    ('Packaging', '25 kg bags', 545, 'bags', 'in BOM'),
+    ('Utilities', 'Electricity', 95400, 'kWh', 'to add'),
+    ('Utilities', 'Dryer heat', 187, 'GJ', 'to add')
+) t(phase, input, per_batch, unit, status)`),i(16,W=`select * from (values
+    ('Fermentation', 'Glucose', 59791, 'kg', 'in BOM'),
+    ('Fermentation', 'Ammonia (nitrogen + pH control)', 1680, 'kg', 'in BOM'),
+    ('Fermentation', 'Salts: ammonium sulfate, K-phosphate, Mg-sulfate, Ca-chloride', 984, 'kg', 'in BOM'),
+    ('Fermentation', 'Corn steep liquor', 2400, 'kg', 'to add'),
+    ('Fermentation', 'Antifoam (corn oil)', 221, 'kg', 'to add'),
+    ('Fermentation', 'Tween 80 + sulfur dioxide', 192, 'kg', 'to add'),
+    ('Turnaround', 'Cleaning: caustic + nitric acid (avg)', 400, 'kg', 'to add'),
+    ('Downstream', 'Diafiltration water', 260, 'm3', 'to add'),
+    ('Downstream', 'UF/DF membrane set', 0.01, 'set', 'in BOM'),
+    ('Packaging', '25 kg bags', 545, 'bags', 'in BOM'),
+    ('Utilities', 'Electricity', 95400, 'kWh', 'to add'),
+    ('Utilities', 'Dryer heat', 187, 'GJ', 'to add')
+) t(phase, input, per_batch, unit, status)`),i(19,z=et`select phase, input, case when per_batch < 1 then printf('%.2f', per_batch) else format('{:,}', cast(round(per_batch) as bigint)) end as per_batch, unit, status from (select * from (values
+    ('Fermentation', 'Glucose', 59791, 'kg', 'in BOM'),
+    ('Fermentation', 'Ammonia (nitrogen + pH control)', 1680, 'kg', 'in BOM'),
+    ('Fermentation', 'Salts: ammonium sulfate, K-phosphate, Mg-sulfate, Ca-chloride', 984, 'kg', 'in BOM'),
+    ('Fermentation', 'Corn steep liquor', 2400, 'kg', 'to add'),
+    ('Fermentation', 'Antifoam (corn oil)', 221, 'kg', 'to add'),
+    ('Fermentation', 'Tween 80 + sulfur dioxide', 192, 'kg', 'to add'),
+    ('Turnaround', 'Cleaning: caustic + nitric acid (avg)', 400, 'kg', 'to add'),
+    ('Downstream', 'Diafiltration water', 260, 'm3', 'to add'),
+    ('Downstream', 'UF/DF membrane set', 0.01, 'set', 'in BOM'),
+    ('Packaging', '25 kg bags', 545, 'bags', 'in BOM'),
+    ('Utilities', 'Electricity', 95400, 'kWh', 'to add'),
+    ('Utilities', 'Dryer heat', 187, 'GJ', 'to add')
+) t(phase, input, per_batch, unit, status))`),i(20,S=`select phase, input, case when per_batch < 1 then printf('%.2f', per_batch) else format('{:,}', cast(round(per_batch) as bigint)) end as per_batch, unit, status from (select * from (values
+    ('Fermentation', 'Glucose', 59791, 'kg', 'in BOM'),
+    ('Fermentation', 'Ammonia (nitrogen + pH control)', 1680, 'kg', 'in BOM'),
+    ('Fermentation', 'Salts: ammonium sulfate, K-phosphate, Mg-sulfate, Ca-chloride', 984, 'kg', 'in BOM'),
+    ('Fermentation', 'Corn steep liquor', 2400, 'kg', 'to add'),
+    ('Fermentation', 'Antifoam (corn oil)', 221, 'kg', 'to add'),
+    ('Fermentation', 'Tween 80 + sulfur dioxide', 192, 'kg', 'to add'),
+    ('Turnaround', 'Cleaning: caustic + nitric acid (avg)', 400, 'kg', 'to add'),
+    ('Downstream', 'Diafiltration water', 260, 'm3', 'to add'),
+    ('Downstream', 'UF/DF membrane set', 0.01, 'set', 'in BOM'),
+    ('Packaging', '25 kg bags', 545, 'bags', 'in BOM'),
+    ('Utilities', 'Electricity', 95400, 'kWh', 'to add'),
+    ('Utilities', 'Dryer heat', 187, 'GJ', 'to add')
+) t(phase, input, per_batch, unit, status))`),[j,X,Q,tt,o,r,w,O,J,E,q,A,V,H,T,N,W,ot,B,z,S,R,t]}class ue extends St{constructor(a){super(),Et(this,a,ee,te,vt,{data:4},null,[-1,-1])}}export{ue as component};

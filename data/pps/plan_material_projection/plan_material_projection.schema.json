@@ -1,0 +1,1 @@
+[{"name":"item","evidenceType":"string","typeFidelity":"precise"},{"name":"week","evidenceType":"date","typeFidelity":"precise"},{"name":"projected_on_hand","evidenceType":"number","typeFidelity":"precise"},{"name":"kanban_min","evidenceType":"number","typeFidelity":"precise"},{"name":"kanban_max","evidenceType":"number","typeFidelity":"precise"}]

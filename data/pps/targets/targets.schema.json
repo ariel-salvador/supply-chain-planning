@@ -1,0 +1,1 @@
+[{"name":"kpi","evidenceType":"string","typeFidelity":"precise"},{"name":"target","evidenceType":"number","typeFidelity":"precise"},{"name":"unit","evidenceType":"string","typeFidelity":"precise"},{"name":"description","evidenceType":"string","typeFidelity":"precise"},{"name":"status","evidenceType":"string","typeFidelity":"precise"}]
