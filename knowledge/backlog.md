@@ -94,6 +94,13 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
 - [ ] P2: a public source for the bulk-bag vs 25 kg price difference per kg (USDA DMN prices bags and totes together); bulk-bag material price.
 
 ## P2
+- **Roll the clock forward weekly** (ADR 0029): finish due batches (consume, produce, QA
+  release), receive due POs, ship orders, re-plan; the plan should read open MOs as
+  scheduled receipts instead of regenerating them.
+- **Fermenter capacity vs plan** (found 2026-12-24): 6 of 14 batches finish after broth is
+  due; decide level / overtime / accept.
+- **WIP at full cost:** add conversion cost of running batches (now material only).
+- **"1 Jan 70" run-out date** on the Materials page for items with no run-out.
 
 - **check_history pins to live FRED prices** (found 2026-12-22): the ledger rebuild
   downloads FRED when the cache is stale, and FRED revises recent months, so "purchases
