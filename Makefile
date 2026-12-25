@@ -20,7 +20,7 @@ DB ?= $(ODOO_DB_NAME)
 APPS := stock,mrp,purchase,sale_management
 
 .PHONY: report dashboard-extract dashboard-plan evidence-dev evidence-build evidence-publish odoo-env odoo-up odoo-init odoo-seed odoo-run odoo-compare odoo-rfq odoo-demo odoo-demo-reset odoo-down odoo-logs \
-        odoo-live-init odoo-live-bootstrap odoo-live-master odoo-backup odoo-restore-test odoo-nuke \
+        odoo-live-init odoo-live-bootstrap odoo-live-master odoo-schedule odoo-backup odoo-restore-test odoo-nuke \
         odoo-history odoo-history-rehearse
 
 report:              ## build outputs/report/index.html (static charts, local only)
@@ -95,6 +95,10 @@ odoo-history-rehearse: ## copy the latest pps_live backup into pps_demo and writ
 odoo-history:        ## write the mock 3-year history into pps_live (verified backup first; resumable)
 	$(PY) scripts/odoo_admin.py backup $(or $(ODOO_LIVE_DB_NAME),pps_live)
 	$(PY) scripts/odoo_history.py products/blg_whey_protein.yaml --target live $(if $(UNTIL),--until $(UNTIL),)
+
+odoo-schedule:       ## write the next 4 weeks of batches and the quality hold into pps_live (verified backup first; ADR 0029)
+	$(PY) scripts/odoo_admin.py backup $(or $(ODOO_LIVE_DB_NAME),pps_live)
+	$(PY) scripts/odoo_schedule.py
 
 odoo-backup:         ## verified backup (db + filestore zip) -> backups/  (BACKUP_DB=pps_demo for the demo)
 	$(PY) scripts/odoo_admin.py backup $(or $(BACKUP_DB),$(ODOO_LIVE_DB_NAME),pps_live)

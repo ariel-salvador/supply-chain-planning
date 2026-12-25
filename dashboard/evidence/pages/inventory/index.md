@@ -25,6 +25,17 @@ from ${weekly} group by 1, 2 order by 1
 select * from pps.fg_weekly
 ```
 
+```sql stage
+select stage, stage_order, sum(value_usd) as value_usd from pps.plan_inventory_stage group by 1, 2 order by 2
+```
+
+```sql stage_note
+select (select value_usd from ${stage} where stage = 'Work in Process') as wip,
+       (select value_usd from ${stage} where stage = 'Quality Hold') as held,
+       (select value_usd from ${stage} where stage = 'Finished Goods') as fg,
+       (select sum(value_usd) from ${stage}) as total
+```
+
 ```sql fg_sku
 select week, pack, on_hand_kg / 1000 as on_hand_t,
        (select sum(product_min_qty) from (select distinct sku, safety_stock_kg as product_min_qty from pps.fg_sku_weekly)) / 1000 as safety_stock_t
@@ -79,6 +90,15 @@ select (select sum(value_usd) from ${weekly} where week = (select max(week) from
 <BigValue data={tiles} value=ar_past_due title="Receivables past due" fmt=usd0k link="/inventory/receivables-payables" />
 </div>
 
+## Inventory by Stage
+
+<small>Descriptive · at the plan start, standard cost</small>
+
+<BarChart data={stage} x=stage y=value_usd swapXY=true sort=false yFmt=usd0k colorPalette={['#236aa4']}
+    title="Inventory value by stage" />
+
+- Work in process is {fmt(stage_note[0]?.wip, 'usd0k')} and {fmt(stage_note[0]?.held, 'usd0k')} of powder is on quality hold, so {fmt(stage_note[0]?.fg, 'usd0k')} of finished goods is free to ship.
+
 ## Inventory Value by Category
 
 <small>Descriptive · value by category, weekly</small>
@@ -126,6 +146,7 @@ select (select sum(value_usd) from ${weekly} where week = (select max(week) from
 <Details title="Definitions">
 
 - **Inventory value:** on hand × standard cost.
+- **Stages:** raw materials; work in process (issued to running batches, plus broth waiting for downstream); quality hold (powder waiting for QA release); finished goods free to ship; MRO spares (membranes, filter cloths).
 - **Days of inventory:** inventory ÷ daily cost of goods sold; target 25 [mock].
 - **Cash-to-cash** = inventory days + receivable days − payable days; target 30 [mock].
 - **Safety stock:** two SKU stocks hold <Value data={pool} column=sku_t fmt=num0 /> t vs <Value data={pool} column=pooled_t fmt=num0 /> t for one pooled stock at the same service (risk pooling).

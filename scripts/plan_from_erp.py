@@ -51,6 +51,7 @@ from ppsim.state import PlanState, months_through_next_year  # noqa: E402
 
 MARTS = ROOT / "outputs" / "marts"
 CONFIG = ROOT / "products" / "blg_whey_protein.yaml"
+QA_HOLD = "Quality Hold"       # stock location for lots waiting on QA release (ADR 0029)
 
 
 def week_index(dates: pd.Series, start: pd.Timestamp) -> pd.Series:
@@ -61,6 +62,12 @@ def week_index(dates: pd.Series, start: pd.Timestamp) -> pd.Series:
 
 REG = load_registry(Path(__file__).resolve().parents[1] / "knowledge" / "assumptions.csv")
 POOLED_SS = REG["mock_pwd_safety_stock"].value if "mock_pwd_safety_stock" in REG else None   # one-stock baseline [mock]
+
+
+def held_stock(stock: pd.DataFrame) -> Dict[str, float]:
+    """Quantity per product on quality hold (ADR 0029). Pure (tested)."""
+    held = stock[stock["location_name"].str.startswith("WH/") & stock["location_name"].str.endswith(QA_HOLD)]
+    return {k: float(v) for k, v in held.groupby("product_code")["quantity"].sum().items()}
 
 
 def open_receipts(tables: Dict[str, pd.DataFrame]) -> pd.DataFrame:
@@ -99,9 +106,10 @@ def build_state(tables: Dict[str, pd.DataFrame], cfg) -> PlanState:
 
     stock = tables["fact_stock"]
     stock = stock[stock["location_name"].str.startswith("WH/")]
-    on_hand = stock.groupby("product_code")["quantity"].sum().to_dict()
+    held = held_stock(stock)                                     # waiting for QA release (ADR 0029)
+    on_hand = stock[~stock["location_name"].str.endswith(QA_HOLD)].groupby("product_code")["quantity"].sum().to_dict()
 
-    receipts: Dict[str, Dict[int, float]] = {}
+    receipts: Dict[str, Dict[int, float]] = {k: {0: q} for k, q in held.items()}   # released this week
     po = open_receipts(tables)
     for (item, t), q in po.groupby(["product_code", week_index(po["date_planned"], start)])["open_qty"].sum().items():
         receipts.setdefault(item, {})[int(t)] = receipts.get(item, {}).get(int(t), 0.0) + float(q)
@@ -213,15 +221,78 @@ def material_actions(weeks: Sequence[pd.Timestamp], gross: Dict[str, np.ndarray]
 CTB_WEEKS = 4          # clear-to-build horizon (ADR 0028)
 
 
+STAGES = ("Raw Materials", "Work in Process", "Quality Hold", "Finished Goods", "MRO Spares")
+STATUS = {"draft": "Planned", "confirmed": "Firm", "progress": "In progress", "to_close": "In progress"}
+ERP_AVAIL = {"available": "Ready", "expected": "Expected", "late": "Late", "unavailable": "Not available"}
+
+
+def inventory_by_stage(cfg, stock: pd.DataFrame, comps: pd.DataFrame, production: pd.DataFrame,
+                       std: Dict[str, float]) -> pd.DataFrame:
+    """Stock by stage at standard cost (ADR 0029). Pure (tested).
+
+    Work in process is what running batches have been issued (Odoo keeps it in stock until
+    the order is done, so it is taken out of the stage it sits in), plus fermented broth
+    waiting for downstream. Lots on QA hold are their own stage. Spare membranes and filter
+    cloths are MRO spares. Valued at the year's standard cost per unit.
+    """
+    stock = stock[stock["location_name"].str.startswith("WH/")]
+    running = set(production.loc[production["state"].isin(["progress", "to_close"]), "mo_id"])
+    c = comps[comps["mo_id"].isin(running) & comps["picked"].astype(bool)] if len(comps) else comps
+    issued = c.groupby("product_code")["qty_issued_or_reserved"].sum().to_dict() if len(c) else {}
+    rows = []
+    for (item, held), q in stock.groupby(["product_code", stock["location_name"].str.endswith(QA_HOLD)])["quantity"].sum().items():
+        it = cfg.items.get(item)
+        if it is None or q <= 1e-9:
+            continue
+        if held:
+            rows.append((item, "Quality Hold", q))
+            continue
+        wip = min(issued.get(item, 0.0), q)
+        free = q - wip
+        home = ("Work in Process" if it.type == "intermediate" else "Finished Goods" if it.type == "finished"
+                else "MRO Spares" if it.category == "consumable" else "Raw Materials")
+        rows += [(item, "Work in Process", wip), (item, home, free)]
+    df = pd.DataFrame(rows, columns=["item", "stage", "qty"])
+    df = df[df["qty"] > 1e-9].groupby(["stage", "item"], as_index=False)["qty"].sum()
+    df["uom"] = [cfg.items[i].uom for i in df["item"]]
+    df["std_cost"] = [std.get(i) for i in df["item"]]
+    df["value_usd"] = df["qty"] * df["std_cost"].fillna(0.0)
+    df["stage_order"] = [STAGES.index(s) + 1 for s in df["stage"]]
+    return df.sort_values(["stage_order", "value_usd"], ascending=[True, False]).reset_index(drop=True)
+
+
+def schedule_table(production: pd.DataFrame, ctb: pd.DataFrame) -> pd.DataFrame:
+    """Open production orders with status, fermenter, the ERP's component status and the
+    clear-to-build result for their order week (ADR 0029). Pure (tested)."""
+    p = production[production["state"].isin(list(STATUS))].copy()
+    if p.empty:
+        return pd.DataFrame(columns=["mo_ref", "product_code", "status", "resource", "qty", "start", "finish",
+                                     "erp_availability", "ctb_status", "limiting_part"])
+    p["status"] = p["state"].map(STATUS)
+    p["resource"] = p["origin"].str.extract(r"· (.+?) \[")[0]
+    p["plan_week"] = pd.to_datetime(p["plan_key"].str.split(":").str[2])
+    p["erp_availability"] = p["erp_availability"].map(ERP_AVAIL)
+    c = ctb[["product", "need_date", "status", "limiting_part"]].rename(
+        columns={"product": "product_code", "need_date": "plan_week", "status": "ctb_status"})
+    c["plan_week"] = pd.to_datetime(c["plan_week"])
+    p = p.merge(c, on=["product_code", "plan_week"], how="left")
+    p["status_order"] = p["status"].map({"In progress": 1, "Firm": 2, "Planned": 3})
+    out = p.rename(columns={"product_qty": "qty", "date_start": "start", "date_finished": "finish"})
+    return out[["mo_ref", "product_code", "status", "status_order", "resource", "qty", "start", "finish", "plan_week",
+                "erp_availability", "ctb_status", "limiting_part"]].sort_values(["start", "mo_ref"]).reset_index(drop=True)
+
+
 def ctb_tables(cfg, state: PlanState, mrp: pd.DataFrame, receipts: pd.DataFrame, sales: pd.DataFrame,
-               awards: pd.DataFrame, weeks: int = CTB_WEEKS) -> Dict[str, pd.DataFrame]:
+               awards: pd.DataFrame, weeks: int = CTB_WEEKS,
+               held: Optional[Dict[str, float]] = None) -> Dict[str, pd.DataFrame]:
     """Clear to build for the production orders due to start in the next ``weeks`` (ADR 0028). Pure (tested).
 
     A build is a production order at its own level: a fermentation batch (needs the media)
     or a powder run by SKU (needs bags and membranes). Planned orders start in their MRP
     release week; firm orders (scheduled receipts) in week 1. Each build is checked against
     its own purchased, stocked parts, so a part is needed in the week it is really used.
-    Supply is stock on hand plus receipts still to come (``open_receipts``). Sell price is the last
+    Supply is stock on hand plus receipts still to come (``open_receipts``); lots on QA hold
+    (``held``) are taken out of the firm orders. Sell price is the last
     3 months' average per SKU; a fermentation batch is valued at the powder it becomes.
     """
     from ppsim.ctb import Build, CTBInputs, OpenPO, clear_to_build, summary
@@ -232,8 +303,10 @@ def ctb_tables(cfg, state: PlanState, mrp: pd.DataFrame, receipts: pd.DataFrame,
     m = mrp[mrp["item"].isin(made) & (mrp["week"] < start + pd.Timedelta(weeks=weeks)) & (mrp["qty"] > 1e-6)]
     firm = m[(m["row"] == "scheduled_receipts") & (m["week"] == start)]
     planned = m[m["row"] == "planned_order_releases"]
-    builds = [Build(f"{r.item} {pd.Timestamp(r.week):%d %b} (firm)", r.item, float(r.qty), pd.Timestamp(r.week), 0)
-              for r in firm.itertuples()]
+    held = held or {}                    # week-1 receipts include lots on QA hold: not production
+    builds = [Build(f"{r.item} {pd.Timestamp(r.week):%d %b} (firm)", r.item, float(r.qty) - held.get(r.item, 0.0),
+                    pd.Timestamp(r.week), 0)
+              for r in firm.itertuples() if r.qty - held.get(r.item, 0.0) > 1e-6]
     builds += [Build(f"{r.item} {pd.Timestamp(r.week):%d %b}", r.item, float(r.qty), pd.Timestamp(r.week), 1)
                for r in planned.itertuples()]
     per_unit: Dict[str, Dict[str, float]] = {}
@@ -353,13 +426,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not db.exists():
         raise SystemExit(f"{db} not found: run `make dashboard-extract` first")
     names = ["fact_forecast", "fact_forecast_plan", "fact_sales", "fact_stock", "fact_purchases", "fact_pipeline",
-             "fact_reorder", "fact_open_receipts"]
+             "fact_reorder", "fact_open_receipts", "fact_production", "dim_standard_cost"]
     with duckdb.connect(str(db), read_only=True) as con:
         have = set(con.execute("select table_name from information_schema.tables").df()["table_name"])
         missing = [n for n in names if n not in have]
         if missing:
             raise SystemExit(f"marts lack {missing}: the forward plan needs the live extract with the ERP demand plan")
         tables = {n: con.execute(f"select * from {n}").df() for n in names}
+        if "fact_mo_components" in have:                         # optional: older extracts lack it
+            tables["fact_mo_components"] = con.execute("select * from fact_mo_components").df()
 
     cfg = load_config(CONFIG)
     state = build_state(tables, cfg)
@@ -384,7 +459,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                   lot=lambda i, q: src.buyable(cfg, i, q))
     acts["uom"] = [cfg.items[i].uom for i in acts["item"]]
     out["plan_material_projection"], out["plan_material_actions"] = proj, acts
-    out.update(ctb_tables(cfg, state, out["plan_mrp"], open_receipts(tables), tables["fact_sales"], aw))
+    out.update(ctb_tables(cfg, state, out["plan_mrp"], open_receipts(tables), tables["fact_sales"], aw,
+                          held=held_stock(tables["fact_stock"])))
+    if "fact_mo_components" in tables:                           # ADR 0029
+        std = tables["dim_standard_cost"]
+        std = std[std["year"] == std["year"].max()].set_index("item")["std_usd_per_uom"].to_dict()
+        out["plan_inventory_stage"] = inventory_by_stage(cfg, tables["fact_stock"], tables["fact_mo_components"],
+                                                         tables["fact_production"], std)
+        out["plan_schedule"] = schedule_table(tables["fact_production"], out["plan_ctb_builds"])
     with duckdb.connect(str(db)) as con:
         for name, df in out.items():
             df.to_csv(folder / f"{name}.csv", index=False)

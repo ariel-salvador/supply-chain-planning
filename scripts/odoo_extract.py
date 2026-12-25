@@ -12,7 +12,10 @@ Tables
 - ``dim_product``, ``dim_partner``: master data
 - ``fact_sales``: sales order lines with their order's dates, customer and state
 - ``fact_purchases``: purchase order lines with order dates, vendor and state
-- ``fact_production``: manufacturing orders
+- ``fact_production``: manufacturing orders (open ones with the ERP's component status and
+  the schedule key, ADR 0029)
+- ``fact_mo_components``: materials of open orders: issued (picked) to running batches or
+  reserved for firm ones
 - ``fact_stock``: on-hand quantity per product and internal location (snapshot)
 - ``fact_open_receipts``: receipts still to come (pending inbound stock moves) by expected date
 - ``fact_reorder``: reorder rules with Odoo's forecast and suggested order quantity
@@ -242,6 +245,12 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
                                                "date_finished", "state", "origin", "bom_id", "create_uid", *key, *shop])
     mo = pd.DataFrame(mos)
     if not mo.empty:
+        # open orders: the ERP's own component status, and the schedule key (ADR 0029)
+        open_ids = [m["id"] for m in mos if m["state"] in ("draft", "confirmed", "progress", "to_close")]
+        avail = {r["id"]: r["components_availability_state"] or None for r in
+                 o.call("mrp.production", "read", ids=open_ids, fields=["components_availability_state"])} if open_ids else {}
+        mo["erp_availability"] = mo["id"].map(avail)
+        mo["plan_key"] = [r.get(PPS_KEY) if str(r.get(PPS_KEY) or "").startswith("sched:") else None for r in mos]
         bom_qty = {b["id"]: b["product_qty"] for b in o.search_read("mrp.bom", [], ["product_qty"])}
         mo["standard_qty"] = [bom_qty.get(m2o_id(b)) for b in mo["bom_id"]]       # the BOM's batch size
         mo["created_by"] = [created_by(r, script_uids, demo) for r in mos]
@@ -253,6 +262,15 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
                      "x_pps_qa_released": "qa_released", "x_pps_qa_result": "qa_result"})
     t["fact_production"] = finish(mo, ["date_start", "date_finished"] + [c for c in ("planned_start", "qa_released") if c in mo],
                                   ["product"], "date_start")
+
+    # materials issued to running batches and reserved for firm ones (ADR 0029)
+    comp = o.search_read("stock.move", [["raw_material_production_id.state", "in", ["confirmed", "progress", "to_close"]],
+                                        ["state", "not in", ["done", "cancel"]]],
+                         ["raw_material_production_id", "product_id", "product_uom_qty", "quantity", "picked"])
+    t["fact_mo_components"] = finish(pd.DataFrame(comp, columns=["id", "raw_material_production_id", "product_id",
+                                                                  "product_uom_qty", "quantity", "picked"]).rename(
+        columns={"id": "move_id", "raw_material_production_id": "mo", "product_id": "product",
+                 "product_uom_qty": "qty_required", "quantity": "qty_issued_or_reserved"}), [], ["mo", "product"], None)
 
     quants = o.search_read("stock.quant", [["location_id.usage", "=", "internal"]],
                            ["product_id", "location_id", "quantity", "reserved_quantity"])
