@@ -70,6 +70,16 @@ def test_state_starts_the_week_after_the_actuals(cfg):
     assert st.sop_months == 14                                            # Nov 2026 through Dec 2027
 
 
+def test_quality_hold_is_a_receipt_not_stock(cfg):
+    t = tables()
+    t["fact_stock"] = pd.concat([t["fact_stock"], pd.DataFrame(
+        {"product_code": ["BLG-PWD"], "location_name": ["WH/Quality Hold"], "quantity": [8_000.0]})])
+    st = pe.build_state(t, cfg)
+    assert st.on_hand["BLG-PWD"] == 60_000.0                              # held lots aren't available
+    base = pe.build_state(tables(), cfg).receipts["BLG-PWD"][0]
+    assert st.receipts["BLG-PWD"][0] == pytest.approx(base + 8_000.0)     # due at release, this week
+
+
 def test_months_through_next_year():
     assert months_through_next_year("2026-11-23") == 14
     assert months_through_next_year("2027-01-04") == 24
@@ -172,3 +182,44 @@ def test_open_receipts_carry_the_vendor():
     r = pe.open_receipts(tables())
     assert list(r["order_ref"]) == ["P1", "P4"] and list(r["vendor_name"]) == ["Mill", "Chem"]
     assert pe.open_receipts({**tables(), "fact_open_receipts": pd.DataFrame()}).empty
+
+
+def test_inventory_by_stage(cfg):
+    stock = pd.DataFrame({"product_code": ["GLUCOSE", "BLG-FERM", "BLG-PWD", "BLG-PWD", "MF-MEMBRANE-SET", "GLUCOSE"],
+                          "location_name": ["WH/Stock", "WH/Stock", "WH/Stock", "WH/Quality Hold", "WH/Stock",
+                                            "Partners/Vendors"],
+                          "quantity": [1_000.0, 300.0, 500.0, 80.0, 1.0, 9.0]})
+    production = pd.DataFrame({"mo_id": [1, 2], "state": ["progress", "confirmed"]})
+    comps = pd.DataFrame({"mo_id": [1, 2, 1], "product_code": ["GLUCOSE", "GLUCOSE", "BLG-FERM"],
+                          "qty_issued_or_reserved": [200.0, 400.0, 300.0], "picked": [True, False, True]})
+    std = {"GLUCOSE": 0.5, "BLG-FERM": 3.0, "BLG-PWD": 10.0, "MF-MEMBRANE-SET": 1_000.0}
+    df = pe.inventory_by_stage(cfg, stock, comps, production, std)
+    got = {(r.stage, r.item): r.qty for r in df.itertuples()}
+    assert got == {("Raw Materials", "GLUCOSE"): 800.0,          # 200 issued to the running batch
+                   ("Work in Process", "GLUCOSE"): 200.0,        # reserved for a firm batch is still raw
+                   ("Work in Process", "BLG-FERM"): 300.0,
+                   ("Quality Hold", "BLG-PWD"): 80.0, ("Finished Goods", "BLG-PWD"): 500.0,
+                   ("MRO Spares", "MF-MEMBRANE-SET"): 1.0}
+    assert df["value_usd"].sum() == pytest.approx(1_000 * 0.5 + 300 * 3 + 580 * 10 + 1_000)
+    assert df["stage"].tolist()[0] == "Raw Materials"
+
+
+def test_schedule_table_joins_status_and_clear_to_build():
+    production = pd.DataFrame({
+        "mo_ref": ["M1", "M2", "M3", "M0"], "product_code": ["BLG-FERM", "BLG-FERM", "BLG-PWD", "BLG-PWD"],
+        "state": ["progress", "confirmed", "draft", "done"], "product_qty": [12_000.0, 12_000.0, 9_000.0, 1.0],
+        "origin": ["Production schedule · Fermenter 1 [mock]", "Production schedule · Fermenter 1 [mock]",
+                   "Production schedule · Downstream [mock]", None],
+        "plan_key": ["sched:BLG-FERM:2026-11-23:1", "sched:BLG-FERM:2026-11-23:2", "sched:BLG-PWD:2026-11-30:1", None],
+        "erp_availability": ["available", "late", None, None],
+        "date_start": pd.to_datetime(["2026-11-23 08:00", "2026-11-29 08:00", "2026-11-30 08:00", "2026-11-01 08:00"]),
+        "date_finished": pd.to_datetime(["2026-11-29 08:00", "2026-12-05 08:00", "2026-12-06 20:00", "2026-11-02 08:00"])})
+    ctb = pd.DataFrame({"product": ["BLG-FERM", "BLG-PWD"], "need_date": pd.to_datetime(["2026-11-23", "2026-11-30"]),
+                        "status": ["Clear", "Short"], "limiting_part": ["", "BAG-25KG"]})
+    t = pe.schedule_table(production, ctb)
+    assert t["mo_ref"].tolist() == ["M1", "M2", "M3"]                    # done orders left out
+    assert t["status"].tolist() == ["In progress", "Firm", "Planned"]
+    assert t["resource"].tolist() == ["Fermenter 1", "Fermenter 1", "Downstream"]
+    assert t["erp_availability"].tolist()[:2] == ["Ready", "Late"]
+    assert t["ctb_status"].tolist() == ["Clear", "Clear", "Short"]       # the batch's order week
+    assert t["limiting_part"].tolist()[2] == "BAG-25KG"

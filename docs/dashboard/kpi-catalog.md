@@ -50,7 +50,7 @@ to "what's next" → definitions collapsed, plus buttons to the drill-downs.
 |---|---|
 | Demand planning | Forecast accuracy · Sales pipeline (built) |
 | Supply planning | Master schedule (MPS, time fences, ATP) · Scenarios |
-| Production planning | Batch log |
+| Production planning | Production schedule · Batch log |
 | Materials & suppliers | Clear to build · Supplier scorecard · Price variance (incl. the glucose outage) |
 | Inventory & working capital | Receivables & payables |
 
@@ -108,6 +108,7 @@ pages: `demand/accuracy` and `demand/pipeline`.
 | ATP by week | P | ✅ | `plan_mps`, Supply › Master schedule |
 | ATP by SKU (planning-bill split) | P | ✅ | `plan_mps_sku` (ADR 0026), Supply › Master schedule |
 | Capacity what-if (pipeline, add a fermenter) | P, Rx | ✅ | `plan_scenarios`, Supply › Scenarios |
+| Production schedule: open orders by status (planned / firm / in progress), fermenter timeline, ERP component status, clear to build per order | D, Dg | ✅ | `plan_schedule` (ADR 0029), Production › Production schedule |
 | Frozen-zone changes | Dg | 🔴 | no plan versions recorded; the operations agent (backlog #10) will save them |
 
 ## 4. Materials / MRP (MRP planner, weekly)
@@ -127,6 +128,7 @@ pages: `demand/accuracy` and `demand/pipeline`.
 | KPI / element | Type | Status | Data / note |
 |---|---|---|---|
 | Value and mix (raw / WIP / FG) | D | ✅ | Inventory page |
+| Inventory by stage (raw, WIP, quality hold, finished free to ship, MRO spares) | D | ✅ | `plan_inventory_stage` (ADR 0029), Inventory page + Production schedule tiles |
 | Turns and weeks of supply by material | D | ✅ | Inventory page |
 | Health stratification (below SS, healthy, excess) | Dg | ✅ | latest on hand vs kanban levels, Inventory page |
 | Carrying cost at a stated rate | D | 🟢 | `mock_carrying_cost_rate` (20%) × value |

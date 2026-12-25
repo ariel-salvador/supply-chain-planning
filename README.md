@@ -107,6 +107,20 @@ The weekly materials question: can we build what's planned, and if not, what's s
   on the shelf now, CTB plans across orders. The check also caught a bug: short-shipped
   PO lines had been counted as supply still to come. ([ADR 0028](docs/decisions/0028-clear-to-build.md))
 
+## Production Schedule and Inventory by Stage
+
+The next 4 weeks of batches are real orders in the ERP, so the plant has work in progress.
+
+- **Status by planning fence:** in progress (started, materials issued), firm (inside the
+  2-week fence, materials reserved) and planned (free to move).
+- **Fermenters scheduled one batch at a time.** The schedule shows batches finishing
+  after their broth is due downstream when the plan asks for more than three fermenters
+  can run.
+- **Quality hold.** Powder waiting for QA release sits in its own location and doesn't
+  count as available.
+- **Inventory by stage:** raw materials, work in process, quality hold, finished goods and
+  spares, at standard cost. ([ADR 0029](docs/decisions/0029-production-schedule-and-inventory-stages.md))
+
 ## Sourcing
 
 The planning engine decides how much to buy and when. **M6 decides who from and at what

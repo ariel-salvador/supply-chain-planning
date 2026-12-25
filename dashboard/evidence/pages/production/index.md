@@ -175,6 +175,7 @@ select late_reason as reason, count(*) as batches from ${ferm} where late_reason
 <BarChart data={late} x=reason y=batches swapXY=true sort=false colorPalette={['#e8590c']}
     title="Late starts by reason" />
 
+<LinkButton url='/production/schedule'>Production schedule</LinkButton>
 <LinkButton url='/production/batch-log'>Batch log</LinkButton>
 
 <Details title="Definitions">
