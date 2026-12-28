@@ -72,6 +72,7 @@ make report                                   # static HTML charts -> outputs/re
 make odoo-demo                                # rebuild the disposable pps_demo (Docker), ~1 min
 make odoo-backup && make odoo-restore-test    # back up pps_live and prove it restores
 make dashboard-extract [SOURCE=demo]          # Odoo -> outputs/marts/ (read-only, pps-reader)
+make odoo-roll                                # backup, roll pps_live one week, re-plan, re-schedule
 ```
 
 **Odoo has two databases (ADR 0017).** `pps_demo` is disposable. `pps_live` is the

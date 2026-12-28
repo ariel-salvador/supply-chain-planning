@@ -121,6 +121,20 @@ The next 4 weeks of batches are real orders in the ERP, so the plant has work in
 - **Inventory by stage:** raw materials, work in process, quality hold, finished goods and
   spares, at standard cost. ([ADR 0029](docs/decisions/0029-production-schedule-and-inventory-stages.md))
 
+## Weekly Roll-Forward
+
+The plant runs week by week. Each roll plays the coming week from the ERP's open orders
+and writes what happened back into it, dated when it happened:
+
+- receipts arrive and are billed; batches start when the fermenter and materials are free,
+  finish with mock yield and time variation, and go through QA hold;
+- customer orders ship when stock covers them; new orders arrive on each customer's cadence;
+  the buyer places the plan's purchase orders; invoices are paid when due.
+
+Then the plan re-reads the ERP. Firm and running batches are supply it already has, and
+they hold their fermenters, so a late batch or a busy fermenter shows up in the plan.
+([ADR 0030](docs/decisions/0030-weekly-roll-forward.md))
+
 ## Sourcing
 
 The planning engine decides how much to buy and when. **M6 decides who from and at what

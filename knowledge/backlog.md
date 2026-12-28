@@ -94,13 +94,19 @@ Working list agreed with the user. Top = next. Items below it in P1–P3 are eng
 - [ ] P2: a public source for the bulk-bag vs 25 kg price difference per kg (USDA DMN prices bags and totes together); bulk-bag material price.
 
 ## P2
-- **Roll the clock forward weekly** (ADR 0029): finish due batches (consume, produce, QA
-  release), receive due POs, ship orders, re-plan; the plan should read open MOs as
-  scheduled receipts instead of regenerating them.
-- **Fermenter capacity vs plan** (found 2026-12-24): 6 of 14 batches finish after broth is
-  due; decide level / overtime / accept.
+- [x] ~~**Roll the clock forward weekly**~~ (done 2026-12-28, ADR 0030: `make odoo-roll`; the
+  plan reads firm MOs as scheduled receipts; one week rolled on `pps_live`, clock 30 Nov).
+- [x] ~~**"1 Jan 70" run-out date**~~ (fixed 2026-12-28: a blank date column; now "Beyond 26 wks").
+- **Fermenter capacity vs plan** (found 2026-12-24, sharper after the roll): weeks 1–2 need
+  4 batches vs 3.36 that fit (119%); 8 of 13 batches finish after broth is due; one powder
+  run waits for broth. Decide level / overtime / accept (user's call).
 - **WIP at full cost:** add conversion cost of running batches (now material only).
-- **"1 Jan 70" run-out date** on the Materials page for items with no run-out.
+- **Roll-forward fidelity** (ADR 0030): QA retests that scrap a lot, customer payment
+  delays, partial shipments, supplier lateness, monthly utility bills, CRM movement.
+- **Forecast accuracy for rolled weeks:** accuracy pages still end at the history end;
+  compare rolled weeks' orders to the plan in force.
+- **Every material "Order now" after the roll:** with 12 firm batches most stock is set
+  aside; check whether the buyer's lot sizes and the kanban levels should change.
 
 - **check_history pins to live FRED prices** (found 2026-12-22): the ledger rebuild
   downloads FRED when the cache is stale, and FRED revises recent months, so "purchases
