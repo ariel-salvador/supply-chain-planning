@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from odoo_client import PPS_KEY, Odoo  # noqa: E402
-from plan_from_erp import held_stock  # noqa: E402
+from plan_from_erp import MIN_BUILD, held_stock  # noqa: E402
 
 FOLDER = ROOT / "outputs" / "marts" / "pps_live"
 CTX = {"tracking_disable": True, "mail_notrack": True, "mail_create_nolog": True,
@@ -67,7 +67,7 @@ def schedule(mrp: pd.DataFrame, start: pd.Timestamp, batch: Dict[str, float], le
     rows = rows.groupby(["item", "week"], as_index=False)["qty"].sum()
     held = held or {}                    # this week's receipts include lots on QA hold: not production
     rows["qty"] = [q - (held.get(i, 0.0) if w == start else 0.0) for i, w, q in zip(rows["item"], rows["week"], rows["qty"])]
-    rows = rows[rows["qty"] > 1e-6]
+    rows = rows[rows["qty"] > MIN_BUILD]
     as_of = start + pd.Timedelta(hours=12)
     fence = start + pd.Timedelta(weeks=FENCE_WEEKS)
     free = [start + pd.Timedelta(hours=8)] * int(fermenters)

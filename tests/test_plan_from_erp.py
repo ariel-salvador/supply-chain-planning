@@ -223,3 +223,91 @@ def test_schedule_table_joins_status_and_clear_to_build():
     assert t["erp_availability"].tolist()[:2] == ["Ready", "Late"]
     assert t["ctb_status"].tolist() == ["Clear", "Clear", "Short"]       # the batch's order week
     assert t["limiting_part"].tolist()[2] == "BAG-25KG"
+
+
+# -- firm production orders read back from the ERP (ADR 0030) ------------------------------
+def test_receipt_week_counts_output_from_the_week_after_it_finishes():
+    fin = pd.Series(pd.to_datetime(["2026-11-29 20:00",     # Sunday night: next week
+                                    "2026-11-30 08:00",     # Monday morning: still that week
+                                    "2026-12-01 08:00",     # Tuesday: the week after
+                                    "2026-11-20 08:00",     # overdue: now
+                                    "2026-11-23 00:00"]))
+    assert pe.receipt_week(fin, START).tolist() == [1, 1, 2, 0, 0]
+
+
+def _production():
+    return pd.DataFrame({
+        "mo_id": [1, 2, 3, 4], "mo_ref": ["M1", "M2", "M3", "M4"],
+        "product_code": ["BLG-FERM", "BLG-PWD", "BLG-PWD", "BLG-PWD"],
+        "state": ["progress", "confirmed", "draft", "done"], "product_qty": [12_000.0, 9_000.0, 9_000.0, 5.0],
+        "date_start": pd.to_datetime(["2026-11-23 08:00", "2026-11-30 08:00", "2026-12-07 08:00", "2026-11-01 08:00"]),
+        "date_finished": pd.to_datetime(["2026-11-29 08:00", "2026-12-06 20:00", "2026-12-13 20:00", "2026-11-02 08:00"])})
+
+
+def _comps():
+    return pd.DataFrame({"mo_id": [1, 2, 2, 1], "product_code": ["GLUCOSE", "BLG-FERM", "BAG-25KG", "ELECTRICITY"],
+                         "qty_required": [100_000.0, 7_920.0, 360.0, 5_000.0]})
+
+
+def test_mo_supply_reads_firm_orders_only(cfg):
+    rec, needs = pe.mo_supply(_production(), _comps(), START, cfg)
+    # the running batch lands next week; the firm run the week after; drafts and done orders aren't read
+    assert rec == {"BLG-FERM": {1: 12_000.0}, "BLG-PWD": {2: 9_000.0}}
+    # inputs by the week the order starts; utilities are metered, not stocked
+    assert needs == {"GLUCOSE": {0: 100_000.0}, "BLG-FERM": {1: 7_920.0}, "BAG-25KG": {1: 360.0}}
+
+
+def test_allocate_takes_stock_then_receipts_then_waits():
+    on, rec = pe.allocate({"A": 50.0, "B": 0.0, "C": 0.0}, {"A": {1: 100.0}, "B": {3: 40.0}},
+                          {"A": {1: 120.0}, "B": {1: 30.0}, "C": {0: 5.0}})
+    assert on["A"] == 0.0 and rec["A"] == {1: 30.0}        # 50 from stock, 70 from the week-1 receipt
+    assert rec["B"] == {3: 10.0} and on["B"] == 0.0        # waits for the later receipt rather than re-order
+    assert on["C"] == -5.0                                 # nothing coming: short now, so the plan orders it
+
+
+def test_state_reads_firm_orders_as_receipts(cfg):
+    t = {**tables(), "fact_production": _production(), "fact_mo_components": _comps()}
+    st = pe.build_state(t, cfg)
+    base = pe.build_state(tables(), cfg)
+    assert st.on_hand["GLUCOSE"] == base.on_hand["GLUCOSE"] - 100_000.0      # set aside for the running batch
+    assert st.receipts["BLG-PWD"][2] == 9_000.0
+    # broth: 36,000 on hand less the 7,920 the firm run needs is what's left to pack this week
+    per = next(b.qty_per for b in cfg.bom if b.parent == "BLG-PWD" and b.component == "BLG-FERM")
+    wip = sum(st.receipts[k][0] for k in cfg.demand.skus())
+    assert wip == pytest.approx((36_000.0 - 7_920.0) / per)
+    assert st.receipts["BLG-FERM"] == {1: 12_000.0}
+    assert st.firm_starts == {"BLG-FERM": {0: 12_000.0}, "BLG-PWD": {1: 9_000.0}}
+
+
+def test_clock_sets_the_plan_start(cfg):
+    t = {**tables(), "dim_clock": pd.DataFrame({"as_of": [pd.Timestamp("2026-11-30")]})}
+    assert pe.build_state(t, cfg).start == "2026-11-30"
+
+
+def test_ctb_checks_firm_orders_by_name(cfg):
+    from ppsim.state import PlanState
+    mrp = pd.DataFrame({"item": ["BLG-PWD"], "row": ["planned_order_releases"], "qty": [0.00008],
+                        "week": pd.to_datetime(["2026-11-30"])})
+    state = PlanState(start="2026-11-23", forecast=np.zeros(4), on_hand={})
+    stock = {"BAG-25KG": 400.0, "MF-MEMBRANE-SET": 9.0, "UFDF-MEMBRANE-SET": 9.0, "FILTER-CLOTH-SET": 9.0}
+    sales = pd.DataFrame({"date_order": pd.to_datetime(["2026-11-01"]), "product_code": ["BLG-PWD"],
+                          "qty_ordered": [100.0], "price_unit": [14.0]})
+    out = pe.ctb_tables(cfg, state, mrp, pd.DataFrame(columns=["order_ref", "product_code", "open_qty",
+                                                               "date_planned", "vendor_name"]),
+                        sales, None, firm_mos=pe.firm_orders(_production()), on_hand=stock)
+    b = out["plan_ctb_builds"].set_index("build")
+    assert list(b.index) == ["M1", "M2"]                  # a rounding leftover is not a build
+    assert b.loc["M2", "need_date"] == pd.Timestamp("2026-11-30") and b.loc["M2", "ctb"]   # 360 of 400 bags
+
+
+def test_schedule_table_matches_firm_orders_by_name():
+    production = _production().assign(origin="Production schedule · Downstream [mock]",
+                                      plan_key=["sched:BLG-FERM:2026-11-23:1", "sched:BLG-PWD:2026-11-30:1",
+                                                "sched:BLG-PWD:2026-12-07:1@20261123", None],
+                                      erp_availability=None)
+    ctb = pd.DataFrame({"build": ["M2", "BLG-PWD 30 Nov", "BLG-PWD 07 Dec"], "product": ["BLG-PWD"] * 3,
+                        "need_date": pd.to_datetime(["2026-11-30", "2026-11-30", "2026-12-07"]),
+                        "status": ["Short", "Clear", "Clear"], "limiting_part": ["BAG-25KG", "", ""]})
+    t = pe.schedule_table(production, ctb).set_index("mo_ref")
+    assert t.loc["M2", "ctb_status"] == "Short"           # its own check, not the planned row of that week
+    assert t.loc["M3", "ctb_status"] == "Clear" and t.loc["M3", "plan_week"] == pd.Timestamp("2026-12-07")

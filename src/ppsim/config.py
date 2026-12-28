@@ -129,6 +129,8 @@ class Planning:
     on_hand: float = 0.0
     scheduled_receipts: Dict[int, float] = field(default_factory=dict)  # bucket -> qty
     lot_sizing: LotSizing = LotSizing()
+    # firm orders' quantity by start bucket: fixed load for capacity leveling (ADR 0030)
+    firm_starts: Dict[int, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

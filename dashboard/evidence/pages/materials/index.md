@@ -5,7 +5,9 @@ title: Materials planning & suppliers
 
 ```sql actions
 select item as material, status, action, supplier, lead_time_weeks, on_hand, kanban_min, kanban_max,
-       order_by, first_shortage, suggested_qty, uom, weeks_of_cover
+       order_by, first_shortage, suggested_qty, uom, weeks_of_cover,
+       -- text, not a date: a blank date column renders as 1 Jan 1970
+       coalesce(strftime(first_shortage, '%-d %b %y'), 'Beyond 26 wks') as runs_out
 from pps.plan_material_actions
 ```
 
@@ -69,7 +71,7 @@ select
     <Column id=uom title="Unit" />
     <Column id=supplier title="Supplier" />
     <Column id=lead_time_weeks title="Lead time (wk)" />
-    <Column id=first_shortage title="Runs out (no order)" fmt="d mmm yy" />
+    <Column id=runs_out title="Runs out (no order)" />
 </DataTable>
 
 ## Weeks of Supply vs Lead Time

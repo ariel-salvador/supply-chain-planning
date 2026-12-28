@@ -226,23 +226,34 @@ def _rccp(cfg: ProductConfig, records, plan_items, bom_lines, indep, fixed, labe
     """Load resources from planned releases; optionally level and re-run MRP."""
     bor = [b for b in cfg.bill_of_resources if b.item in records]
 
+    h = len(labels)
+
+    def firm(i):                                     # firm orders by start week (ADR 0030)
+        a = np.zeros(h)
+        for t, q in cfg.items[i].planning.firm_starts.items():
+            if 0 <= t < h:
+                a[t] += q
+        return a
+
     def releases(recs):
-        return {i: recs[i].table.loc["planned_order_releases"].to_numpy() for i in recs}
+        """Load-bearing releases: planned plus firm orders."""
+        return {i: recs[i].table.loc["planned_order_releases"].to_numpy() + firm(i) for i in recs}
 
     before = rccp_mod.load_profile(releases(records), bor, cfg.resources, labels)
     if not (cfg.rccp and cfg.rccp.level and before["overloaded"].any()):
         return records, before, before, []
 
-    h = len(labels)
     new_fixed = dict(fixed)
     moves: List[str] = []
-    rel_all = releases(records)
+    rel_all = {i: records[i].table.loc["planned_order_releases"].to_numpy() for i in records}
     for line in bor:
         res = cfg.resources[line.resource]
         other = np.zeros(h)
         for o in bor:
             if o.resource == line.resource and o.item != line.item and o.item in rel_all:
                 other += rel_all[o.item] * o.hours_per_unit
+            if o.resource == line.resource:              # firm orders hold their slots (ADR 0030)
+                other += firm(o.item) * o.hours_per_unit
         lot = cfg.items[line.item].planning.lot_sizing
         leveled, notes = rccp_mod.level(
             rel_all[line.item], line.hours_per_unit, res.capacity_h,
@@ -357,7 +368,7 @@ def _sop_mps(cfg: ProductConfig, root: str, state: Optional["PlanState"] = None)
             firm[t] += q
     mps_res = mps_mod.build(
         forecast[:h], orders, candidate, firm, fg.on_hand, cfg.mps.demand_time_fence, cfg.mps.planning_time_fence, labels,
-        capacity=cfg.sop.capacity_per_week,
+        capacity=cfg.sop.capacity_per_week, level_firm=state is not None,
     )
 
     warnings = []
@@ -371,7 +382,7 @@ def _sop_mps(cfg: ProductConfig, root: str, state: Optional["PlanState"] = None)
         warnings.append(f"MPS {root}: projected available balance below safety stock in {len(low)} week(s), first {low[0]}")
     if cfg.sop.capacity_per_week is not None:
         load = mps_res.table.loc["firm_mps"] + mps_res.table.loc["planned_mps"]
-        over = [str(c) for c, v in load.items() if v > cfg.sop.capacity_per_week + 1e-6]
+        over = [str(c) for c, v in load.items() if v > cfg.sop.capacity_per_week * (1 + 1e-6) + 1e-6]
         if over:
             warnings.append(f"MPS {root}: weekly schedule exceeds capacity in {len(over)} week(s), first {over[0]}")
     if mps_res.table.loc["atp"].iloc[0] < -1e-6:
