@@ -1,6 +1,6 @@
 # Status (handoff)
 
-_Last updated: 2026-12-28 · branch `backlog-dec28` (not pushed) · repo **`ariel-salvador/supply-chain-planning`**, public. The old repo
+_Last updated: 2026-12-30 · branch `log-dec30` (PR #32 merged; not pushed) · repo **`ariel-salvador/supply-chain-planning`**, public. The old repo
 `production-planning-simulator-archive` stays private forever._
 
 ## Current state
@@ -11,8 +11,8 @@ _Last updated: 2026-12-28 · branch `backlog-dec28` (not pushed) · repo **`arie
   2023-01-02 → 2026-11-22; ADR 0029 schedule; **one weekly roll** (ADR 0030) → clock
   **30 Nov 2026**. Backup before the roll: `backups/pps_live-20261228T202702Z.zip`.
   `check_history.py` now checks Odoo as of the history end: one known FRED failure.
-- **Dashboard** live through ADR 0029 (PR #31, published 2026-12-25). The rolled week, the
-  "1 Jan 70" fix and the schedule caption fix are local only.
+- **Dashboard** live through ADR 0030 (PR #32, published 2026-12-30), including the rolled
+  week, the "1 Jan 70" fix and the schedule caption fix.
 
 ## Done this block (2026-12-28)
 - Materials page: a blank run-out date showed "1 Jan 70"; now "Beyond 26 wks".
@@ -26,11 +26,11 @@ _Last updated: 2026-12-28 · branch `backlog-dec28` (not pushed) · repo **`arie
   finish after broth is due; WH/MO/01049 waits for broth; all 3 shipments on time.
 
 ## In progress
-- Branch `backlog-dec28` committed locally; needs push, PR, merge and publish (ask first).
+- Nothing open on a branch.
 
 ## Next 3 steps
-1. Push / merge / publish when the user OKs it.
-2. Fermenter capacity decision (user's call), then roll more weeks.
+1. Fermenter capacity decision (user's call).
+2. Roll more weeks (`make odoo-roll`), one at a time.
 3. Roll-forward fidelity (QA scrap, payment delays, supplier lateness) and forecast
    accuracy for rolled weeks; FRED snapshot for check_history.
 
