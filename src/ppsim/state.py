@@ -32,6 +32,7 @@ class PlanState:
     receipts: Dict[str, Dict[int, float]] = field(default_factory=dict)
     sop_months: int = 0                      # 0: keep the config's span
     orders_by_sku: Dict[str, Dict[int, float]] = field(default_factory=dict)   # ADR 0026
+    firm_starts: Dict[str, Dict[int, float]] = field(default_factory=dict)    # ADR 0030: item -> start week -> qty
 
 
 def months_through_next_year(start: str) -> int:
@@ -47,7 +48,8 @@ def apply_state(cfg: ProductConfig, state: PlanState) -> ProductConfig:
     items = {}
     for iid, it in cfg.items.items():
         p = replace(it.planning, on_hand=float(state.on_hand.get(iid, 0.0)),
-                    scheduled_receipts={int(t): float(q) for t, q in state.receipts.get(iid, {}).items()})
+                    scheduled_receipts={int(t): float(q) for t, q in state.receipts.get(iid, {}).items()},
+                    firm_starts={int(t): float(q) for t, q in state.firm_starts.get(iid, {}).items()})
         items[iid] = replace(it, planning=p)
     return replace(cfg, start=s.strftime("%Y-%m-%d"), items=items, sop_months=state.sop_months or cfg.sop_months)
 

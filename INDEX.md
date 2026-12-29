@@ -40,6 +40,7 @@ One line per doc: what it is, and when to read it. Start with `docs/status.md`.
 - `docs/decisions/0027-pricing-order-variability-qa-release.md`: contract and volume-tier pricing, lumpy bulk orders, QA release holds, margin at actual cost.
 - `docs/decisions/0028-clear-to-build.md`: clear to build by production order and the shortage report; checked against Odoo.
 - `docs/decisions/0029-production-schedule-and-inventory-stages.md`: open batches in the ERP (planned / firm / in progress), fermenter scheduling, quality hold, inventory by stage.
+- `docs/decisions/0030-weekly-roll-forward.md`: weekly roll-forward of the ERP, the plan reading firm orders as receipts, firm orders taking capacity first, the clock in the ERP.
 - `.github/workflows/checks.yml`: CI: tests and the pre-push check on every pull request.
 - `docs/process/production-process-guide.md`: the production process for planners: flowchart, phases and times, BOM by phase and per kg, utilities, batch timeline, planning implications.
 - `docs/odoo/README.md`: Odoo demo: run it, config→Odoo mapping, screens, lessons.
@@ -80,6 +81,7 @@ One line per doc: what it is, and when to read it. Start with `docs/status.md`.
 - `scripts/odoo_client.py`, `odoo_seed.py`, `odoo_run.py`, `odoo_sourcing.py`, `compare_plans.py`: Odoo JSON-2 demo (`make odoo-demo`). `odoo_sourcing.py` runs last on purpose (ADR 0016).
 - `src/ppsim/history.py` + `scripts/odoo_history.py`: weekly mock history → backdated Odoo documents (`make odoo-history[-rehearse]`); `scripts/check_history.py` verifies Odoo against the ledger.
 - `scripts/odoo_extract.py`: Odoo → marts (CSV + DuckDB), read-only. `docs/dashboard/marts.md`: data dictionary for Tableau/Evidence.
+- `scripts/odoo_schedule.py` (ADR 0029/0030) writes the next 4 weeks of batches; `scripts/odoo_roll.py` (ADR 0030, `make odoo-roll`) plays one week from the ERP's open documents and writes it back.
 - `scripts/odoo_master.py`: master data config → pps_live (append-only; diff, apply only on request).
 - `scripts/odoo_admin.py`: guarded DB operations (drop refuses pps_live, verified backups, restore test, nuke guard). `odoo/bootstrap_live.py`: pps_live setup.
 - `docker-compose.yml`, `Makefile`, `.env.example`, `odoo/bootstrap.py`: local Odoo stack.

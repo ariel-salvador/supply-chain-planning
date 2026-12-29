@@ -18,8 +18,10 @@ time, the cited 144 h cycle); the fermenter is named in the order's source docum
 
 It also adds a Quality Hold location inside the warehouse and moves finished powder that
 was still waiting for QA release at the plan start into it. Records are keyed
-(``sched:``, ``qa:``), so a rerun skips what is there. Re-planning later weeks is a
-separate step (roll-forward), not done here.
+(``sched:``, ``qa:``), so a rerun skips what is there. After the weekly roll-forward
+(``odoo_roll.py``, ADR 0030) it runs again from the new plan: firm and running orders stay,
+fermenters are busy until their batches finish, and draft orders the new plan drops are
+cancelled.
 """
 from __future__ import annotations
 
@@ -35,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from odoo_client import PPS_KEY, Odoo  # noqa: E402
-from plan_from_erp import held_stock  # noqa: E402
+from plan_from_erp import MIN_BUILD, firm_orders, held_stock, mo_supply  # noqa: E402
 
 FOLDER = ROOT / "outputs" / "marts" / "pps_live"
 CTX = {"tracking_disable": True, "mail_notrack": True, "mail_create_nolog": True,
@@ -52,7 +54,8 @@ def dt(ts: pd.Timestamp) -> str:
 
 def schedule(mrp: pd.DataFrame, start: pd.Timestamp, batch: Dict[str, float], lead_days: Dict[str, int],
              fermenters: int, cycle_h: float, weeks: int = WEEKS,
-             held: Optional[Dict[str, float]] = None) -> List[dict]:
+             held: Optional[Dict[str, float]] = None,
+             busy: Optional[Dict[int, pd.Timestamp]] = None) -> List[dict]:
     """Batches to write from the plan, finite-scheduled on the fermenters. Pure (tested).
 
     Planned order releases and this week's firm receipts of each made item are split into
@@ -61,16 +64,22 @@ def schedule(mrp: pd.DataFrame, start: pd.Timestamp, batch: Dict[str, float], le
     and that fermenter's free time, so no fermenter runs two batches at once. Powder runs
     start on their planned Monday. Status at the snapshot (plan start, Monday noon):
     started -> in progress; starting inside the 2-week planning fence -> firm; else planned.
+
+    On a re-run (ADR 0030) ``held`` also carries this week's receipts that firm orders in the
+    ERP already make, and ``busy`` the time each fermenter (0-based) is free of a firm or
+    running batch. Keys carry the plan start (``@YYYYMMDD``), so each run's planned orders
+    are its own.
     """
     m = mrp[mrp["item"].isin(MADE) & (mrp["qty"] > 1e-6) & (mrp["week"] < start + pd.Timedelta(weeks=weeks))]
     rows = m[(m["row"] == "planned_order_releases") | ((m["row"] == "scheduled_receipts") & (m["week"] == start))]
     rows = rows.groupby(["item", "week"], as_index=False)["qty"].sum()
     held = held or {}                    # this week's receipts include lots on QA hold: not production
     rows["qty"] = [q - (held.get(i, 0.0) if w == start else 0.0) for i, w, q in zip(rows["item"], rows["week"], rows["qty"])]
-    rows = rows[rows["qty"] > 1e-6]
+    rows = rows[rows["qty"] > MIN_BUILD]
     as_of = start + pd.Timedelta(hours=12)
     fence = start + pd.Timedelta(weeks=FENCE_WEEKS)
-    free = [start + pd.Timedelta(hours=8)] * int(fermenters)
+    free = [max(start + pd.Timedelta(hours=8), pd.Timestamp((busy or {}).get(k, start)))
+            for k in range(int(fermenters))]
     out = []
     for r in rows.sort_values(["week", "item"]).itertuples():
         n = max(1, math.ceil(r.qty / batch[r.item] - 1e-6))
@@ -87,7 +96,7 @@ def schedule(mrp: pd.DataFrame, start: pd.Timestamp, batch: Dict[str, float], le
                 finish = begin + pd.Timedelta(days=lead_days[r.item]) - pd.Timedelta(hours=12)
                 resource = "Downstream"
             status = "in progress" if begin <= as_of else ("firm" if begin < fence else "planned")
-            out.append({"key": f"sched:{r.item}:{pd.Timestamp(r.week):%Y-%m-%d}:{i + 1}", "product": r.item,
+            out.append({"key": f"sched:{r.item}:{pd.Timestamp(r.week):%Y-%m-%d}:{i + 1}@{start:%Y%m%d}", "product": r.item,
                         "qty": round(r.qty / n, 4), "start": begin, "finish": finish, "resource": resource,
                         "status": status, "plan_week": pd.Timestamp(r.week)})
     return out
@@ -131,6 +140,26 @@ def write_schedule(o: Odoo, orders: List[dict]) -> List[dict]:
                                                                  "date_finished"])[0]
         done.append({**b, "mo": mo["name"], "state": mo["state"], "created": created, "odoo_finish": mo["date_finished"]})
     return done
+
+
+def busy_fermenters(firm: pd.DataFrame) -> Dict[int, pd.Timestamp]:
+    """When each fermenter (0-based) is free of its firm or running batches. Pure (tested)."""
+    f = firm[firm["product_code"] == "BLG-FERM"]
+    unit = f["origin"].str.extract(r"Fermenter (\d+)")[0]
+    f = f[unit.notna()].assign(unit=unit.dropna().astype(int) - 1)
+    return {int(k): pd.Timestamp(v) for k, v in f.groupby("unit")["date_finished"].max().items()}
+
+
+def retire_drafts(o: Odoo, keep: Sequence[str]) -> List[str]:
+    """Cancel draft (planned) orders from earlier runs that this plan doesn't repeat.
+
+    Planned orders are regenerated every run; firm and running ones are never touched.
+    Cancelled, not deleted (append-only)."""
+    drafts = o.search_read("mrp.production", [[PPS_KEY, "like", "sched:"], ["state", "=", "draft"]], [PPS_KEY, "name"])
+    gone = [d for d in drafts if d[PPS_KEY] not in set(keep)]
+    if gone:
+        o.call("mrp.production", "action_cancel", ids=[d["id"] for d in gone], context=CTX)
+    return [d["name"] for d in gone]
 
 
 def write_qa_hold(o: Odoo, lots: pd.DataFrame) -> List[dict]:
@@ -190,14 +219,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     from ppsim.config import load_config
     cfg = load_config(ROOT / "products" / "blg_whey_protein.yaml")
     bor = next(b for b in cfg.bill_of_resources if b.item == "BLG-FERM")
+    firm = firm_orders(production)                       # ADR 0030: what the floor already has
+    covered = held_stock(stock)
+    rec, _ = mo_supply(production, None, start, cfg)
+    for item, by_t in rec.items():
+        covered[item] = covered.get(item, 0.0) + by_t.get(0, 0.0)
     orders = schedule(mrp, start, batch, lead, cfg.resources[bor.resource].units, bor.hours_per_unit * batch["BLG-FERM"],
-                      held=held_stock(stock))
+                      held=covered, busy=busy_fermenters(firm))
     lots = held_lots(production, start)
     print(f"plan start {start:%Y-%m-%d}: {len(orders)} batches, {len(lots)} lots on QA hold")
     if args.dry_run:
         print(pd.DataFrame(orders)[["key", "qty", "resource", "start", "finish", "status"]].to_string())
         print(lots.to_string())
         return 0
+    print("cancelled planned orders the new plan drops:", retire_drafts(o, [b["key"] for b in orders]))
     res = write_schedule(o, orders)
     print(pd.DataFrame(res)[["key", "mo", "status", "state", "finish", "odoo_finish", "created"]].to_string())
     print(pd.DataFrame(write_qa_hold(o, lots)).to_string())

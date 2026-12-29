@@ -32,7 +32,7 @@ select count(*) filter (where status = 'In progress')                       as i
        max(days_late)                                                       as max_late,
        min(start) filter (where ctb_status = 'Short')                       as first_short,
        arg_min(limiting_part, start) filter (where ctb_status = 'Short')    as first_part,
-       (select min(start) from pps.plan_schedule)                           as as_of
+       (select plan_start from pps.plan_meta)                               as as_of
 from ${orders}
 ```
 

@@ -35,13 +35,12 @@ def check(o: Odoo, hist, cfg) -> List[str]:
         if not ok:
             bad.append(what)
 
-    # stock on hand at the end = the ledger's closing stock
-    prods = {p["id"]: p["default_code"] for p in o.search_read("product.product", [], ["default_code"])}
-    quants = o.search_read("stock.quant", [["location_id.usage", "=", "internal"]], ["product_id", "quantity"])
-    have = {}
-    for q in quants:
-        code = prods.get(q["product_id"][0])
-        have[code] = have.get(code, 0.0) + q["quantity"]
+    # stock on hand at the end = the ledger's closing stock. Odoo's quantity as of the history
+    # end, so weeks rolled forward since (ADR 0030) don't count
+    prods = o.search_read("product.product", [["default_code", "!=", False]], ["default_code"])
+    at_end = o.call("product.product", "read", ids=[p["id"] for p in prods], fields=["default_code", "qty_available"],
+                    context={"to_date": end.strftime("%Y-%m-%d %H:%M:%S")})
+    have = {p["default_code"]: p["qty_available"] for p in at_end}
     last = hist.flows[hist.flows["week"] == hist.weeks[-1]].set_index("item")["closing"]
     for item, want in last.items():
         say(abs(have.get(item, 0.0) - want) <= TOL_QTY, f"on hand {item}: odoo {have.get(item, 0.0):,.4f} vs ledger {want:,.4f}")
@@ -59,14 +58,17 @@ def check(o: Odoo, hist, cfg) -> List[str]:
     led = hist.sales.set_index("key")
     late = [s[PPS_KEY] for s in so if pd.Timestamp(s["commitment_date"]) <= end and s["invoice_status"] != "invoiced"]
     say(not late, f"past sales orders all delivered and invoiced ({len(late)} open)")
-    wrong = [s[PPS_KEY] for s in so if s["effective_date"]
-             and pd.Timestamp(s["effective_date"]) != led.loc[s[PPS_KEY], "date_shipped"]]
+    # dates the ledger knows must match; one it doesn't (shipped after the end by the weekly
+    # roll-forward, ADR 0030) only has to fall after the end
+    def off(actual, want) -> bool:
+        return (pd.Timestamp(actual) != want) if pd.notna(want) else (pd.Timestamp(actual) <= end)
+
+    wrong = [s[PPS_KEY] for s in so if s["effective_date"] and off(s["effective_date"], led.loc[s[PPS_KEY], "date_shipped"])]
     say(not wrong, f"delivery dates match the ledger ({len(wrong)} differ)")
     wrong = [s[PPS_KEY] for s in so if pd.Timestamp(s["date_order"]) != led.loc[s[PPS_KEY], "date_order"]]
     say(not wrong, f"order dates match the ledger ({len(wrong)} differ)")
     pl = hist.purchases.groupby("key").first()
-    wrong = [p[PPS_KEY] for p in po if p["effective_date"]
-             and pd.Timestamp(p["effective_date"]) != pl.loc[p[PPS_KEY], "date_received"]]
+    wrong = [p[PPS_KEY] for p in po if p["effective_date"] and off(p["effective_date"], pl.loc[p[PPS_KEY], "date_received"])]
     say(not wrong, f"receipt dates match the ledger ({len(wrong)} differ)")
     pol = o.search_read("purchase.order.line", [["order_id", "in", [p["id"] for p in po]]], ["order_id", "date_planned"])
     key_of = {p["id"]: p[PPS_KEY] for p in po}
@@ -91,6 +93,11 @@ def check(o: Odoo, hist, cfg) -> List[str]:
         want = want.add(ub.groupby(ub["bill_date"].dt.year)["amount"].sum(), fill_value=0.0)
     for y in want.index:
         say(abs(spend.get(y, 0) - want[y]) <= TOL_USD * 10, f"purchases billed {y}: odoo {spend.get(y, 0):,.2f} vs ledger {want[y]:,.2f}")
+    # receivables open at the end: still open, or paid after it (by the roll-forward)
+    after = {p["id"] for p in o.search_read("account.payment", [["date", ">", end.strftime("%Y-%m-%d")]], ["id"])}
+    late_paid = {m["id"] for m in o.call("account.move", "read", ids=[int(i) for i in df["id"]], fields=["matched_payment_ids"])
+                 if after & set(m["matched_payment_ids"])} if after else set()
+    df["amount_residual"] = [r.amount_total if r.id in late_paid else r.amount_residual for r in df.itertuples()]
     ar = df[(df["move_type"] == "out_invoice") & (df["amount_residual"] > 0.005)]
     want_open = hist.sales[hist.sales["invoice_date"].notna() & hist.sales["date_paid"].isna()]
     say(len(ar) == len(want_open) and abs(ar["amount_residual"].sum() - want_open["amount"].sum()) <= TOL_USD,

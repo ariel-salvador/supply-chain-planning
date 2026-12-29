@@ -30,7 +30,7 @@ def test_orders_split_into_batches_with_status_by_fence():
         ("11-23", 10_000.0, "in progress"), ("11-23", 10_000.0, "in progress"),    # 20 t in two batches
         ("11-30", 13_000.0, "firm"), ("11-30", 13_000.0, "firm"),
         ("12-07", 5_000.0, "planned")]
-    assert out[0]["key"] == "sched:BLG-PWD:2026-11-23:1" and out[1]["key"] == "sched:BLG-PWD:2026-11-23:2"
+    assert out[0]["key"] == "sched:BLG-PWD:2026-11-23:1@20261123" and out[1]["key"] == "sched:BLG-PWD:2026-11-23:2@20261123"
 
 
 def test_fermenters_run_one_batch_at_a_time():
@@ -54,3 +54,19 @@ def test_held_lots_are_finished_powder_released_after_the_start():
                       "qa_result": ["pass", "pass", None, "pass", "pass"],
                       "qa_released": pd.to_datetime(["2026-11-24", "2026-11-21", None, None, "2026-11-12"])})
     assert sc.held_lots(p, START)["mo_ref"].tolist() == ["A", "D"]
+
+
+def test_rerun_starts_from_busy_fermenters():
+    """ADR 0030: firm batches hold their fermenters; a new batch takes the first one free."""
+    plan = mrp([("BLG-FERM", "2026-11-30", "planned_order_releases", 12_000.0)])
+    busy = {0: pd.Timestamp("2026-12-05 08:00"), 1: pd.Timestamp("2026-12-06 08:00"), 2: pd.Timestamp("2026-12-01 20:00")}
+    out = sc.schedule(plan, START, BATCH, LEAD, fermenters=3, cycle_h=144, busy=busy)
+    assert [(b["resource"], b["start"]) for b in out] == [("Fermenter 3", pd.Timestamp("2026-12-01 20:00"))]
+
+
+def test_busy_fermenters_from_firm_orders():
+    firm = pd.DataFrame({"product_code": ["BLG-FERM", "BLG-FERM", "BLG-PWD"],
+                         "origin": ["Production schedule · Fermenter 2 [mock]", "Production schedule · Fermenter 2 [mock]",
+                                    "Production schedule · Downstream [mock]"],
+                         "date_finished": pd.to_datetime(["2026-11-29 08:00", "2026-12-05 08:00", "2026-12-06 20:00"])})
+    assert sc.busy_fermenters(firm) == {1: pd.Timestamp("2026-12-05 08:00")}

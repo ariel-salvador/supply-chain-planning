@@ -18,6 +18,8 @@ Tables
   reserved for firm ones
 - ``fact_stock``: on-hand quantity per product and internal location (snapshot)
 - ``fact_open_receipts``: receipts still to come (pending inbound stock moves) by expected date
+- ``dim_clock``: the planning clock, the Monday after the last week the roll-forward closed
+  (ADR 0030); absent before the first roll
 - ``fact_reorder``: reorder rules with Odoo's forecast and suggested order quantity
 - ``fact_invoices``: posted customer invoices and vendor bills, with due date, amount
   still open and payment state (receivables / payables aging)
@@ -321,6 +323,9 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
     t["fact_stock_moves"] = finish(fm, ["date"], ["product", "from_location", "to_location"], "date")
 
     t["fact_pipeline"] = extract_pipeline(o, script_uids, demo)
+    clock = extract_clock(o)
+    if clock is not None:
+        t["dim_clock"] = clock
 
     if not demo:
         for name, src in (("fact_forecast", "forecast.csv"), ("dim_standard_cost", "standards.csv"),
@@ -339,6 +344,25 @@ def extract(o: Odoo, demo: bool) -> Dict[str, pd.DataFrame]:
             if "fact_forecast" in t:
                 t["fact_forecast"] = forecast_from_plan(plan, t["fact_forecast"])
     return t
+
+
+ROLL_MODELS = ("sale.order", "purchase.order", "stock.picking", "mrp.production", "account.move")
+
+
+def clock_from_keys(keys: Sequence[str]) -> Optional[pd.Timestamp]:
+    """The Monday after the last week the roll-forward closed (``roll:<monday>:...`` keys,
+    ADR 0030), or None before the first roll. Pure (tested)."""
+    weeks = [pd.Timestamp(k.split(":")[1]) for k in keys if str(k).startswith("roll:")]
+    return max(weeks) + pd.Timedelta(days=7) if weeks else None
+
+
+def extract_clock(o: Odoo) -> Optional[pd.DataFrame]:
+    """The ERP's planning clock (ADR 0030): one row, ``as_of``; None before the first roll."""
+    keys: List[str] = []
+    for model in ROLL_MODELS:
+        keys += [r[PPS_KEY] for r in o.search_read(model, [[PPS_KEY, "like", "roll:"]], [PPS_KEY])]
+    as_of = clock_from_keys(keys)
+    return None if as_of is None else pd.DataFrame({"as_of": [as_of], "source": ["weekly roll-forward"]})
 
 
 def extract_forecast_plan(o: Odoo) -> pd.DataFrame:

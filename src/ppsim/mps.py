@@ -9,6 +9,8 @@ and a candidate plan (normally the S&OP plan disaggregated to weeks).
   MPS; only firm receipts count. Planned quantity that falls inside the fence is
   re-placed after it (catch-up): up to weekly capacity if known, otherwise evenly over
   the same number of weeks, so the S&OP volume isn't lost or lumped into one week.
+  When asked (``level_firm``, ADR 0030), firm orders take a week's capacity first and
+  planned volume that no longer fits moves to the next weeks with room.
 - **Zones:** frozen (before DTF), slushy (DTF to PTF), liquid (after PTF).
 - **Projected available balance (PAB):** on hand + firm + planned MPS - projected demand.
 - **Available-to-promise (ATP):** discrete ATP with look-ahead: at each receipt week,
@@ -45,6 +47,7 @@ def apply_planning_fence(
     ptf: int,
     capacity: Optional[float] = None,
     firm: Optional[np.ndarray] = None,
+    level_firm: bool = False,
 ) -> np.ndarray:
     """Zero the weeks inside the fence and re-place their volume after it.
 
@@ -52,6 +55,11 @@ def apply_planning_fence(
     it, the volume fills the weeks after the fence up to capacity (net of firm
     receipts), earliest first. Anything that still doesn't fit goes to the first week
     after the fence, where the pipeline's capacity check flags it.
+
+    With ``level_firm`` and a capacity, firm orders take a week's capacity first (ADR 0030):
+    planned volume that no longer fits beside them moves to the next weeks with room. The
+    candidate is new production on top of firm receipts (S&OP counts those as starting
+    stock), so nothing is netted away; it only moves later.
     """
     p = np.asarray(plan, dtype=float).copy()
     if ptf <= 0 or len(p) == 0:
@@ -59,6 +67,14 @@ def apply_planning_fence(
     ptf = min(ptf, len(p))
     frozen = p[:ptf].sum()
     p[:ptf] = 0.0
+    if level_firm and capacity is not None and firm is not None:
+        f0 = np.asarray(firm, dtype=float)
+        carry = 0.0
+        for t in range(ptf, len(p)):
+            p[t] += carry
+            carry = max(p[t] - max(capacity - f0[t], 0.0), 0.0)
+            p[t] -= carry
+        p[-1] += carry                       # past the horizon's room: the capacity check flags it
     if ptf >= len(p) or frozen <= 0:
         return p
     if capacity is None:
@@ -125,15 +141,16 @@ def build(
     ptf: int,
     labels: Sequence,
     capacity: Optional[float] = None,
+    level_firm: bool = False,
 ) -> MpsResult:
-    """Build the MPS for one finished item."""
+    """Build the MPS for one finished item. ``level_firm``: firm orders take capacity first."""
     if dtf < 0 or ptf < dtf:
         raise ValueError(f"time fences must satisfy 0 <= DTF <= PTF (got DTF={dtf}, PTF={ptf})")
     f = np.asarray(forecast, dtype=float)
     o = np.asarray(orders, dtype=float)
     firm = np.asarray(firm, dtype=float)
     demand = projected_demand(f, o, dtf)
-    planned = apply_planning_fence(candidate_plan, ptf, capacity, firm)
+    planned = apply_planning_fence(candidate_plan, ptf, capacity, firm, level_firm)
     pab = on_hand + np.cumsum(firm + planned - demand)
     table = pd.DataFrame(
         [f, o, demand, firm, planned, pab, atp(on_hand, firm + planned, o)],

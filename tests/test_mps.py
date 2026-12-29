@@ -60,3 +60,13 @@ def test_mock_orders_decay_and_cap():
     o = mps.mock_orders([100] * 8, booked_first=1.2, decay=0.5, seed=3)
     assert o[0] <= 100  # capped at forecast
     assert o[-1] < o[1]
+
+
+def test_planning_fence_firm_orders_take_capacity_first():
+    """ADR 0030: planned volume that doesn't fit beside firm orders moves later; none is lost."""
+    firm = np.array([0, 0, 35, 0, 0, 0.0])
+    out = mps.apply_planning_fence(np.array([0, 0, 20, 20, 0, 0.0]), ptf=2, capacity=40, firm=firm, level_firm=True)
+    assert out.tolist() == [0, 0, 5, 35, 0, 0]
+    assert out.sum() == 40
+    # without the flag the week-2 plan stays beside the firm order (the S&OP-only behaviour)
+    assert mps.apply_planning_fence(np.array([0, 0, 20, 20, 0, 0.0]), ptf=2, capacity=40, firm=firm).tolist()[2] == 20
