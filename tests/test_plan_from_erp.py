@@ -300,6 +300,27 @@ def test_ctb_checks_firm_orders_by_name(cfg):
     assert b.loc["M2", "need_date"] == pd.Timestamp("2026-11-30") and b.loc["M2", "ctb"]   # 360 of 400 bags
 
 
+def test_ctb_checks_scheduled_drafts_by_number(cfg):
+    from ppsim.state import PlanState
+    mrp = pd.DataFrame({"item": ["BLG-PWD"], "row": ["planned_order_releases"], "qty": [27_000.0],
+                        "week": pd.to_datetime(["2026-12-07"])})
+    state = PlanState(start="2026-11-23", forecast=np.zeros(4), on_hand={})
+    stock = {"BAG-25KG": 400.0, "MF-MEMBRANE-SET": 9.0, "UFDF-MEMBRANE-SET": 9.0, "FILTER-CLOTH-SET": 9.0}
+    sales = pd.DataFrame({"date_order": pd.to_datetime(["2026-11-01"]), "product_code": ["BLG-PWD"],
+                          "qty_ordered": [100.0], "price_unit": [14.0]})
+    prod = _production().assign(plan_key=[None, None, "sched:BLG-PWD:2026-12-07:1@20261123", None])
+    no_po = pd.DataFrame(columns=["order_ref", "product_code", "open_qty", "date_planned", "vendor_name"])
+    drafts = pe.scheduled_drafts(prod)
+    assert list(drafts["mo_ref"]) == ["M3"]               # only the schedule writer's drafts
+    out = pe.ctb_tables(cfg, state, mrp, no_po, sales, None, firm_mos=pe.firm_orders(prod), on_hand=stock,
+                        draft_mos=drafts)
+    b = out["plan_ctb_builds"].set_index("build")
+    assert list(b.index) == ["M1", "M2", "M3"]            # the week's plan total gives way to the order
+    assert b.loc["M3", "need_date"] == pd.Timestamp("2026-12-07") and not b.loc["M3", "ctb"]   # bags went to M2
+    plan_only = pe.ctb_tables(cfg, state, mrp, no_po, sales, None, on_hand=stock)["plan_ctb_builds"]
+    assert list(plan_only["build"]) == ["BLG-PWD 07 Dec"]   # no schedule yet: the plan's weekly total
+
+
 def test_schedule_table_matches_firm_orders_by_name():
     production = _production().assign(origin="Production schedule · Downstream [mock]",
                                       plan_key=["sched:BLG-FERM:2026-11-23:1", "sched:BLG-PWD:2026-11-30:1",
