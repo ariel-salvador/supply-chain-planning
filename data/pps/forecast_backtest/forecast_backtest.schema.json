@@ -1,0 +1,1 @@
+[{"name":"origin","evidenceType":"date","typeFidelity":"precise"},{"name":"month","evidenceType":"date","typeFidelity":"precise"},{"name":"lag","evidenceType":"number","typeFidelity":"precise"},{"name":"stat_forecast_kg","evidenceType":"number","typeFidelity":"precise"},{"name":"ordered_kg","evidenceType":"number","typeFidelity":"precise"}]
