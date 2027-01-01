@@ -117,7 +117,9 @@ pages: `demand/accuracy` and `demand/pipeline`.
 |---|---|---|---|
 | Projected on hand vs kanban min, first shortage date, cover vs lead time | P | ✅ | `plan_material_projection` / `plan_material_actions` (ADR 0024), Materials page |
 | Covered by open orders, next 4 weeks (clear-to-build proxy) | P | ✅ | `plan_material_actions`, Materials page |
-| Clear to build % by production order, can-do qty, limiting part (next 4 weeks) | Dg | ✅ | `plan_ctb_builds` (ADR 0028), Materials › Clear to build |
+| Clear to build % by production order (order number, ERP status, resource), can-do qty, limiting part + other short parts, reason (next 4 weeks) | Dg | ✅ | `plan_ctb_builds` (ADR 0028/0030), Materials › Clear to build |
+| Clear to build by week: orders clear / at risk / short | Dg | ✅ | `plan_ctb_builds`, Materials › Clear to build |
+| Shortages by part: orders blocked, total short, supplier, action | Dg | ✅ | `plan_ctb_shortages`, Materials › Clear to build |
 | Shortage report: part, order blocked, qty short, recovery PO, days late, revenue at risk | Rx | ✅ | `plan_ctb_shortages` (ADR 0028), Materials › Clear to build |
 | Buyer action queue (expedite, order now, order soon; order-by date, suggested qty) | Rx | ✅ | `plan_material_actions`, Materials page; reschedule in/out later |
 | Kanban min / max vs actual | Dg | ✅ | Materials › Supplier scorecard |

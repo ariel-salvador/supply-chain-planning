@@ -24,8 +24,11 @@ the week happens, the plan reads the new position, the schedule is updated.
    S&OP volume that no longer fits beside firm receipts moves to the next weeks with room
    (`level_firm`, ERP plans only). It is not netted against them: S&OP already counts
    firm receipts as starting stock, so its volume is new production.
-3. **Clear to build checks each firm order by name**, needed when it starts, against stock
-   before anything is set aside; the schedule page matches firm orders to their own check.
+3. **Clear to build checks every order on the schedule by number**: firm orders, needed
+   when they start, against stock before anything is set aside; once the schedule is in
+   the ERP, its planned (draft) orders too, in place of the plan's weekly totals. Both
+   pages then list the same orders. Volume the plan wants beyond the schedule (no
+   fermenter free) shows as a capacity overload, not as an order to clear.
 4. **Weekly roll-forward** (`scripts/odoo_roll.py`, `make odoo-roll`). The week is played
    hour by hour from the ERP's open documents and written back dated when it happened:
    - receipts due by the week's end arrive (overdue ones on Monday) and are billed;

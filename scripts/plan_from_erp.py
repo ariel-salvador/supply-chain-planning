@@ -103,6 +103,16 @@ def firm_orders(production: Optional[pd.DataFrame]) -> pd.DataFrame:
     return production[production["state"].isin(FIRM_STATES)].copy()
 
 
+def scheduled_drafts(production: Optional[pd.DataFrame]) -> pd.DataFrame:
+    """Planned production orders the schedule writer put in the ERP (ADR 0029): drafts keyed
+    ``sched:``. Not supply (the plan regenerates them), but they are the orders on the
+    schedule, so clear to build checks them by number. Pure (tested)."""
+    if production is None or production.empty or "plan_key" not in production:
+        return pd.DataFrame(columns=["mo_id", "mo_ref", "product_code", "product_qty", "date_start", "state"])
+    key = production["plan_key"].fillna("").astype(str)
+    return production[(production["state"] == "draft") & key.str.startswith("sched:")].copy()
+
+
 def receipt_week(finish: pd.Series, start: pd.Timestamp) -> pd.Series:
     """Week bucket a production order's output can be used in. Pure (tested).
 
@@ -401,7 +411,8 @@ def schedule_table(production: pd.DataFrame, ctb: pd.DataFrame) -> pd.DataFrame:
 def ctb_tables(cfg, state: PlanState, mrp: pd.DataFrame, receipts: pd.DataFrame, sales: pd.DataFrame,
                awards: pd.DataFrame, weeks: int = CTB_WEEKS,
                held: Optional[Dict[str, float]] = None, firm_mos: Optional[pd.DataFrame] = None,
-               on_hand: Optional[Dict[str, float]] = None) -> Dict[str, pd.DataFrame]:
+               on_hand: Optional[Dict[str, float]] = None,
+               draft_mos: Optional[pd.DataFrame] = None) -> Dict[str, pd.DataFrame]:
     """Clear to build for the production orders due to start in the next ``weeks`` (ADR 0028). Pure (tested).
 
     A build is a production order at its own level: a fermentation batch (needs the media)
@@ -411,7 +422,9 @@ def ctb_tables(cfg, state: PlanState, mrp: pd.DataFrame, receipts: pd.DataFrame,
     Supply is stock on hand plus receipts still to come (``open_receipts``); lots on QA hold
     (``held``) are taken out of the firm orders. Firm and running production orders in the
     ERP (``firm_mos``, ADR 0030) are builds of their own, named by order, needed when they
-    start, checked against stock before anything is set aside (``on_hand``). Sell price is the last
+    start, checked against stock before anything is set aside (``on_hand``). Once the
+    schedule is in the ERP (``draft_mos``), its planned orders replace the plan's weekly
+    totals, so every build is an order on the schedule, checked by number. Sell price is the last
     3 months' average per SKU; a fermentation batch is valued at the powder it becomes.
     """
     from ppsim.ctb import Build, CTBInputs, OpenPO, clear_to_build, summary
@@ -426,9 +439,14 @@ def ctb_tables(cfg, state: PlanState, mrp: pd.DataFrame, receipts: pd.DataFrame,
     builds = [Build(f"{r.item} {pd.Timestamp(r.week):%d %b} (firm)", r.item, float(r.qty) - held.get(r.item, 0.0),
                     pd.Timestamp(r.week), 0)
               for r in firm.itertuples() if r.qty - held.get(r.item, 0.0) > MIN_BUILD]
-    builds += [Build(f"{r.item} {pd.Timestamp(r.week):%d %b}", r.item, float(r.qty), pd.Timestamp(r.week), 1)
-               for r in planned.itertuples() if r.qty > MIN_BUILD]
     horizon_end = start + pd.Timedelta(weeks=weeks)
+    d = draft_mos[pd.to_datetime(draft_mos["date_start"]) < horizon_end] if draft_mos is not None and len(draft_mos) else None
+    if d is not None and len(d):         # the written schedule: orders by number (ADR 0030)
+        builds += [Build(r.mo_ref, r.product_code, float(r.product_qty),
+                         max(start, pd.Timestamp(r.date_start).normalize()), 1) for r in d.itertuples()]
+    else:
+        builds += [Build(f"{r.item} {pd.Timestamp(r.week):%d %b}", r.item, float(r.qty), pd.Timestamp(r.week), 1)
+                   for r in planned.itertuples() if r.qty > MIN_BUILD]
     if firm_mos is not None and len(firm_mos):
         f = firm_mos[pd.to_datetime(firm_mos["date_start"]) < horizon_end]
         builds += [Build(r.mo_ref, r.product_code, float(r.product_qty),
@@ -590,7 +608,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for item, by_t in mo_rec.items():
         backed[item] = backed.get(item, 0.0) + by_t.get(0, 0.0)
     out.update(ctb_tables(cfg, state, out["plan_mrp"], open_receipts(tables), tables["fact_sales"], aw,
-                          held=backed, firm_mos=firm, on_hand=free_stock(tables["fact_stock"])))
+                          held=backed, firm_mos=firm, on_hand=free_stock(tables["fact_stock"]),
+                          draft_mos=scheduled_drafts(tables.get("fact_production"))))
     if "fact_mo_components" in tables:                           # ADR 0029
         std = tables["dim_standard_cost"]
         std = std[std["year"] == std["year"].max()].set_index("item")["std_usd_per_uom"].to_dict()
